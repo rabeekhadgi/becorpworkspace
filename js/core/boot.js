@@ -1,5 +1,6 @@
 // Sign-in page only: show everything in one go, once the text fonts and logo are ready (never later than 1.5 seconds)
 (function () {
+  if (window.top !== window.self) { document.documentElement.replaceChildren(); window.stop(); return; } // never run inside another site's frame
   try { if (localStorage.getItem('token')) return; } catch (e) {}
   var root = document.documentElement, show = function () { root.classList.remove('boot'); };
   root.classList.add('boot');

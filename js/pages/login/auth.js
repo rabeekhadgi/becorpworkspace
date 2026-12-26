@@ -69,7 +69,11 @@ function boot() {
 }
 function signIn() {
   token = null; localStorage.removeItem('token');
-  document.body.classList.add('out'); $('dlg').close(); $('lb').close(); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = '';
+  // nothing about the workspace stays on a signed-out device
+  S = null;
+  Object.keys(localStorage).forEach(k => { if (k === 'data' || /^(seen|read|synced):/.test(k)) localStorage.removeItem(k); });
+  if (typeof idbClear === 'function') idbClear();
+  document.body.classList.add('out'); document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = '';
   $('signin').innerHTML = '';
   button();
 }

@@ -34,7 +34,7 @@ async function policyCall(data, said) {
     const r = await api('policies', data);
     P.list = r.list; P.admin = r.admin;
     if (said) toast(said);
-  } catch (e) { toast('Not saved: ' + e.message); }
+  } catch (e) { if (e.message === 'SIGN_IN') return signIn(); toast('Not saved: ' + e.message); }
   if (page === 'policies') render();
 }
 const pCats = () => { // categories in the order of their first policy

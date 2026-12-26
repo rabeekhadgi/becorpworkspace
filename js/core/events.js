@@ -60,18 +60,14 @@ function quick(el) {
     const text = k === 'assignee' ? x => x ? name(x) : 'No one' : k === 'client' ? x => x || 'No client' : x => x;
     qa.innerHTML = list.map(v => `<div class="opt" data-v="${esc(v)}" aria-selected="${v === (t[k] || '')}">${esc(text(v))}</div>`).join('');
   }
-  const inp = qa.querySelector('.qin');
   qa.onclick = e => {
     e.stopPropagation();
-    if (e.target.closest('[data-qsave]')) return set(inp.value);
     const o = e.target.closest('.opt, .clear'); if (o) set(o.dataset.v);
   };
-  qa.onkeydown = e => { if (!inp) return; if (e.key === 'Enter') { e.preventDefault(); set(inp.value); } else if (e.key === 'Escape') qa.hidden = true; };
   qa.hidden = false;
   const r = el.getBoundingClientRect(), h = qa.offsetHeight;
   qa.style.left = Math.max(8, Math.min(r.left, innerWidth - qa.offsetWidth - 8)) + 'px';
   qa.style.top = (r.bottom + h + 12 > innerHeight && r.top > h + 12 ? r.top - h - 6 : r.bottom + 6) + 'px';
-  if (inp) { inp.focus(); if (k === 'title') inp.select(); }
 }
 document.addEventListener('click', e => {
   const menu = $('pmenu'), wasShut = menu.hidden;

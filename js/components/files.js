@@ -43,20 +43,19 @@ async function prep(f) {
   }
   return { name: f.name, type: f.type || 'application/octet-stream', blob: f, data: f.size > BIG ? '' : await read(f) };
 }
-const isImg = n => /\.(png|jpe?g|gif|webp|bmp)$/i.test(n);
-const canPreview = n => isImg(n) || /\.pdf$/i.test(n); // only photos and PDFs open in the viewer
+const isImg = n => /\.(png|jpe?g|gif|webp|bmp)$/i.test(n); // only photos open in the viewer
 const ext = n => (n.includes('.') ? n.split('.').pop() : 'file').slice(0, 4).toUpperCase();
 const tile = (f, canRm) => {
   const busy = f.uploading;
   return `<div class="ft${busy ? ' busy' : ''}" data-fid="${esc(f.id)}" ${busy ? '' : `role="button" tabindex="0" data-view="${esc(f.id)}"`}>
   <span class="th">${busy ? '<i class="spin"></i>' : isImg(f.name) ? '' : `<span class="ex">${icon(PATH.file)}${esc(ext(f.name))}</span>`}</span>
-  <span class="fi"><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span class="ty">${busy ? 'Uploading…' + (f.pct ? ' ' + f.pct + '%' : '') : esc(ext(f.name)) + ' · ' + (canPreview(f.name) ? 'Preview' : 'No preview')}</span></span>
+  <span class="fi"><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span class="ty">${busy ? 'Uploading…' + (f.pct ? ' ' + f.pct + '%' : '') : esc(ext(f.name)) + ' · ' + (isImg(f.name) ? 'Preview' : 'No preview')}</span></span>
   ${!busy && canRm ? `<button class="fx" data-rm aria-label="Delete ${esc(f.name)}" title="Delete">${icon(PATH.x)}</button>` : ''}
   <span class="ask" hidden><span>Delete this file?</span><span class="row"><button data-no>Cancel</button><button class="main" data-yes>Delete</button></span></span></div>`;
 };
 const live = {}; // the task form that is open right now
 function uploaded(taskId, tmp, f, r) {
-  const t = S.tasks.find(x => x.id === taskId); if (!t) return;
+  const t = S && S.tasks.find(x => x.id === taskId); if (!t) return;
   const still = JSON.parse(t.files || '[]').filter(x => x.uploading && x.id !== tmp);
   t.files = JSON.stringify(JSON.parse(r.files).concat(still)); keep();
   const last = JSON.parse(r.files).pop();
@@ -71,16 +70,15 @@ async function lbShow(i) {
   const f = LB.files[i]; if (!f) return $('lb').close();
   LB.i = i; const my = ++LB.tick;
   $('lb').innerHTML = `<div class="lbt"><b>${esc(f.name)}</b>${LB.files.length > 1 ? `<span>${i + 1} / ${LB.files.length}</span>` : ''}<a id="lbdl" class="lbbtn" hidden>Download</a>${LB.can(f) ? '<button class="lbbtn" data-del>Delete</button>' : ''}<button class="lbbtn icon" data-x aria-label="Close">${icon(PATH.x)}</button></div>`
-    + `<div class="lbs">${canPreview(f.name) ? '<i class="spin"></i>' : noPreview(f.name)}</div>`
+    + `<div class="lbs">${isImg(f.name) ? '<i class="spin"></i>' : noPreview(f.name)}</div>`
     + (LB.files.length > 1 ? `<button class="lbnav prev" data-prev aria-label="Previous">${icon(PATH.prev)}</button><button class="lbnav next" data-next aria-label="Next">${icon(PATH.next)}</button>` : '');
   if (!$('lb').open) $('lb').showModal();
   const box = () => $('lb').querySelector('.lbs');
   try {
     const b = await LB.src(f); if (my !== LB.tick) return;
     const a = $('lbdl'); a.href = b.url; a.download = f.name; a.textContent = 'Download'; a.hidden = false;
-    if (!canPreview(f.name)) return; // the message is already showing; Download is now ready
+    if (!isImg(f.name)) return; // the message is already showing; Download is now ready
     box().innerHTML = /^image\//.test(b.type) ? `<img src="${b.url}" alt="${esc(f.name)}">`
-      : b.type === 'application/pdf' ? `<iframe src="${b.url}" title="${esc(f.name)}"></iframe>`
       : noPreview(f.name);
   } catch (e) { if (my === LB.tick) box().innerHTML = `<div class="nopv"><span>${esc(e.message)}</span></div>`; }
 }

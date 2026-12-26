@@ -44,7 +44,7 @@ function draw() {
   const row = $('view').querySelector('.frow'); if (row) row.scrollLeft = swiped;
   const cl = $('view').querySelector('.clear:not([hidden])'); if (cl && clearSeen === page) cl.style.animation = 'none'; clearSeen = cl ? page : '';
 }
-const render = () => motion(() => { try { draw(); } catch (e) { console.error(e); $('view').innerHTML = '<p class="empty">Could not open this page: ' + esc(e.message) + '</p>'; } });
+const render = () => S && motion(() => { try { draw(); } catch (e) { console.error(e); $('view').innerHTML = '<p class="empty">Could not open this page: ' + esc(e.message) + '</p>'; } });
 function toast(text, label, run) {
   const el = document.createElement('div'), box = $('toasts');
   el.className = 'toast'; el.textContent = text;

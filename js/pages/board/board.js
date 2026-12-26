@@ -24,7 +24,7 @@ function board(list) {
   }).join('') + '</div>';
 }
 const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New Task</button></div>` : ''}</div>`;
-const isActive = n => !cdAll().some(c => c.name === n && c.status === 'Past');
+const isActive = n => !cdAll().some(c => c.displayName === n && c.status === 'Past');
 const clientList = () => [...new Set(S.clients.concat(S.tasks.map(t => t.client).filter(Boolean)))];
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const anyFilter = () => F.who || F.priority || F.client || F.late;

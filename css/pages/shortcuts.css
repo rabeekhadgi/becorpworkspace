@@ -1,5 +1,4 @@
 .df:not(:has(*)){display:none}
-.kbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;font-size:13.5px}.kbl+.kbl{border-top:1px solid var(--line)}.kbl>span:last-child{display:flex;gap:6px;align-items:center;flex:none;color:var(--mute);font-size:12.5px}
 @media(min-width:761px){#meav{border-radius:var(--d)}}
 .kcard{box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d;padding:6px 16px 8px}
 .kcard header{padding:12px 0 10px;border-bottom:1px solid var(--line)}

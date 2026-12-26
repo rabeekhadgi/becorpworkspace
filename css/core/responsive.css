@@ -1,10 +1,10 @@
 .sk{background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--card)),var(--line));background-size:200% 100%;animation:shimmer 1.4s linear infinite;border-radius:8px}.sk-card{height:92px;border-radius:var(--bend);margin-bottom:8px}
-@keyframes shimmer{to{background-position:-200% 0}}@keyframes drift{to{transform:translateY(-7px)}}
+@keyframes shimmer{to{background-position:-200% 0}}
 .enter{animation:up .45s var(--ease)}
-@keyframes up{from{opacity:0;transform:translateY(10px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes reveal{from{clip-path:inset(100% 0 0 0);transform:translateY(16px)}to{clip-path:inset(0)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}@keyframes grow{from{transform:scaleX(0)}}
 @media(max-width:760px){.rail{position:static;width:auto;flex-direction:row;justify-content:space-between;align-items:center;padding:8px 14px;border:0;border-bottom:1px solid var(--line)}.me{margin:0}.me span:nth-child(2){display:none}
 .rail nav{position:fixed;inset:auto 0 0;z-index:2;grid-template-columns:repeat(5,1fr);gap:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}.rail nav i{display:none}.rail nav button{flex-direction:column;justify-content:center;gap:0;font-size:11px;padding:2px}.rail nav button.on{background:var(--tint);border-radius:var(--bend)}
 body:not(.out) main{margin:0;padding:18px 14px 90px}dialog{border-radius:0}}
 /* sign-in page keeps the 760px switch (47.5em), so fitLayout leaves it alone */
-@media(max-width:47.5em){.wl-hero{grid-template-columns:1fr;min-height:0;padding:8px 0 48px}.wl-copy{text-align:center}.wl-cta{align-items:center}.wl-trust{justify-content:center}.pv-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-col:nth-child(3){display:none}.pv-chip{left:8px;bottom:-16px}.wl-foot{justify-content:center;text-align:center}}
+@media(max-width:47.5em){.wl-hero{grid-template-columns:1fr;min-height:0;padding:8px 0 48px}.wl-copy{text-align:center}.wl-cta{align-items:center}.wl-trust{justify-content:center}.wl-foot{justify-content:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

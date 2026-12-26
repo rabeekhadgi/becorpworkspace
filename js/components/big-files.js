@@ -9,6 +9,7 @@ async function retry(action, data) {
 }
 // puts the "Uploading…" tile back after the data is refreshed, and shows the progress
 function keepBig() {
+  if (!S) return; // signed out while a file was still uploading
   BIGS.forEach((u, tmp) => {
     const t = S.tasks.find(x => x.id === u.taskId); if (!t) return;
     const list = JSON.parse(t.files || '[]').filter(f => f.id !== tmp);

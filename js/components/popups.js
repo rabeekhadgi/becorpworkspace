@@ -24,7 +24,7 @@
     if (e.pointerType !== 'mouse' || (over && over.contains(e.target) && !e.target.closest('[title]'))) return;
     hide();
     let el = e.target.closest?.('[title]');
-    if (!el || el.tagName === 'IFRAME') return;
+    if (!el) return;
     over = el;
     // take the titles away while hovering, so the browser's own tooltip stays hidden
     for (; el; el = el.parentElement?.closest('[title]')) { held.push([el, el.getAttribute('title')]); el.removeAttribute('title'); }

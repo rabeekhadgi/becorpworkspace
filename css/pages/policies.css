@@ -46,7 +46,6 @@
 .pflow li{counter-increment:f;position:relative;margin:0!important;padding:34px 12px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px 18px 18px 8px;font-weight:600;font-size:13px;line-height:1.4}
 .pflow li::before{content:counter(f);position:absolute;top:8px;left:10px;display:grid;place-items:center;width:20px;height:20px;border-radius:99px;background:var(--ntint);border:1px solid var(--line);color:var(--ink);font-size:11px}
 .pflow li:last-child{border-color:var(--nline)}
-.pread .psum{margin:0 0 16px}
 .pform textarea{display:block;width:100%;box-sizing:border-box;resize:none}
 .pform .edbox textarea{border:0;border-radius:0 0 8px 8px;min-height:260px;line-height:1.55}
 .pform .edbox textarea:focus-visible{outline:0;box-shadow:none}

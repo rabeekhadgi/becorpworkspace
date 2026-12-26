@@ -60,14 +60,13 @@ const hChips = p => [
   [p.skipped.length, 'skip', n => n + ' skipped']
 ].filter(c => c[0]).map(c => `<span class="htag ${c[1]}">${c[2](c[0])}</span>`).join('');
 function holidaysPage() {
-  const admin = isAdmin(S.me), list = hAll(), t0 = today(), next = list.find(h => h.ad_date >= t0), est = 0;
+  const admin = isAdmin(S.me), list = hAll(), t0 = today(), next = list.find(h => h.ad_date >= t0);
   const head = `<div class="head"><div><h2 class="title">Holidays</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-hadd>${icon(PATH.plus)}Add Holiday</button></div>` : ''}</div>`;
   const card = next
     ? `<div class="hnext"><span class="hico">${icon(HOL_ICON)}</span><div class="hbody"><small>Next holiday</small><b>${esc(next.name)}</b><div class="when"><span>${esc(bsLong(next))} BS<b style="margin:0 2px;font-size:1.5em;line-height:0;font-weight:400">•</b>${inDays(daysTo(next.ad_date))}</span></div></div></div>`
     : list.length ? '<div class="hnext"><span class="hico">' + icon(HOL_ICON) + '</span><div class="hbody"><small>Next holiday</small><b>No more holidays this year</b></div></div>' : '';
-  const confirm = admin && est ? `<div class="confirm hconf"><p>${est} holiday${est > 1 ? 's are' : ' is'} still marked Estimated.</p><button type="button" class="main" data-hconfirm>${icon('M5 12l4 4 10-10')}Confirm all</button></div>` : '';
   const actions = h => admin ? `<button type="button" class="icon" data-hedit="${esc(h.id)}" title="Edit" aria-label="Edit ${esc(h.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button type="button" class="icon" data-hdel="${esc(h.id)}" title="Delete" aria-label="Delete ${esc(h.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : '';
-  return head + card + confirm
+  return head + card
     + (list.length ? hGroups(list.map(h => ({ h })), i => hRow(i.h, { t0, actions: actions(i.h) }))
       : `<p class="empty">No holidays added yet.${admin ? ' Use “Add holiday” to add the whole year from a list.' : ''}</p>`);
 }
@@ -157,7 +156,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'hf-ad') $('hf-day').textContent = e.target.value ? dayName(e.target.value) : '';
 });
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-hadd],[data-hmode],[data-hedit],[data-hdel],[data-hconfirm],[data-hx],[data-hsave],[data-hprev],[data-hback],[data-hbsave]');
+  const b = e.target.closest('[data-hadd],[data-hmode],[data-hedit],[data-hdel],[data-hx],[data-hsave],[data-hprev],[data-hback],[data-hbsave]');
   if (!b || !S) return;
   const d = b.dataset, find = id => (S.holidays || []).find(x => x.id === id);
   if ('hx' in d) return $('hdlg').close();
@@ -167,7 +166,6 @@ document.addEventListener('click', e => {
   if ('hback' in d) return openAdd('list');
   if (d.hedit) return openHoliday(find(d.hedit));
   if (d.hdel) { const h = find(d.hdel); return h && ask('Delete this holiday?', h.name + ' will be deleted from the list.', 'Delete').then(ok => { if (!ok) return; S.holidays = S.holidays.filter(x => x.id !== h.id); change('holiday', { op: 'remove', id: h.id }); }); }
-  if ('hconfirm' in d) return ask('Confirm all holidays?', 'Every holiday marked Estimated will become Confirmed.', 'Confirm').then(ok => { if (!ok) return; S.holidays.forEach(h => { h.status = 'Confirmed'; }); change('holiday', { op: 'confirm' }); });
   if ('hsave' in d) {
     const r = tidyHoliday({ id: $('hf-id').value, name: $('hf-name').value, ad_date: $('hf-ad').value, bs_year: $('hf-year').value, bs_month: $('hf-month').value, bs_date: $('hf-bsd').value, group: $('hf-group').value, applies_to: $('hf-for').value });
     if (r.error) return toast(r.error);

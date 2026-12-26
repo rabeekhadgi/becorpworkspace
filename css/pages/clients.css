@@ -39,17 +39,15 @@ html:has(body[data-view=clients]){scrollbar-gutter:stable}
 .cdct{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:13px;min-width:0}
 .cdct svg{width:14px;height:14px;flex:none}
 .cdct span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdqa,.cdlks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.cdqa:empty,.cdlks:empty{display:none}
+.cdqa{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cdqa:empty{display:none}
 .cdmore{font-size:12px;font-weight:600;color:var(--mute)}
 .cdlnk{color:var(--text)}
-.cdside{display:flex;gap:10px;align-items:center;flex:none;margin-left:auto}
 @media(max-width:760px){
   .cdc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:start}
   .cdc>.cdav{grid-column:1;grid-row:1;align-self:center}
   .cdm{grid-column:2;grid-row:1;align-self:center}
-  .cdside{grid-column:3;grid-row:1;margin:0;align-self:center}
-  .cdqa,.cdlks{grid-column:1/4}
+  .cdqa{grid-column:1/4}
 }
 .cdt.ret{background:color-mix(in srgb,#5968b0 16%,transparent);color:#5968b0}
 .cdt.prj{background:color-mix(in srgb,#2b805a 16%,transparent);color:#2b805a}

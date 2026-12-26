@@ -1,4 +1,11 @@
 /* Sign-in page interactions. Decorative only: nothing here touches app data. */
+// the logo fades in once loaded (was an inline onload, which the security policy blocks)
+(() => {
+  const img = document.querySelector('#welcome .wl-top img');
+  if (!img) return;
+  const on = () => img.classList.add('in');
+  img.complete && img.naturalWidth ? on() : img.addEventListener('load', on);
+})();
 (() => {
   const box = document.querySelector('#welcome .lp');
   if (!box) return;

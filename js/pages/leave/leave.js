@@ -94,14 +94,6 @@ function lvRow(r) {
     + `<small>${esc(lvLabel(r.type))} · ${plural(r.days, 'day')}${r.unpaid ? ` · <em>${r.unpaid} unpaid</em>` : ''}</small>`
     + `</div><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span></article>`;
 }
-function lvQueueCard(r) {
-  const also = lvAlso(r), b = lvD().fy ? lvBal(r.requester, r.fy) : null;
-  return `<article class="lvq" data-lv-open="${esc(r.id)}" role="button" tabindex="0" aria-label="Review request from ${esc(name(r.requester))}">${avatar(r.requester)}`
-    + `<div class="lvqb"><div class="hline"><b>${esc(name(r.requester))}</b><span class="htag">${esc(r.type)}</span></div><small>${esc(lvSpan(r))} · ${plural(r.days, 'day')}</small>`
-    + `<p>${esc(r.reason)}</p><div class="lvchips">${r.unpaid ? `<span class="htag warn">${plural(r.unpaid, 'unpaid day')}</span>` : ''}`
-    + (also.length ? `<span class="htag skip">Also off: ${esc(also.slice(0, 2).map(x => name(x.requester).split(' ')[0]).join(', '))}${also.length > 2 ? ' +' + (also.length - 2) : ''}</span>` : '') + `</div></div>`
-    + `<div class="lvqa"><button type="button" data-lv-reject="${esc(r.id)}">Reject</button><button type="button" class="main" data-lv-approve="${esc(r.id)}">Approve</button></div></article>`;
-}
 function lvTeamHtml(fy) {
   const rows = S.members.map(m => {
     const b = lvBal(m.email, fy.label), un = Object.keys(LVT).reduce((s, t) => s + b[t].unpaid, 0);
@@ -206,7 +198,6 @@ function lvTypeHint() {
   if (!t) { el.textContent = ''; return; }
   if (LVT[t].limit && fy) { const b = lvBal(S.me.email, fy.label); el.textContent = `${LVT[t].hint} You have ${lvLeft(b, t)} left.`; } else el.textContent = '';
 }
-const lvShortWd = d => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 function lvPaintDates() {
   const sp = lvdlg.querySelector('#lv-dbtn span'); if (!sp) return;
   sp.textContent = LF.from ? lvSpanOf(LF.from, LF.to) : 'Select a day or a range';
@@ -406,8 +397,6 @@ document.addEventListener('click', e => {
     if (typeof badge === 'function') badge();
     return lvShow(note.dataset.lvNote);
   }
-  const ap = t.closest('[data-lv-approve]'); if (ap) { e.stopPropagation(); return lvDecide(ap.dataset.lvApprove, 'approve', ''); }
-  const rj = t.closest('[data-lv-reject]'); if (rj) { e.stopPropagation(); lvShow(rj.dataset.lvReject); return; }
   const op = t.closest('[data-lv-open]'); if (op) return lvShow(op.dataset.lvOpen);
   if (t.closest('[data-lv-new]')) return lvOpenForm();
   if (t.closest('[data-lv-policy]')) return lvPolicy();

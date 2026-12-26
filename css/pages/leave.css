@@ -18,13 +18,13 @@ body[data-view=leave] .top{display:none}
 .lvgood{color:#2b805a}
 :root[data-theme=dark] .lvgood{color:#5fbf93}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .lvgood{color:#5fbf93}}
-.lvbal em,.lvrb em,.lvkv em{font-style:normal;color:var(--text);font-weight:600}
+.lvbal em,.lvrb em{font-style:normal;color:var(--text);font-weight:600}
 
 /* balance cards */
 .lvbal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.lvc,.lvoth,.lvq,.lvteam{background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d}
+.lvc,.lvoth,.lvteam{background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d}
 .lvc{display:grid;gap:4px;padding:14px}
-.lvc small,.lvo small,.lvq small,.lvrb small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.lvc small,.lvo small,.lvrb small{color:var(--mute);font-size:12.5px;line-height:1.3}
 .lvbig{font:700 26px/1.1 Sora,sans-serif}
 .lvbig span{font:400 13px Figtree,sans-serif;color:var(--mute);margin-left:4px}
 .lvc .lvbig{margin-top:4px}
@@ -44,16 +44,7 @@ body[data-view=leave] .top{display:none}
 .lvdeduct b{font-weight:600}
 
 /* approver: queue, who is off, team balances */
-.lvqs{display:grid;gap:10px}
-.lvq{display:flex;gap:12px;align-items:flex-start;padding:14px;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s}
-.lvq:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
-.lvqb{flex:1;min-width:0;display:grid;gap:4px}
-.lvqb p{margin:2px 0 0;font-size:13.5px;overflow-wrap:anywhere}
-.lvchips{display:flex;flex-wrap:wrap;gap:6px}.lvchips:empty{display:none}
-.lvqa{display:flex;flex-direction:column;gap:6px;flex:none}
-.lvqa button{display:inline-flex;gap:6px;align-items:center;justify-content:center;height:var(--h);padding:0 12px 0 9px;border-radius:var(--d)}
-.lvqa button svg{width:15px;height:15px}
-@media(max-width:560px){.lvq{flex-wrap:wrap}.lvqa{flex-direction:row;width:100%;justify-content:flex-end}}
+
 .lvteam{display:grid;padding:4px 14px}
 .lvtr{display:flex;gap:10px;align-items:center;padding:9px 0}
 .lvtr+.lvtr{border-top:1px solid var(--line)}

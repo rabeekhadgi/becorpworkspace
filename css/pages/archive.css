@@ -4,6 +4,5 @@
 .ack{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,#2b805a 16%,transparent);color:#2b805a}.ack svg{width:13px;height:13px;stroke-width:2.6}
 .atx{flex:1;min-width:0;display:grid}.atx b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atx small{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .adt{flex:none;color:var(--mute);font-size:12px;white-space:nowrap}
-.rng{display:inline-flex;gap:6px;align-items:center;color:var(--mute);font-size:12px}
 @media(max-width:760px){.adt{display:none}}
 
