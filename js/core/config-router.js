@@ -1,5 +1,5 @@
-const CLIENT_ID = 'PASTE_NEW_CLIENT_ID_HERE';
-const API = 'PASTE_NEW_WEB_APP_URL_HERE';
+const CLIENT_ID = '860184758439-uvpuos36lfld92g195lq07r941oh1qa6.apps.googleusercontent.com';
+const API = 'https://script.google.com/macros/s/AKfycbyYud864HSCan0uUM5zxW7HmJgLsHUqHOlIMiUf0QweL0LgnHWLritUQ6SB7ffRz6xm0Q/exec';
 // each page has its own address: <site>/my-tasks, <site>/team, ...
 const BASE = location.pathname.replace(/[^/]*$/, ''); // the folder the site lives in, e.g. /task-manager/
 const ROUTES = { 'my-tasks': 'mine', team: 'team', archive: 'archive', alerts: 'notes', requests: 'notes', more: 'more', settings: 'settings', shortcuts: 'shortcuts', holidays: 'holidays', policies: 'policies', clients: 'clients' /* [CLIENT-DIR] */, leave: 'leave' /* [LEAVE] */ };
