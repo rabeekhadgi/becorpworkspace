@@ -13,7 +13,9 @@ function goToGoogle() {
   location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CLIENT_ID, response_type: 'id_token', scope: 'openid email profile',
     redirect_uri: location.origin + BASE, state, nonce, prompt: 'select_account' }));
 }
+let joining = false; // true from the return from Google until membership is checked
 async function signedIn(credential) {
+  joining = true;
   token = credential; $('msg').textContent = '';
   $('signin').classList.remove('ready'); $('signin').innerHTML = ''; // loading shimmer while membership is checked
   try { token = (await api('login')).session; } // long login; also refuses people who are not members
@@ -60,6 +62,7 @@ function noAccess(jwt) {
   box.showModal(); box.focus();
 }
 function boot() {
+  if (joining) return; // signedIn() decides what to show
   if (!token) return signIn();
   if (S) { owner = S.me.email; render(); } else shell('');
   load();
