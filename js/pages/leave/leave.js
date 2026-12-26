@@ -130,7 +130,7 @@ function leavePage() {
     + (unpaidDays ? `<div class="hbox lvdeduct">${icon(WARN)}<div><b>${plural(unpaidDays, 'day')} beyond your balance this year.</b> These unpaid days are deducted from your salary: ${esc(unpaid.map(r => lvShortDay(r.from) + (r.unpaid > 1 ? ' (' + r.unpaid + ')' : '')).join(', '))}.</div></div>` : '')
     + `<h3 class="mgrp">Your balance</h3><div class="lvbal">${lvBalanceCard('Casual', b)}${lvBalanceCard('Sick', b)}</div>`
     + (approver ? lvTeamHtml(fy) : '')
-    + `<h3 class="mgrp">Your requests</h3>${bar}<div class="hlist" id="lvlist">${mine.map(lvRow).join('') || `<p class="empty">${filtering ? 'No requests match these filters.' : 'No leave requests yet. Use “Request Leave” when you need time off.'}</p>`}</div>`
+    + `<h3 class="mgrp">Your requests</h3>${bar}<div class="hlist" id="lvlist">${mine.map(lvRow).join('') || `<p class="empty">${filtering ? 'No requests match these filters.' : 'No requests yet. Use “Request Leave” when you need time off.'}</p>`}</div>`
     + `<h3 class="mgrp">Other leave</h3><div class="lvoth">${['Maternity', 'Paternity', 'Mourning'].map(t => lvOtherRow(t, b)).join('')}</div>`
     + `<p class="lvrules"><button type="button" data-lv-policy>${icon(LV_PATH.out)}Read the leave rules in Policies</button></p>`;
 }
