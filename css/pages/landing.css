@@ -1,0 +1,73 @@
+/* Sign-in page. Loaded after the other stylesheets. */
+#welcome .wl-hero{min-height:0;padding:28px 0 64px}
+.lp-sub{max-width:34ch;margin:0;color:var(--mute);font-size:18px;line-height:1.5}
+/* loose cards on the page itself, each at its own depth */
+.lp{--x:0;--y:0;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:8px 0}
+.lp-c{display:grid;align-content:start;gap:3px;min-width:0;padding:14px;background:var(--card);color:var(--ink);border-radius:var(--bend);font-size:13.5px;line-height:1.35}
+.lp-c small{color:var(--mute);font-size:12px}
+.lp-tasks,.lp-client{grid-column:1/-1}
+.lp h4{margin:0 0 2px;font:600 14px Sora,sans-serif}
+.lp-t{display:flex;align-items:center;gap:10px;padding:8px 0}
+.lp-t+.lp-t{border-top:1px solid var(--line)}
+.lp-t>i{flex:none;width:16px;height:16px;box-sizing:border-box;border:2px solid var(--line);border-radius:50%}
+.lp-t>span:nth-child(2){flex:1;min-width:0;display:grid}
+.lp-t b{font-weight:600}
+.lp-t.done>i{border-color:#2b805a;background:#2b805a}
+.lp-t.done b{color:var(--mute);text-decoration:line-through}
+.lp strong{font:700 30px/1.15 Sora,sans-serif}.lp strong em{color:var(--mute);font:400 13px Figtree,sans-serif}
+.lp-bar{height:6px;margin-top:6px;background:var(--line);border-radius:99px;overflow:hidden}.lp-bar i{display:block;width:9%;height:100%;background:var(--fold)}
+.lp-client{display:flex;align-items:center;gap:12px}
+.lp-client>span:nth-child(2){flex:1;min-width:0;display:grid}
+.lp-logo{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:var(--tint);color:var(--text);font:700 12px Sora,sans-serif}
+.lp svg,.lp-row svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lp-client svg{color:var(--text)}
+/* what is inside: one ruled row, not four more cards */
+/* depth, entrance and light */
+.lp-c{position:relative;border:1px solid var(--line);box-shadow:0 24px 44px -30px #0009;transition:border-color .3s,box-shadow .3s;animation:lp-in .8s var(--d0,0s) var(--ease) both}
+.lp>:nth-child(2){--d0:.1s}.lp>:nth-child(3){--d0:.18s}.lp>:nth-child(4){--d0:.26s}.lp>:nth-child(5){--d0:.34s}
+@keyframes lp-in{from{opacity:0;transform:translateY(26px) scale(.96)}}
+@media(hover:hover){.lp-c:hover{border-color:color-mix(in srgb,var(--brand) 32%,var(--line))}}
+.lp-week{grid-column:1/-1;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px;text-align:center}
+.lp-week span{padding:7px 0;border-radius:9px;font-size:12px;font-weight:600}
+.lp-week .off{color:var(--mute);opacity:.55}
+.lp-week .now{background:var(--fold);color:#fff;opacity:1}
+.lp-t{cursor:pointer}
+.lp-t>i{position:relative;transition:background .3s,border-color .3s,transform .3s var(--ease)}
+.lp-t:hover>i{transform:scale(1.18);border-color:#2b805a}
+.lp-t>i::after{content:"";position:absolute;left:3.5px;top:1px;width:3px;height:7px;border:solid #fff;border-width:0 2px 2px 0;rotate:45deg;scale:0;transition:scale .3s .08s var(--ease)}
+.lp-t.done>i::after{scale:1}
+.lp-t b{justify-self:start;background:linear-gradient(currentColor,currentColor) 0 55%/0 1.5px no-repeat;transition:background-size .45s var(--ease),color .3s}
+.lp-t.done b{text-decoration:none;background-size:100% 1.5px}
+.lp-bar i{transform-origin:left;animation:grow 1.3s .5s var(--ease) both}
+/* feature columns: quiet until you point at one */
+.lp-x{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:24px;border-top:1px solid var(--line)}
+.lp-f{position:relative;display:grid;justify-items:start;align-content:start;gap:6px;padding:28px 0 36px;transition:opacity .5s var(--ease),translate .7s var(--ease);transition-delay:calc(var(--i)*.07s),calc(var(--i)*.07s)}
+.lp-f::before{content:"";position:absolute;top:-1px;left:0;width:100%;height:2px;background:var(--fold);scale:0 1;transform-origin:left;transition:scale .7s var(--ease)}
+.lp-f svg{width:22px;height:22px;margin-bottom:6px;fill:none;stroke:var(--text);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.lp-f path{stroke-dasharray:1 1;transition:stroke-dashoffset 1.1s var(--ease) calc(var(--i)*.1s)}}
+.lp-f b{font:600 15px Sora,sans-serif;transition:translate .5s var(--ease)}
+.lp-f span{color:var(--mute);font-size:13.5px;line-height:1.45;transition:color .4s,translate .5s var(--ease) .04s}
+.lp-f.on::before{scale:1 1}
+.lp-f.on b,.lp-f.on span{translate:0 -2px}.lp-f.on span{color:var(--ink)}
+@media(hover:hover){
+  .lp-x:hover .lp-f:not(:hover){opacity:.45;transition-delay:0s}
+  .lp-f:hover::before{scale:1 1}
+  .lp-f:hover b,.lp-f:hover span{translate:0 -2px}.lp-f:hover span{color:var(--ink)}
+  .lp-f:hover path{animation:lp-draw 1s var(--ease)}
+}
+@keyframes lp-draw{from{stroke-dashoffset:1}}
+.lp-x.wait .lp-f{opacity:0;translate:0 14px}
+@media(hover:hover){.lp-x.wait path{stroke-dashoffset:1}}
+/* one soft light that glides across the preview cards */
+.lp-c::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--brand) 9%,transparent),transparent 70%);opacity:0;transition:opacity .6s var(--ease);pointer-events:none}
+.lp.lit .lp-c::after{opacity:1}
+@media(max-width:47.5em){
+  #welcome .wl-hero{padding:4px 0 36px;gap:28px}
+  #welcome .wl-trust{margin-top:20px}
+  .lp-sub{margin:0 auto;font-size:16px}
+  #welcome .wl-cta{margin-top:22px}
+  .lp{gap:10px}
+  .lp-client{display:none}
+  .lp-x{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;padding-bottom:12px}
+  .lp-f{padding:22px 0}
+}

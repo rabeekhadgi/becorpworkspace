@@ -1,0 +1,13 @@
+/* More page cards (design only) */
+.mgrp{font:700 11px Figtree,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:26px 0 10px}
+.head+.mgrp{margin-top:0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.mtile{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border-radius:var(--bend);text-align:left;font-weight:400;box-shadow:0 1px 2px #0000000d}
+.mtile:active{transform:none}
+.mti{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:var(--bend);background:var(--tint);color:var(--text);transition:background .2s,color .2s}
+.mti svg{width:19px;height:19px}
+.mtx{display:grid;gap:1px;min-width:0}
+.mtx b{font-weight:600;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtx small{color:var(--mute);font-size:12px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mtile{gap:9px;padding:11px 10px}.mti{width:34px;height:34px}.mti svg{width:17px;height:17px}}
+

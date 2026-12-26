@@ -1,0 +1,28 @@
+/* Phone only: page slide, gliding highlight and filled icon */
+.rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
+.leaving{pointer-events:none}
+@media(max-width:760px){
+html.sliding main{overflow-x:clip}
+.rail nav button{-webkit-tap-highlight-color:transparent}
+.rail nav i{display:block;inset:6px auto calc(6px + env(safe-area-inset-bottom)) 6px;width:calc((100% - 12px)/5);height:auto;border-radius:var(--bend);transform:translateX(calc(var(--i,0)*100%));transition:transform .4s cubic-bezier(.34,1.3,.5,1)}
+.rail nav button.on{background:none}
+.rail nav .navfill{transition:opacity .3s}
+.rail nav button.on .navfill{opacity:.3}
+.rail nav button.on svg{animation:navpop .4s var(--ease)}
+}
+@keyframes navpop{40%{transform:translateY(-3px) scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.rail nav i,.rail nav svg,.rail nav .navfill{animation:none!important;transition:none!important}}
+/* Not a member popup */
+#noaccess{margin:auto;width:min(360px,calc(100% - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;padding:0;background:var(--card);border:0;border-radius:24px;box-shadow:0 30px 70px -30px #000a;translate:none;scale:.96;opacity:0;outline:0;transition:opacity .16s var(--ease),scale .16s var(--ease),display .16s allow-discrete,overlay .16s allow-discrete}
+#noaccess[open]{display:block;translate:none;scale:1;opacity:1}
+@starting-style{#noaccess[open]{translate:none;scale:.96;opacity:0}}
+.na-band{display:flex;align-items:center;height:96px;padding:0 28px;background:linear-gradient(120deg,#b82507,#5a1304)}
+.na-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:8px 18px 18px 8px;background:#fff;color:#b82507}
+.na-ic svg{width:22px;height:22px;stroke-width:2}
+.na-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:#fff}
+.na-x:hover{background:#ffffff2b}
+.na-x:focus-visible{outline:1px solid #fff;box-shadow:none}
+.na-tx{padding:26px 28px 30px}
+#noaccess h2{font-size:26px;letter-spacing:-.03em}
+#noaccess p{margin:12px 0 0;color:var(--mute);font-size:15px;line-height:1.6}
+#noaccess p b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}

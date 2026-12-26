@@ -1,0 +1,4 @@
+/* title pencil and in-place editing */
+.cpen{position:absolute;z-index:1;display:grid;place-items:center;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.cpen svg{display:block;width:12px;height:12px;margin:0}
+@media(hover:hover){.cpen{opacity:0}.card:hover .cpen,.cpen:focus-visible{opacity:1}}

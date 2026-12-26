@@ -1,0 +1,30 @@
+
+.prof{display:grid;grid-template-columns:minmax(0,230px) minmax(0,230px) auto;justify-content:start;gap:12px;align-items:end}.prof .fld{margin:0}@media(max-width:600px){.prof{grid-template-columns:1fr}}
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:var(--d)}
+.seg button{display:inline-flex;gap:6px;align-items:center;padding:3px 12px 3px 9px;border:0;border-radius:99px;background:none;color:var(--mute);font-size:13px}.seg button svg{width:15px;height:15px}
+.seg button:hover{color:var(--ink)}.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px #00000026}
+
+/* filter indicator */
+.fbar{align-items:center}
+.fl{display:inline-flex;gap:6px;align-items:center;padding-right:10px;border-right:1px solid var(--line);color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.fl svg{width:14px;height:14px}
+.sel.act .selbtn{border-color:color-mix(in srgb,var(--brand) 55%,var(--line));background:var(--tint);color:var(--text)}.sel.act .selbtn svg{color:var(--text)}
+/* overdue chip and clear button */
+.chip{position:relative;display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 12px 0 9px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--mute);font-size:13px;cursor:pointer;user-select:none;transition:border-color .2s,background-color .2s,color .2s,box-shadow .2s}
+.chip input{position:absolute;opacity:0;pointer-events:none}.chip svg{width:14px;height:14px}
+.chip:hover{border-color:var(--mute);color:var(--ink)}
+.chip:has(input:checked){border-color:color-mix(in srgb,var(--brand) 55%,var(--line));background:var(--tint);color:var(--text);font-weight:600}
+.chip:has(input:focus-visible){outline:1px solid var(--brand);outline-offset:-1px;box-shadow:0 0 0 3px var(--tint)}
+.clear{display:inline-flex;gap:6px;align-items:center;padding:0 12px 0 9px;border:1px solid transparent;border-radius:99px;background:var(--tint);color:var(--text);font-size:13px;animation:up .25s var(--ease)}
+.clear svg{width:14px;height:14px}.clear:hover{border-color:color-mix(in srgb,var(--brand) 45%,transparent)}
+/* drag to reorder */
+.col{position:relative}
+.dropline{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:var(--text);box-shadow:0 0 0 3px var(--tint);pointer-events:none;z-index:2}.dropline::before{content:"";position:absolute;left:-4px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--text)}
+.bar .sub{margin:0;font-size:13px}
+.seg{border-radius:99px}
+.card .meta .av{width:24px;height:24px;font-size:10px}
+
+/* finishing touches */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 26%,transparent) transparent}
+.card,.panel,.person{box-shadow:0 1px 2px #0000000d}
+

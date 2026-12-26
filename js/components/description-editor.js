@@ -1,0 +1,152 @@
+// Simple description editor: checklist, bullets, numbers, bold and links.
+// Saved as plain text: "☐ ", "☑ ", "• ", "1. ", **bold**, *italic* and ++underline++
+const unmark = s => String(s || '').replace(/\*\*/g, '').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1$2').replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '$1');
+const BOX = c => `<span class="box" contenteditable="false">${c}</span>&nbsp;`;
+const toHTML = text => text.split('\n').map(line => {
+  let s = esc(line).replace(/\*\*\*([^\s*](?:[^*]*[^\s*])?)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '<u>$1</u>').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1<i>$2</i>')
+    .replace(/((?:https?:\/\/|www\.)[^\s<]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s<]*)/gi, '<a>$1</a>')
+    .replace(/^([☐☑]) ?/, (m, c) => BOX(c));
+  return `<div>${s || '<br>'}</div>`;
+}).join('');
+function toText(el) {
+  const inline = n => {
+    if (n.nodeType === 3) return n.nodeValue;
+    if (n.nodeName === 'BR') return n.nextSibling ? '\n' : '';
+    const kids = [...n.childNodes].map(inline).join('');
+    if (/^(B|STRONG)$/.test(n.nodeName)) return kids.trim() ? `**${kids}**` : kids;
+    const wrap = m => kids.trim() ? kids.match(/^\s*/)[0] + m + kids.trim() + m + kids.match(/\s*$/)[0] : kids;
+    if (/^(I|EM)$/.test(n.nodeName)) return wrap('*');
+    if (n.nodeName === 'U') return wrap('++');
+    return /^(DIV|P)$/.test(n.nodeName) ? '\n' + kids : kids;
+  };
+  const lines = []; let loose = null;
+  el.childNodes.forEach(n => {
+    if (/^(DIV|P)$/.test(n.nodeName)) {
+      if (loose !== null) { lines.push(loose); loose = null; }
+      lines.push(inline(n).slice(1));
+    } else if (n.nodeName === 'BR') { lines.push(loose || ''); loose = null; }
+    else loose = (loose || '') + inline(n);
+  });
+  if (loose !== null) lines.push(loose);
+  return lines.join('\n').replace(/\u00a0/g, ' ').replace(/\n+$/, '');
+}
+function editor(el, text) {
+  const cmd = (c, v) => document.execCommand(c, false, v);
+  const line = () => { let n = getSelection().anchorNode; while (n && n !== el && n.parentNode !== el) n = n.parentNode; return n; };
+  el.innerHTML = toHTML(text);
+  const caret = (node, at) => getSelection().collapse(node, at);
+  const block = () => { // the <div> holding the cursor; wraps loose text in one if needed
+    let n = line(); if (!n) return null;
+    if (n === el) n = el.childNodes[getSelection().anchorOffset] || el.lastChild;
+    if (n && /^(DIV|P)$/.test(n.nodeName)) return n;
+    const d = document.createElement('div'), sel = getSelection(), a = sel.anchorNode, o = sel.anchorOffset;
+    if (!n) { d.append(document.createElement('br')); el.append(d); caret(d, 0); return d; }
+    const loose = x => x && !/^(DIV|P)$/.test(x.nodeName);
+    while (loose(n.previousSibling) && n.previousSibling.nodeName !== 'BR') n = n.previousSibling;
+    el.insertBefore(d, n);
+    while (loose(d.nextSibling)) { const x = d.nextSibling; d.append(x); if (x.nodeName === 'BR') break; }
+    if (a && a !== el && d.contains(a)) caret(a, o); else caret(d, d.childNodes.length);
+    return d;
+  };
+  const addBox = d => { // puts a checkbox at the start of a line, returns the space after it
+    const t = document.createElement('template'); t.innerHTML = BOX('☐');
+    const space = t.content.lastChild; d.prepend(t.content); return space;
+  };
+  const keepAfterBox = () => { // the cursor must never sit left of a checkbox
+    const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed || !el.contains(sel.anchorNode) || sel.anchorNode === el) return;
+    const d = line(), box = d && d.firstChild; if (!box || !box.classList?.contains('box')) return;
+    let space = box.nextSibling;
+    if (!space || space.nodeType !== 3 || !/^[ \u00a0]/.test(space.nodeValue)) { space = document.createTextNode('\u00a0'); box.after(space); }
+    const r = document.createRange(); r.setStart(space, 1); r.collapse(true);
+    if (sel.getRangeAt(0).compareBoundaryPoints(Range.START_TO_START, r) < 0) caret(space, 1);
+  };
+  Object.defineProperty(el, 'value', { get: () => toText(el) });
+  cmd('defaultParagraphSeparator', 'div');
+  el.onblur = () => el.innerHTML = toHTML(toText(el)); // turns new addresses into links
+  el.onpaste = e => { e.preventDefault(); cmd('insertText', e.clipboardData.getData('text/plain')); };
+  el.onclick = e => {
+    const box = e.target.closest('.box'), a = e.target.closest('a');
+    if (box) box.textContent = box.textContent === '☐' ? '☑' : '☐';
+    else if (a) window.open((/^https?:/i.test(a.textContent) ? '' : 'https://') + a.textContent, '_blank', 'noopener');
+  };
+  el.addEventListener('beforeinput', e => { // fires for Enter on desktop and on phone keyboards
+    if (e.inputType === 'deleteContentBackward' && getSelection().isCollapsed) { // Backspace just after a checkbox removes it
+      const d = line(), box = d && d !== el && d.firstChild;
+      if (box && box.classList?.contains('box')) {
+        const r = getSelection().getRangeAt(0).cloneRange(); r.setStartAfter(box);
+        if (r.toString().length <= 1) {
+          e.preventDefault(); r.setStartBefore(box); r.deleteContents();
+          if (!d.textContent) d.innerHTML = '<br>';
+          caret(d, 0); return;
+        }
+      }
+    }
+    if (e.inputType !== 'insertParagraph') { keepAfterBox(); return; }
+    let current = line(); if (!current) return;
+    if (!/^([☐☑]|•|\d+\.)/.test((current === el ? el.lastChild || el : current).textContent)) return;
+    e.preventDefault();
+    keepAfterBox();
+    getSelection().getRangeAt(0).deleteContents();
+    current = block();
+    const s = current.textContent, m = s.match(/^([☐☑]|•|(\d+)\.)[ \u00a0]?/); if (!m) return;
+    if (!s.slice(m[0].length).trim()) { // Enter on an empty item ends the list
+      current.innerHTML = '<br>'; caret(current, 0);
+    } else {
+      const r = getSelection().getRangeAt(0).cloneRange(); r.setEnd(current, current.childNodes.length);
+      const next = document.createElement('div'); next.append(r.extractContents());
+      current.after(next);
+      let space;
+      if (/[☐☑]/.test(m[1])) space = addBox(next);
+      else { space = document.createTextNode(m[2] ? Number(m[2]) + 1 + '.\u00a0' : '•\u00a0'); next.prepend(space); }
+      caret(space, space.length);
+      next.scrollIntoView({ block: 'nearest' });
+    }
+  });
+  el.oninput = () => {
+    const sel = getSelection(), node = sel.anchorNode, at = sel.anchorOffset;
+    if (!node || node.nodeType !== 3) return;
+    const m = node.nodeValue.slice(0, at).match(/^(\[\]|-)[ \u00a0]$/);
+    if (!m || node.previousSibling) return;
+    if (m[1] === '-') { node.replaceData(0, at, '•\u00a0'); caret(node, 2); return; }
+    const d = block(); node.deleteData(0, at);
+    caret(addBox(d), 1);
+  };
+  const focusEl = () => { if (document.activeElement !== el) { el.focus(); getSelection().selectAllChildren(el.lastChild || el); getSelection().collapseToEnd(); } };
+  const tools = [...document.querySelectorAll('.edtools [data-f]')];
+  const refresh = () => tools.forEach(b => b.classList.toggle('on', document.activeElement === el && document.queryCommandState(b.dataset.f)));
+  tools.forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { focusEl(); cmd(b.dataset.f); refresh(); }; });
+  ['keyup', 'mouseup', 'focus', 'blur'].forEach(ev => el.addEventListener(ev, refresh));
+  const bullet = /^•[\s\u00a0]/, number = /^\d+\.[\s\u00a0]/;
+  const listLine = kind => { // adds, removes or switches the "• " / "1. " at the start of the line
+    focusEl(); const current = line(); if (!current) return;
+    const s = current.textContent; if (/^[☐☑]/.test(s)) return;
+    const mine = kind === 'bullet' ? bullet : number, had = s.match(bullet) || s.match(number);
+    const firstText = () => current.nodeType === 3 ? current : document.createTreeWalker(current, NodeFilter.SHOW_TEXT).nextNode();
+    const r = document.createRange(), sel = getSelection();
+    if (had) {
+      const f = firstText(); if (!f || f.nodeValue.length < had[0].length) return;
+      r.setStart(f, 0); r.setEnd(f, had[0].length); sel.removeAllRanges(); sel.addRange(r); cmd('delete');
+    }
+    if (!had || !mine.test(s)) {
+      const prev = current.previousElementSibling, pm = prev && prev.textContent.match(/^(\d+)\.[\s\u00a0]/), f = firstText();
+      r.setStart(f || current, 0); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+      cmd('insertText', kind === 'bullet' ? '• ' : (pm ? Number(pm[1]) + 1 : 1) + '. ');
+    }
+    sel.modify?.('move', 'forward', 'lineboundary');
+  };
+  $('bbul').onmousedown = $('bnum').onmousedown = e => e.preventDefault();
+  $('bbul').onclick = () => listLine('bullet'); $('bnum').onclick = () => listLine('number');
+  $('bcheck').onmousedown = e => e.preventDefault(); // keep the cursor
+  $('bcheck').onclick = () => {
+    focusEl(); const current = block();
+    if (!current || /^[☐☑]/.test(current.textContent)) return;
+    if (current.textContent === '') current.innerHTML = '';
+    const space = addBox(current), rest = space.nextSibling;
+    if (rest && rest.nodeType === 3) rest.nodeValue = rest.nodeValue.replace(/^(•|\d+\.)[ \u00a0]/, '');
+    const r = document.createRange(); r.selectNodeContents(current); r.collapse(false);
+    if (current.lastChild === space) caret(space, 1); else { getSelection().removeAllRanges(); getSelection().addRange(r); }
+  };
+  ['keyup', 'mouseup'].forEach(ev => el.addEventListener(ev, keepAfterBox));
+}
+

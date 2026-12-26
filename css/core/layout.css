@@ -1,0 +1,9 @@
+.rail{position:fixed;inset:0 auto 0 0;width:224px;display:flex;flex-direction:column;gap:28px;padding:20px 14px;background:var(--card);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:6px}.brand img{width:56px;height:56px}.brand b{font:700 18px Sora,sans-serif}.brand small{display:block;color:var(--mute);font-size:.89em}
+.rail nav{position:relative;display:grid;grid-auto-rows:44px;gap:4px}
+.rail nav button{position:relative;display:flex;gap:11px;align-items:center;border:0;background:none;color:var(--mute);text-align:left}
+.rail nav button:hover{color:var(--ink)}.rail nav button.on{color:var(--text)}
+.rail nav i{position:absolute;inset:0 0 auto;height:44px;background:var(--tint);border-radius:var(--d);transform:translateY(calc(var(--i)*48px));transition:transform .4s var(--ease)}
+.me{margin-top:auto;display:flex;gap:9px;align-items:center}.me span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon{display:inline-grid;place-items:center;padding:6px}.icon svg{width:16px;height:16px}
+body:not(.out) main{margin-left:224px;padding:28px clamp(16px,3vw,40px)}

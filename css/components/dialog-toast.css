@@ -1,0 +1,9 @@
+dialog{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(520px,100%);padding:0;background:var(--card);color:var(--ink);border:0;border-radius:24px 0 0 24px;overflow:hidden;box-shadow:-20px 0 60px -30px #0008;translate:100% 0;transition:translate .35s var(--ease),display .35s allow-discrete,overlay .35s allow-discrete}
+dialog[open]{translate:0 0;display:flex;flex-direction:column}@starting-style{dialog[open]{translate:100% 0}}dialog::backdrop{background:#0a0a0d80}
+dialog h2{margin:0;font-size:20px}dialog h3{margin:24px 0 10px;font-size:15px}
+
+.two{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 12px}#title{font:600 16px Sora,sans-serif}#del{margin-left:auto;color:var(--text)}
+.note{border-left:3px solid var(--line);padding:2px 12px;margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#msg{position:fixed;top:14px;left:50%;translate:-50%;z-index:3;margin:0;padding:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:99px;font-size:13px;box-shadow:0 8px 24px -12px #0006}#msg:empty{display:none}
+#toasts{inset:auto 16px 84px auto;margin:0;border:0;padding:0;background:none;overflow:visible}
+.toast{display:flex;gap:14px;align-items:center;margin-top:8px;padding:11px 16px;background:var(--ink);color:var(--bg);border-radius:var(--bend);animation:up .35s var(--ease)}.toast button{background:none;border:0;padding:0;text-decoration:underline}

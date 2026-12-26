@@ -1,0 +1,118 @@
+/* =====================================================================
+   CLIENT DIRECTORY MODULE  (styles)  ·  module version 3
+   Loaded by index.html right after style.css. Every class here starts
+   with "cd" so nothing can clash. It only uses the app's own tokens
+   (--card --line --ink --mute --brand --text --tint --bend --d --h --ease)
+   and re-uses existing classes (.head .bar .fbar .seg .fld .hline
+   .htag .mgrp .ft .df .dh .db), so dark mode and phones follow the app.
+   ===================================================================== */
+
+/* the page, like Holidays: no global search bar, no bottom bar on phones */
+body[data-view=clients] .top{display:none}
+@media(max-width:760px){body:not(.out)[data-view=clients] .rail{display:none}body:not(.out)[data-view=clients] main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
+
+/* list: one client per row */
+.cdlist{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.cdempty{grid-column:1/-1}
+/* the filters keep their size, and the page keeps its width, so nothing shifts when a filter changes */
+html:has(body[data-view=clients]){scrollbar-gutter:stable}
+@media(min-width:761px){body[data-view=clients] .fbar .sel{flex:none;width:150px}}
+
+/* client logo or initials */
+.cdav{display:grid;place-items:center;flex:none;box-sizing:border-box;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--tint);color:var(--text);font:700 14px/1 Sora,sans-serif;letter-spacing:.02em}
+.cdav img{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
+.cdav.sm{width:36px;height:36px;border-radius:10px;font-size:12px}
+.cdav.xl{width:64px;height:64px;border-radius:14px;font-size:18px}
+.cdhd{display:flex;align-items:center;gap:12px;min-width:0}
+.cdhd h2{min-width:0;overflow-wrap:anywhere}
+.cdlf{display:flex;align-items:center;gap:14px}
+.cdlb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cdlrm{height:var(--h);padding:0 12px;border-color:transparent;background:none;color:var(--mute);font-weight:400}
+.cdlrm:hover{color:var(--text);background:var(--tint)}
+
+/* client card */
+.cdc{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d;cursor:pointer;transition:box-shadow .2s,border-color .2s}
+.cdc:hover{box-shadow:0 8px 20px -14px #00000066;border-color:var(--brand)}
+.cdc.past{opacity:.6}
+.cdm{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cdm .hline>b{font-size:15px}
+.cdct{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:13px;min-width:0}
+.cdct svg{width:14px;height:14px;flex:none}
+.cdct span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdqa,.cdlks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cdqa:empty,.cdlks:empty{display:none}
+.cdmore{font-size:12px;font-weight:600;color:var(--mute)}
+.cdlnk{color:var(--text)}
+.cdside{display:flex;gap:10px;align-items:center;flex:none;margin-left:auto}
+@media(max-width:760px){
+  .cdc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:start}
+  .cdc>.cdav{grid-column:1;grid-row:1;align-self:center}
+  .cdm{grid-column:2;grid-row:1;align-self:center}
+  .cdside{grid-column:3;grid-row:1;margin:0;align-self:center}
+  .cdqa,.cdlks{grid-column:1/4}
+}
+.cdt.ret{background:color-mix(in srgb,#5968b0 16%,transparent);color:#5968b0}
+.cdt.prj{background:color-mix(in srgb,#2b805a 16%,transparent);color:#2b805a}
+:root[data-theme=dark] .cdt.ret{color:#8d9be0}
+:root[data-theme=dark] .cdt.prj{color:#5fbf93}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .cdt.ret{color:#8d9be0}:root:not([data-theme]) .cdt.prj{color:#5fbf93}}
+
+/* small icon buttons: call, email, copy, edit, remove, platform links */
+.cdb{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);text-decoration:none;cursor:pointer}
+.cdb svg{width:15px;height:15px}
+.cdb:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}
+
+/* filled one-colour platform icons */
+svg.fil{fill:currentColor!important;stroke:none!important}
+
+/* detail view */
+.cdview>.mgrp:first-child{margin-top:0}
+.cdp{display:flex;gap:12px;padding:12px 14px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend)}
+.cdpb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cdpb>small,.cddl>small{color:var(--mute);font-size:12.5px;line-height:1.3;overflow-wrap:anywhere}
+.cdrw{display:flex;align-items:center;gap:8px;font-size:13.5px;min-width:0}
+.cdrw>svg{width:15px;height:15px;color:var(--mute)}
+.cdrw a{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--ink);text-decoration:none}
+.cdrw a:hover{color:var(--text);text-decoration:underline}
+.cdlinks,.cddls{display:grid;gap:8px}
+.cdlk{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.cdlk small{flex:1;min-width:0;color:var(--mute);font-weight:400;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.cdlk svg{width:15px;height:15px;color:var(--mute);flex:none}
+.cdlk>svg:first-child{color:var(--text)}
+.cdlk:hover{border-color:var(--brand);background:var(--tint)}
+.cddl{display:grid;gap:4px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend)}
+.cdnotes{margin:0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);white-space:pre-wrap;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+
+/* add / edit form: same fields, labels and spacing as the app's other forms */
+.cdform .fld{margin-bottom:14px}
+.cdg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.cdform .mgrp{margin-top:24px}
+.cdform .mgrp:first-child{margin-top:0}
+.cdform .seg{display:flex;width:max-content;max-width:100%}
+.cdform .seg button{height:calc(var(--h) - 8px);padding:0 12px 0 9px}
+.cdform textarea{display:block;width:100%;min-height:92px;padding:8px 10px;font:inherit;font-size:13px;line-height:1.5;resize:none}
+.cdr{display:grid;gap:8px;align-items:center;margin-bottom:8px}
+.cdr input{display:block;width:100%;min-width:0;height:var(--h);padding:0 10px}
+.cdlr{grid-template-columns:auto minmax(0,1fr) auto}
+.cddr{grid-template-columns:minmax(0,1fr) 120px auto}
+.cdpl{display:grid;place-items:center;flex:none;width:var(--h);height:var(--h);padding:0;color:var(--text)}
+.cdpl svg{width:16px;height:16px}
+.cdpl:hover{border-color:var(--brand);background:var(--tint)}
+/* a contact: labelled fields; more contacts are separated by a line */
+.cdtop{margin-bottom:-14px}
+.cdctr .fld{margin-bottom:10px}
+#cd-contacts{margin-bottom:-2px}
+.cdctr+.cdctr{position:relative;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.cdctr+.cdctr .cdctt{position:absolute;top:-15px;right:0;margin:0}
+.cdctt{display:flex;justify-content:flex-end}
+.cdctr:first-child .cdctt{display:none}
+.cdadd{display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 13px 0 9px;border-radius:var(--d);border-style:dashed;color:var(--text)}
+.cdadd svg{width:15px;height:15px}
+.cdadd:hover{background:var(--tint);border-color:var(--brand)}
+
+/* platform list, in the style of the app's popovers */
+.cdpop{width:210px;max-height:min(340px,60vh);overflow:auto;padding:6px}
+.cdpo{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;font-weight:400;text-align:left;cursor:pointer}
+.cdpo svg{width:16px;height:16px;flex:none;color:var(--text)}
+.cdpo:hover,.cdpo.on{background:var(--tint)}
+.cdpo.on{font-weight:600}

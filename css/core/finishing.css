@@ -1,0 +1,46 @@
+/* hover effects only for a real mouse */
+@media(hover:hover){
+  .mtile:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
+  .mtile:hover .mti{background:var(--brand);color:#fff}
+}
+/* touch: no stuck grey border, no grey tap box, a light press effect instead */
+@media(hover:none){
+  .mtile:hover{border-color:var(--line)}
+  .mtile:active{border-color:var(--brand)}
+}
+html{-webkit-tap-highlight-color:transparent}
+@media(max-width:760px){
+  body:has(input[type=text]:focus,input[type=search]:focus,textarea:focus) .rail nav{display:none}
+}
+/* touchpad: a sideways swipe past the end of the task board no longer drags or bounces the page */
+.board{overscroll-behavior-x:none}
+html:has(main .board){overscroll-behavior-x:none}
+
+/* text fields: lift the text very slightly so lowercase looks centred */
+.cdform input:not([type=file], [type=hidden]),
+#pf-title,
+#pf-cat,
+.gs input,
+.prof .fld input,
+.inv input {
+  padding-top: 0;
+  padding-bottom: 1px;
+  line-height: normal;
+}
+/* comments: hold the delete icon's space on other people's comments */
+.nh:not(:has(.cx))::after {
+  content: "";
+  width: 18px;
+}
+/* comments: text ends on the same line as the date */
+#clist .nx {
+  padding-right: 26px;
+}
+/* team: edit, save and cancel hover like the Holidays page */
+.mrow [data-medit]:hover,
+.mrow [data-msave]:hover,
+.mrow [data-mcancel]:hover {
+  color: var(--text);
+  background: var(--tint);
+  border-color: var(--brand);
+}

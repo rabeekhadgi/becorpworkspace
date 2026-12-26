@@ -1,0 +1,25 @@
+/* ---------- attachments ---------- */
+.sech{display:flex;align-items:center;gap:10px;margin:24px 0 10px}.sech h3{margin:0;display:flex;align-items:center;gap:8px}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--tint);color:var(--text);font:700 11px Figtree,sans-serif;line-height:1;text-box:trim-both cap alphabetic}
+.sech .addf{margin-left:auto}
+.fwrap{position:relative}
+.files{--l:0px;--r:0px;display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 3px 8px;margin:-3px -3px -8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}
+.files::-webkit-scrollbar{display:none}.files.more-l{--l:28px}.files.more-r{--r:28px}
+.fnav{position:absolute;top:50%;translate:0 -50%;display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;box-shadow:0 6px 16px -6px #0006}.fnav.prev{left:-10px}.fnav.next{right:-10px}.fnav:active{transform:none}
+@media(hover:none){.fnav{display:none}}
+.nofile{flex:1;display:flex;gap:10px;align-items:center;justify-content:center;padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);font-size:13px}
+.ft{flex:0 0 144px;min-width:0;position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s var(--ease)}
+.ft:hover{border-color:var(--mute);transform:translateY(-2px);box-shadow:0 10px 22px -16px #00000066}.ft.busy{cursor:progress}
+.th{display:grid;place-items:center;aspect-ratio:4/3;background:var(--tint) center/cover no-repeat;color:var(--text)}
+.ex{display:grid;justify-items:center;gap:4px;font-weight:700;font-size:12px;letter-spacing:.06em}.ex svg{width:26px;height:26px}
+.fi{display:grid;gap:1px;min-width:0;padding:8px 10px 9px;border-top:1px solid var(--line)}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+.ty{color:var(--mute);font-size:11px;white-space:nowrap}
+.fx{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#000b;color:#fff;opacity:0;transition:opacity .2s}
+.ft:hover .fx,.ft:focus-within .fx{opacity:1}@media(hover:none){.fx{opacity:1}}
+.fx svg{width:14px;height:14px}
+.ask{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;background:var(--card);text-align:center;font-weight:600;font-size:13px}
+.ask .row{display:flex;gap:6px}.ask button{padding:4px 10px;font-size:12px}
+.spin{display:block;width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:rot .7s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.addf{display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 14px 0 10px;border:1px dashed var(--mute);border-radius:var(--d);color:var(--text);font-weight:600;font-size:13px;cursor:pointer;transition:background-color .2s,border-color .2s}
+.addf:hover{background:var(--tint);border-color:var(--brand)}

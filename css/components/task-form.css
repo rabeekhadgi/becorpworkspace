@@ -1,0 +1,12 @@
+/* ---------- task form ---------- */
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.db{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 22px 26px}
+.df{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.df .confirm{flex:1 1 100%;margin:0}
+.fld{margin-bottom:14px}.fld>label{display:block;margin-bottom:4px;font-size:12px;color:var(--mute)}
+.fld input:not([type=checkbox]){display:block;width:100%;height:var(--h);padding:0 10px}.fld input[type=date]{padding:0 8px}
+#title{height:34px}.hint{margin:0 0 16px;padding:10px 14px;background:var(--tint);color:var(--text);border-radius:var(--bend);font-size:13px}
+.small{color:var(--mute);font-size:12px;margin:0 0 6px}.empty.small{text-align:left;padding:6px 0 10px;font-size:13px}
+.note{white-space:normal}.nh{display:flex;gap:8px;align-items:baseline}.nh small{margin-left:auto;color:var(--mute)}.note .nx{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);margin-top:2px}
+.cbox{display:flex;gap:8px;align-items:flex-end}.cbox textarea{flex:1;min-width:0;min-height:var(--h);height:var(--h);max-height:140px;padding:5px 10px;line-height:18px;resize:none;overflow-y:hidden}
+.bar>button,.df>button,.actions>button,.cbox>button,.prof>button{height:var(--h);padding-top:0;padding-bottom:0}
