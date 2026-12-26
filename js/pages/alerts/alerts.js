@@ -73,7 +73,7 @@ function notes() {
   if (view === 'requests') {
     return heading('Notifications', false) + tabs
       + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span><label class="chip"><input type="radio" name="req" data-n="req" value="pending" ${N.req === 'pending' ? 'checked' : ''}>${icon(PATH.clock)}<span class="ct" data-t="Pending">Pending</span></label><label class="chip"><input type="radio" name="req" data-n="req" value="approved" ${N.req === 'approved' ? 'checked' : ''}>${icon('M5 12l4 4 10-10')}<span class="ct" data-t="Approved">Approved</span></label><label class="chip"><input type="radio" name="req" data-n="req" value="rejected" ${N.req === 'rejected' ? 'checked' : ''}>${icon(PATH.x)}<span class="ct" data-t="Rejected">Rejected</span></label><button class="clear" data-nclear ${N.req ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>${markAllButton(typeof lvUnread === 'function' && lvUnread())}</div>`
-      + (typeof lvNotesHtml === 'function' ? lvNotesHtml() : '<p class="empty">No requests yet. Leave requests will show up here.</p>'); // [LEAVE]
+      + (typeof lvNotesHtml === 'function' ? lvNotesHtml() : '<p class="empty">No requests yet. They will show up here.</p>'); // [LEAVE]
   }
   if (view === 'overdue') {
     const clients = [...new Set(mineLate.map(t => t.client).filter(Boolean))];
