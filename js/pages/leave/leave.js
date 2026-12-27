@@ -326,6 +326,10 @@ function lvSend() {
   const fy = lvFyOf(LF.from), stampNow = stamp(), approver = L.approver;
   const r = { id: lvNewId(), requester: S.me.email, type: LF.type, from: LF.from, to: LF.to || LF.from, days: c.days, unpaid: c.unpaid, reason, status: approver ? 'Approved' : 'Pending',
     requestedAt: stampNow, decidedBy: approver ? S.me.email : '', decidedAt: approver ? stampNow : '', note: '', fy: fy.label, updatedAt: stampNow };
+  ask(approver ? 'Add this leave?' : 'Send this leave request?', `${lvLabel(r.type)}, ${lvSpan(r)}.`, approver ? 'Add leave' : 'Send request').then(ok => { if (ok) lvPost(r, approver); });
+}
+function lvPost(r, approver) {
+  const L = lvD(), reason = r.reason;
   L.requests.unshift(r); keep(); lvdlg.close(); render();
   toast(approver ? 'Leave added' : 'Request sent to ' + lvApproverNames());
   queue('leave', { op: 'request', id: r.id, type: r.type, from: r.from, to: r.to, reason }, res => lvMerge(res.req));
