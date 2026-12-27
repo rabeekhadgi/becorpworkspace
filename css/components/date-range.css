@@ -4,7 +4,7 @@
 .drange .selbtn span{white-space:nowrap}
 .rq{display:flex;gap:4px;margin-bottom:8px}
 .rq button{flex:1;padding:4px;font-size:12px;white-space:nowrap}
-.rq button:hover{background:var(--tint);border-color:var(--brand);color:var(--text)}
+.rq button:hover{background:var(--tint);border-color:color-mix(in srgb,var(--brand) 70%,var(--line));color:var(--text)}
 .cal button.mid{background:var(--tint);color:var(--text)}
 .datepop .clear{justify-content:center;height:30px;margin-top:8px;padding:0 14px}
 .rh{display:block;margin-top:6px;color:var(--mute);text-align:center}

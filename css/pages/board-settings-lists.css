@@ -27,9 +27,9 @@
 .datepop .calg{grid-template-columns:repeat(7,minmax(0,1fr))}
 .datepop .calg button{min-width:0;width:100%}
 /* hover colours: rename is a light brand tint, delete is solid */
-.crow [data-cop=edit]:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}
+.crow [data-cop=edit]:hover{color:var(--text);background:var(--tint);border-color:color-mix(in srgb,var(--brand) 70%,var(--line))}
 .crow [data-cop=remove]:hover,.mrow [data-drop]:hover{color:#fff;background:var(--brand);border-color:var(--brand)}
 /* delete shows on touch screens too */
 .card .cdel{display:grid;place-items:center;position:absolute;z-index:1;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--mute)}
 .card .cdel svg{width:12px;height:12px}
-@media(hover:hover){.card .cdel:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}.card .cpen:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}}
+@media(hover:hover){.card .cdel:hover{color:var(--text);background:var(--tint);border-color:color-mix(in srgb,var(--brand) 70%,var(--line))}.card .cpen:hover{color:var(--text);background:var(--tint);border-color:color-mix(in srgb,var(--brand) 70%,var(--line))}}

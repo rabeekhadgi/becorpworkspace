@@ -13,7 +13,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme]) #signin .gbt{border-color:#363638;background:#121212;color:#e3e3e3}:root:not([data-theme]) #signin .gbt:hover{background:#1e1f20}}
 .mra{display:inline-flex;gap:6px;align-items:center;height:var(--h);margin-left:auto;padding:0 12px 0 9px;border:1px solid transparent;border-radius:99px;background:var(--tint);color:var(--text);font-size:13px;white-space:nowrap}
 .mra svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mra:hover{border-color:color-mix(in srgb,var(--brand) 45%,transparent)}
+.mra:hover{border-color:color-mix(in srgb,color-mix(in srgb,var(--brand) 45%,transparent) 70%,transparent)}
 .fbar.tight .mra{padding:0 8px}.fbar.tight .mra span{display:none}
 @media(max-width:760px){
   .fbar .clear{gap:3px}

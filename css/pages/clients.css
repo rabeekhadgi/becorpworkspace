@@ -32,7 +32,7 @@ html:has(body[data-view=clients]){scrollbar-gutter:stable}
 
 /* client card */
 .cdc{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d;cursor:pointer;transition:box-shadow .2s,border-color .2s}
-.cdc:hover{box-shadow:0 8px 20px -14px #00000066;border-color:var(--brand)}
+.cdc:hover{box-shadow:0 8px 20px -14px #00000066;border-color:color-mix(in srgb,var(--brand) 70%,var(--line))}
 .cdc.past{opacity:.6}
 .cdm{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:4px}
 .cdm .hline>b{font-size:15px}
@@ -59,7 +59,7 @@ html:has(body[data-view=clients]){scrollbar-gutter:stable}
 /* small icon buttons: call, email, copy, edit, remove, platform links */
 .cdb{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);text-decoration:none;cursor:pointer}
 .cdb svg{width:15px;height:15px}
-.cdb:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}
+.cdb:hover{color:var(--text);background:var(--tint);border-color:color-mix(in srgb,var(--brand) 70%,var(--line))}
 
 /* filled one-colour platform icons */
 svg.fil{fill:currentColor!important;stroke:none!important}
@@ -78,7 +78,7 @@ svg.fil{fill:currentColor!important;stroke:none!important}
 .cdlk small{flex:1;min-width:0;color:var(--mute);font-weight:400;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .cdlk svg{width:15px;height:15px;color:var(--mute);flex:none}
 .cdlk>svg:first-child{color:var(--text)}
-.cdlk:hover{border-color:var(--brand);background:var(--tint)}
+.cdlk:hover{border-color:color-mix(in srgb,var(--brand) 70%,var(--line));background:var(--tint)}
 .cddl{display:grid;gap:4px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend)}
 .cdnotes{margin:0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);white-space:pre-wrap;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 
@@ -96,7 +96,7 @@ svg.fil{fill:currentColor!important;stroke:none!important}
 .cddr{grid-template-columns:minmax(0,1fr) 120px auto}
 .cdpl{display:grid;place-items:center;flex:none;width:var(--h);height:var(--h);padding:0;color:var(--text)}
 .cdpl svg{width:16px;height:16px}
-.cdpl:hover{border-color:var(--brand);background:var(--tint)}
+.cdpl:hover{border-color:color-mix(in srgb,var(--brand) 70%,var(--line));background:var(--tint)}
 /* a contact: labelled fields; more contacts are separated by a line */
 .cdtop{margin-bottom:-14px}
 /* Type and Status share a row; Status moves down only when there is no room beside Type */
@@ -109,7 +109,7 @@ svg.fil{fill:currentColor!important;stroke:none!important}
 .cdctr:first-child .cdctt{display:none}
 .cdadd{display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 13px 0 9px;border-radius:var(--d);border-style:dashed;color:var(--text)}
 .cdadd svg{width:15px;height:15px}
-.cdadd:hover{background:var(--tint);border-color:var(--brand)}
+.cdadd:hover{background:var(--tint);border-color:color-mix(in srgb,var(--brand) 70%,var(--line))}
 
 /* platform list, in the style of the app's popovers */
 .cdpop{width:210px;max-height:min(340px,60vh);overflow:auto;padding:6px}

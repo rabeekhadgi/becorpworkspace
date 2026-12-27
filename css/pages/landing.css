@@ -26,7 +26,7 @@
 .lp-c{position:relative;border:1px solid var(--line);box-shadow:0 24px 44px -30px #0009;transition:border-color .3s,box-shadow .3s;animation:lp-in .8s var(--d0,0s) var(--ease) both}
 .lp>:nth-child(2){--d0:.1s}.lp>:nth-child(3){--d0:.18s}.lp>:nth-child(4){--d0:.26s}.lp>:nth-child(5){--d0:.34s}
 @keyframes lp-in{from{opacity:0;transform:translateY(26px) scale(.96)}}
-@media(hover:hover){.lp-c:hover{border-color:color-mix(in srgb,var(--brand) 32%,var(--line))}}
+@media(hover:hover){.lp-c:hover{border-color:color-mix(in srgb,color-mix(in srgb,var(--brand) 32%,var(--line)) 70%,var(--line))}}
 .lp-week{grid-column:1/-1;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px;text-align:center}
 .lp-week span{padding:7px 0;border-radius:9px;font-size:12px;font-weight:600}
 .lp-week .off{color:var(--mute);opacity:.55}

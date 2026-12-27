@@ -7,7 +7,7 @@
 .pnav button{display:inline-flex;align-items:center;gap:6px;flex:none;padding:5px 12px 5px 9px;border-radius:99px;font-size:12.5px;white-space:nowrap}
 .pnav button svg,.psh svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pnav button svg{width:15px;height:15px}
-.pnav button:hover{border-color:var(--nline);background:var(--ntint)}
+.pnav button:hover{border-color:color-mix(in srgb,var(--nline) 70%,var(--line));background:var(--ntint)}
 .psec{margin-bottom:34px;scroll-margin-top:64px}
 .psh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .psh .mti{width:44px;height:44px}.psh .mti svg{width:22px;height:22px}
@@ -19,7 +19,7 @@
 .plede{margin:4px 0 0;color:var(--mute);font-size:13.5px;line-height:1.5}
 .pact{display:flex;gap:4px;flex:none}
 .pact .icon{display:grid;place-items:center;width:30px;height:30px;padding:0}.pact .icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
-.pact [data-pedit]:hover{color:var(--ink);background:var(--ntint);border-color:var(--nline)}
+.pact [data-pedit]:hover{color:var(--ink);background:var(--ntint);border-color:color-mix(in srgb,var(--nline) 70%,var(--line))}
 .pbody{margin-top:14px}
 .pread,.pbody{font-size:14px;line-height:1.65}
 .pbody p,.pread p{margin:0 0 10px}.pbody ul,.pbody ol,.pread ul,.pread ol{margin:0 0 12px;padding-left:22px}.pbody li+li,.pread li+li{margin-top:4px}

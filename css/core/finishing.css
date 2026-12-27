@@ -50,5 +50,5 @@ html:has(main .board){overscroll-behavior-x:none}
 .mrow [data-mcancel]:hover {
   color: var(--text);
   background: var(--tint);
-  border-color: var(--brand);
+  border-color:color-mix(in srgb, var(--brand) 70%,var(--line));
 }
