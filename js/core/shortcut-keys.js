@@ -1,5 +1,5 @@
-// Shortcuts. N: add (task, holiday, leave request, policy, client), N N: holidays from a list, /: search, g then a letter: go to a page, 1 2 3: notification tabs, g then k: this list
-const GO = { m: 'mine', t: 'team', a: 'archive', n: 'notes', h: 'holidays', l: 'leave', p: 'policies', c: 'clients', s: 'settings', o: 'more', k: 'shortcuts' };
+// Shortcuts. N: add (task, holiday, leave request, policy, client), N N: holidays from a list, /: search, g then a letter: go to a page, 1 2 3 4: notification tabs, g then k: this list
+const GO = { m: 'mine', t: 'team', a: 'archive', n: 'notes', h: 'holidays', l: 'leave', p: 'policies', c: 'clients', s: 'settings', o: 'more', k: 'shortcuts', f: 'help' };
 let gAt = 0, plusAt = 0;
 const isAdd = e => e.key === 'n' || e.key === 'N';
 document.addEventListener('keydown', e => {
@@ -35,11 +35,11 @@ document.addEventListener('keydown', e => {
     if (box && $(box)) { e.preventDefault(); $(box).focus(); }
     return;
   }
-  if (page === 'notes' && '123'.includes(k)) document.querySelector(`[data-ntab="${['activity', 'overdue', 'requests'][k - 1]}"]`)?.click();
+  if (page === 'notes' && '1234'.includes(k)) document.querySelector(`[data-ntab="${['activity', 'overdue', 'requests', 'feedback'][k - 1]}"]`)?.click();
 });
 // Forms: Enter moves to the next field, Ctrl/Cmd + Enter saves
-const FORM_BOXES = '#dlg, #hdlg, #cdlg, #lvdlg, .prof, .inv, .mrow.tedit';
-const FORM_SAVES = '#save, #pf-save, [data-hsave], [data-hprev], [data-hbsave], [data-cd-save], [data-lv-send], [data-rename], [data-invite], [data-msave]';
+const FORM_BOXES = '#dlg, #hdlg, #cdlg, #lvdlg, .prof, .inv, .mrow.tedit, .hdform';
+const FORM_SAVES = '#save, #pf-save, [data-hsave], [data-hprev], [data-hbsave], [data-cd-save], [data-lv-send], [data-hd-send], [data-rename], [data-invite], [data-msave]';
 const FORM_FIELDS = 'input:not([type=hidden], [type=file], [type=checkbox], [type=radio]), textarea, .selbtn, [contenteditable=true]';
 function nextField(from) {
   const form = from.closest(FORM_BOXES); if (!form) return;

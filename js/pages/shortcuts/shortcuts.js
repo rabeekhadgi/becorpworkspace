@@ -1,7 +1,7 @@
 const KEYS = [
-  ['Go to a page', 'Press g, then the letter', [['My Tasks', 'g m'], ['Team Board', 'g t'], ['Archive', 'g a'], ['Notifications', 'g n'], ['Holidays', 'g h'], ['Leave', 'g l'], ['Policies', 'g p'], ['Client Directory', 'g c'], ['Settings', 'g s'], ['More menu', 'g o'], ['Keyboard Shortcuts', 'g k']]],
+  ['Go to a page', 'Press g, then the letter', [['My Tasks', 'g m'], ['Team Board', 'g t'], ['Archive', 'g a'], ['Notifications', 'g n'], ['Holidays', 'g h'], ['Leave', 'g l'], ['Policies', 'g p'], ['Client Directory', 'g c'], ['Feedback Hub', 'g f'], ['Settings', 'g s'], ['More menu', 'g o'], ['Keyboard Shortcuts', 'g k']]],
   ['Create', 'Opens the form on the page you are on', [['New task', 'N'], ['New leave request', 'N']]],
-  ['Notifications', 'Switch tabs', [['Activity', '1'], ['Overdue', '2'], ['Requests', '3']]],
+  ['Notifications', 'Switch tabs', [['Activity', '1'], ['Overdue', '2'], ['Requests', '3'], ['Feedback (Super Admin)', '4']]],
   ['Search', 'On any page with a search box', [['Start searching', '/']]],
   ['Forms', 'While a form is open', [['Save', 'MOD Enter'], ['Close', 'Esc']]],
   ['Admin only', 'Visible to everyone, works for admins', [['Add a holiday', 'N'], ['Add holidays from a list', 'NN'], ['Add a policy', 'N'], ['Add a client', 'N']]]

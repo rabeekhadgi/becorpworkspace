@@ -7,7 +7,7 @@ const MORE_G = [
       ['Client Directory', 'Details & links', 'M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2M8 15.5h2', 'clients']]],
     ['Help', [
       ['Shortcuts', 'Keys & combinations', 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10', 'shortcuts'],
-      ['Help Desk', 'Issues & ideas', 'M4 5h16v11H9l-5 4zM12 8v3M12 13.5h.01', 'help']]]
+      ['Feedback Hub', 'Issues & ideas', 'M4 5h16v11H9l-5 4zM12 8v3M12 13.5h.01', 'help']]]
 ];
 const MORE_WORDS = { leave: 'request history balance casual sick annual', holidays: 'calendar festival days off', policies: 'rules handbook company', clients: 'directory contacts links deliverables', shortcuts: 'keyboard keys hotkeys help', help: 'report problem bug feedback suggestion support' };
 const moreTiles = (G = MORE_G) => {
