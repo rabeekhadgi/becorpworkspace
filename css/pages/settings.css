@@ -16,4 +16,5 @@
 :root[data-theme=dark] .uhint.ok{color:#5fbf93}@media(prefers-color-scheme:dark){:root:not([data-theme]) .uhint.ok{color:#5fbf93}}
 input[aria-invalid=true]{border-color:color-mix(in srgb,var(--brand) 50%,var(--line))}
 @media(max-width:600px){.inv{row-gap:12px}.inv .uf{flex:1 1 150px}.prof>.fld:has(.uhint),.inv>.uf:has(.uhint){margin-bottom:14px}} /* room for the username note only while it shows */
+@media(max-width:600px){.inv:has(#nuser~.uhint){align-items:flex-start}}
 

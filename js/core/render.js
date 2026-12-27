@@ -35,7 +35,7 @@ function draw() {
     const mine = S.tasks.filter(t => (page !== 'mine' || myTask(t)) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
     $('view').innerHTML = heading(tabs[page])
-      + `<div class="strip"><span>${done} of ${mine.length} done this week</span><div class="track"><i style="width:${100 * done / (mine.length || 1)}%"></i></div></div>`
+      + `<div class="strip${fresh ? ' fresh' : ''}"><span>${done} of ${mine.length} done this week</span><div class="track"><i style="width:${100 * done / (mine.length || 1)}%"></i></div></div>`
       + filters() + '<div id="boardbox"></div>';
     paintBoard();
   }
