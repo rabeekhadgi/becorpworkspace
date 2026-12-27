@@ -7,7 +7,7 @@
 .files::-webkit-scrollbar{display:none}.files.more-l{--l:28px}.files.more-r{--r:28px}
 .fnav{position:absolute;top:50%;translate:0 -50%;display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;box-shadow:0 6px 16px -6px #0006}.fnav.prev{left:-10px}.fnav.next{right:-10px}.fnav:active{transform:none}
 @media(hover:none){.fnav{display:none}}
-.nofile{flex:1;display:flex;gap:10px;align-items:center;justify-content:center;padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);font-size:13px}
+.nofile{flex:1;display:flex;gap:10px;align-items:center;justify-content:center;padding:18px;border:1px solid var(--line);border-radius:12px;color:var(--mute);font-size:13px}
 .ft{flex:0 0 144px;min-width:0;position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s var(--ease)}
 .ft:hover{border-color:var(--mute);transform:translateY(-2px);box-shadow:0 10px 22px -16px #00000066}.ft.busy{cursor:progress}
 .th{display:grid;place-items:center;aspect-ratio:4/3;background:var(--tint) center/cover no-repeat;color:var(--text)}
@@ -21,5 +21,5 @@
 .ask{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;background:var(--card);text-align:center;font-weight:600;font-size:13px}
 .ask .row{display:flex;gap:6px}.ask button{padding:4px 10px;font-size:12px}
 .spin{display:block;width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:rot .7s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
-.addf{display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 14px 0 10px;border:1px dashed var(--mute);border-radius:var(--d);color:var(--text);font-weight:600;font-size:13px;cursor:pointer;transition:background-color .2s,border-color .2s}
+.addf{display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 14px 0 10px;border:1px solid var(--line);border-radius:var(--d);color:var(--text);font-weight:600;font-size:13px;cursor:pointer;transition:background-color .2s,border-color .2s}
 .addf:hover{background:var(--tint);border-color:var(--brand)}

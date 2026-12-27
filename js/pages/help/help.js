@@ -31,6 +31,7 @@ function hdOpen(id) {
   </div>
   ${hdBoss() ? `<div class="df"><button type="button" class="main" data-hd-done="${h.id}">${done ? 'Reopen' : 'Mark as resolved'}</button></div>` : ''}`;
   if (!hddlg.open) hddlg.showModal();
+  hddlg.tabIndex = -1; hddlg.style.outline = 'none'; hddlg.focus(); // open with nothing highlighted
 }
 
 function helpPage() {
