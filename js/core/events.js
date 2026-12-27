@@ -113,5 +113,5 @@ document.addEventListener('click', e => {
     markOne(b.dataset.key); b.classList.remove('new'); const dot = b.querySelector('.dot'); if (dot) dot.style.opacity = 0;
     const n = unread(), c = $('view').querySelector('[data-ntab="activity"] .cnt'); if (c) n ? c.textContent = n : c.remove();
     badge(); if (N.unread) render();
-  } openTask(S.tasks.find(t => t.id === id)); }
+  } openTask(S.tasks.find(t => t.id === id)); if (b.dataset.comment) showComment(b.dataset.comment); }
 });

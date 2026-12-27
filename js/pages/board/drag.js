@@ -121,3 +121,37 @@ document.addEventListener('mouseup', () => {
 document.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('blur', endTouch);
 document.addEventListener('contextmenu', e => { if (tp) e.preventDefault(); });
+
+// Pull down at the very top of a page to refresh. Only a small circle moves, never the page, so nothing can get stuck.
+const ptr = document.createElement('div'); ptr.className = 'ptr'; ptr.setAttribute('aria-hidden', 'true');
+ptr.innerHTML = icon('M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7'); document.body.append(ptr);
+let pull = null;
+const pullEnd = () => { pull = null; ptr.classList.remove('on', 'ready'); ptr.style.translate = ''; };
+const scrolledInside = el => { for (; el && el !== document.body; el = el.parentElement) if (el.scrollTop > 0) return true; return false; };
+document.addEventListener('touchstart', e => {
+  if (ptr.classList.contains('spin')) return;
+  pullEnd();
+  if (!S || e.touches.length !== 1 || scrollY > 0 || document.querySelector('dialog[open], .selpop:not([hidden]), .datepop:not([hidden])')
+    || e.target.closest('input, textarea, [contenteditable], #nav, #gres, #toasts') || scrolledInside(e.target)) return;
+  pull = { x: e.touches[0].clientX, y: e.touches[0].clientY, by: 0 };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!pull) return;
+  const dx = e.touches[0].clientX - pull.x, dy = e.touches[0].clientY - pull.y;
+  if (drag || e.touches.length > 1 || scrollY > 0) return pullEnd();
+  if (!ptr.classList.contains('on')) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    if (dy < 1.5 * Math.abs(dx)) return pullEnd(); // sideways or upwards: not a pull
+  }
+  pull.by = dy;
+  ptr.classList.add('on'); ptr.classList.toggle('ready', dy > 130);
+  ptr.style.translate = `-50% ${Math.max(0, Math.min(dy / 2, 80))}px`;
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (!pull) return;
+  const go = pull.by > 130; pull = null;
+  if (!go) return pullEnd();
+  if (jobs.length || BIGS.size) { pullEnd(); return toast('Still saving. Try again in a few seconds.'); }
+  ptr.classList.add('spin'); location.reload();
+}, { passive: true });
+document.addEventListener('touchcancel', pullEnd);

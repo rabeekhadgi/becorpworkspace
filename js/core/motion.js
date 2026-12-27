@@ -36,5 +36,14 @@ function motion(paint) {
     if (!a || a.left !== b.left || a.top !== b.top) c.animate([from, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
   });
 }
-const paintBoard = () => { badge(); $('boardbox').innerHTML = board(filtered()); enhance($('boardbox')); };
+// "x of y done this week": on the team board it counts only the person picked in the filter
+function paintProgress() {
+  const strip = $('view').querySelector('.strip'); if (!strip) return;
+  const who = page === 'team' && F.who;
+  const list = S.tasks.filter(t => (page !== 'mine' || myTask(t)) && (!who || t.assignee === who) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
+  const done = list.filter(t => t.status === 'Done').length;
+  strip.querySelector('span').textContent = `${done} of ${list.length} done this week`;
+  strip.querySelector('i').style.width = 100 * done / (list.length || 1) + '%';
+}
+const paintBoard = () => { paintProgress(); badge(); $('boardbox').innerHTML = board(filtered()); enhance($('boardbox')); };
 const drawBoard = () => motion(paintBoard);

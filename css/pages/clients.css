@@ -43,6 +43,7 @@ html:has(body[data-view=clients]){scrollbar-gutter:stable}
 .cdqa:empty{display:none}
 .cdmore{font-size:12px;font-weight:600;color:var(--mute)}
 .cdlnk{color:var(--text)}
+.cdc .cdct svg,.cdc .cdb:not([data-cd-edit]){color:var(--text)}
 @media(max-width:760px){
   .cdc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:start}
   .cdc>.cdav{grid-column:1;grid-row:1;align-self:center}
@@ -98,6 +99,8 @@ svg.fil{fill:currentColor!important;stroke:none!important}
 .cdpl:hover{border-color:var(--brand);background:var(--tint)}
 /* a contact: labelled fields; more contacts are separated by a line */
 .cdtop{margin-bottom:-14px}
+/* Type and Status share a row; Status moves down only when there is no room beside Type */
+.cdform .cdtop{display:flex;flex-wrap:wrap}.cdtop>.fld{flex:1 1 0;min-width:104px}.cdtop>.fld:first-child{min-width:max-content}
 .cdctr .fld{margin-bottom:10px}
 #cd-contacts{margin-bottom:0}
 .cdctr+.cdctr{position:relative;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}

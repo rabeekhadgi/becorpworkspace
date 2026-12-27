@@ -5,6 +5,7 @@
 .df{justify-content:flex-end}
 .df>.main{order:1}
 .df>#del,.df>.pdel,.df>[data-cd-del]{order:-1;margin-right:auto}
+.df>#del{margin-left:0}
 .confirm .actions{justify-content:flex-end}
 .ft .ask .row{margin-left:auto}
 #ask p:empty{display:none}

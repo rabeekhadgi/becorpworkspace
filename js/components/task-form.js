@@ -1,6 +1,13 @@
 // ---------- The task form ----------
 const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'repeat', 'client', 'type', 'reviewer', 'publisher', 'postOn', 'scheduled'];
 const blank = () => ({ assignee: '', due: '', status: S.statuses[0], priority: 'Medium', creator: '', client: F.client });
+// Scrolls the open task to its comments, far enough to see the one asked for
+function showComment(id) {
+  const box = $('dlg').querySelector('.db'), head = $('clist')?.previousElementSibling; if (!box || !head) return;
+  box.scrollTop += head.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+  const note = box.querySelector(`[data-cid="${CSS.escape(id)}"]`);
+  if (note) box.scrollTop += Math.max(0, note.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 8);
+}
 function openTask(t) {
   if (!t) return;
   const isNew = !t.id, full = isNew || t.creator === S.me.email, lock = full ? '' : ' disabled';
@@ -134,7 +141,7 @@ function openTask(t) {
     const list = isNew ? pending.comments.map(c => ({ ...c, by: S.me.email, at: '' })) : S.comments.filter(c => c.taskId === t.id && !c.deleted);
     $('clist').innerHTML = list.map(c => {
       const mine = c.by === S.me.email;
-      return `<div class="note"><div class="nh"><b>${esc(name(c.by))}</b><span class="un">@${esc(handleOf(c.by))}</span><small>${c.at ? esc(fmtAt(c.at)) : 'Posts when you save'}</small>${mine ? `<button class="cx" data-cdel aria-label="Delete comment" title="Delete comment">${icon(PATH.trash)}</button>` : ''}</div><div class="nx">${mentionHtml(c.text)}</div>${mine ? `<div class="cask" hidden><span>Delete this comment?</span><span class="row"><button data-cno>Cancel</button><button class="main" data-cyes data-id="${esc(c.id)}">Delete</button></span></div>` : ''}</div>`;
+      return `<div class="note" data-cid="${esc(c.id)}"><div class="nh"><b>${esc(name(c.by))}</b><span class="un">@${esc(handleOf(c.by))}</span><small>${c.at ? esc(fmtAt(c.at)) : 'Posts when you save'}</small>${mine ? `<button class="cx" data-cdel aria-label="Delete comment" title="Delete comment">${icon(PATH.trash)}</button>` : ''}</div><div class="nx">${mentionHtml(c.text)}</div>${mine ? `<div class="cask" hidden><span>Delete this comment?</span><span class="row"><button data-cno>Cancel</button><button class="main" data-cyes data-id="${esc(c.id)}">Delete</button></span></div>` : ''}</div>`;
     }).join('') || '<p class="empty small">No comments yet.</p>';
   }
   paintFiles(); paintComments();

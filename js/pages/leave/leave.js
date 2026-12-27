@@ -156,7 +156,7 @@ function lvDetailHtml(r) {
     ${!pending ? sec(esc(r.status) + ' by', `<div class="lvteam"><div class="lvtr">${avatar(r.decidedBy)}<b>${esc(name(r.decidedBy))}</b><small>${r.decidedAt ? esc(fmtAt(r.decidedAt)) : ''}</small></div></div>`) : ''}
   </div>
   <div class="df">
-    ${decide ? `<button type="button" data-lv-d="reject" data-lv-id="${esc(r.id)}">${icon(PATH.x)}Reject</button><button type="button" class="main" data-lv-d="approve" data-lv-id="${esc(r.id)}">${icon(LV_PATH.ok)}Approve</button>` : ''}
+    ${decide ? `<button type="button" data-lv-d="reject" data-lv-id="${esc(r.id)}">Reject</button><button type="button" class="main" data-lv-d="approve" data-lv-id="${esc(r.id)}">Approve</button>` : ''}
     ${mine && pending ? `<button type="button" class="pdel" data-lv-cancel="${esc(r.id)}">Cancel request</button>` : ''}
   </div>`;
 }
