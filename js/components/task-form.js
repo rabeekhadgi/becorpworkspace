@@ -26,7 +26,7 @@ function openTask(t) {
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
   ${fld('Assigned to', 'assignee', `<select id="assignee"><option value="" ${t.assignee ? '' : 'selected'}>No one</option>${opts(people, t.assignee, name)}</select>`)}</div>
   <div class="fld"><label>Description</label><div class="edbox"><div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description"></div>
-  <div class="edtools" role="toolbar" aria-label="Formatting"><button type="button" data-f="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button><button type="button" data-f="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button><button type="button" data-f="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button><span class="sep"></span><button type="button" id="bbul" title="Bulleted list" aria-label="Bulleted list">${icon('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}</button><button type="button" id="bnum" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9"/><g fill="currentColor" stroke="none" font-size="7" font-weight="700" font-family="inherit"><text x="3" y="8.5">1</text><text x="3" y="14.5">2</text><text x="3" y="20.5">3</text></g></svg></button><button type="button" id="bcheck" title="Checklist" aria-label="Checklist">${icon('M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5')}</button></div></div></div>
+  ${edTools()}</div></div>
   <div class="two">${fld('Status', 'status', `<select id="status">${opts(S.statuses, t.status)}</select>`)}
   ${fld('Priority', 'priority', `<select id="priority"${lock}>${opts(S.priorities, t.priority)}</select>`)}</div>
   <div class="two">${fld('Deadline', 'due', `<input type="date" id="due" value="${esc(t.due)}"${lock}>`)}
@@ -58,6 +58,7 @@ function openTask(t) {
   };
   [['kind', 'type'], ['sched', 'scheduled']].forEach(([g, f]) => $(g).onclick = e => { const b = e.target.closest('button'); if (b) { $(f).value = b.dataset.v; sync(); } });
   $('status').addEventListener('change', sync); sync();
+  guardForm($('dlg'), () => isNew ? [pending.files.length, pending.comments.length] : '');
   $('title').onkeydown = e => {
     if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.isComposing) return;
     e.preventDefault();

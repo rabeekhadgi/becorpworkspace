@@ -112,7 +112,7 @@ const bulkForm = () => `<p class="small">In your Sheet, select the rows of the H
 // Edit one existing holiday
 function openHoliday(h) {
   $('hdlg').innerHTML = `<div class="dh"><h2>Edit holiday</h2>${hClose}</div><div class="db hform">${holidayForm(h)}</div><div class="df"><button type="button" class="main" data-hsave>Save</button></div>`;
-  enhance($('hdlg')); if (!$('hdlg').open) $('hdlg').showModal();
+  enhance($('hdlg')); guardForm($('hdlg')); if (!$('hdlg').open) $('hdlg').showModal();
   $('hf-name').focus();
 }
 // Add: one holiday, or a whole list pasted from the Sheet
@@ -122,7 +122,8 @@ function openAdd(mode = 'one') {
   const seg = `<div class="seg hseg" role="group" aria-label="How to add">${[['one', 'One holiday', PATH.plus], ['list', 'From a list', 'M9 3.5h6a1 1 0 0 1 1 1V6H8V4.5a1 1 0 0 1 1-1zM8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16M9 11h6M9 14.5h6M9 18h3.5']].map(([k, l, d]) => `<button type="button" data-hmode="${k}" class="${mode === k ? 'on' : ''}" aria-pressed="${mode === k}">${icon(d)}${l}</button>`).join('')}</div>`;
   $('hdlg').innerHTML = `<div class="dh"><h2>Add holiday</h2>${hClose}</div><div class="db hform">${seg}${one ? holidayForm(h) : bulkForm()}</div>
   <div class="df">${one ? '<button type="button" class="main" data-hsave>Save</button>' : `<button type="button" class="main" data-hprev disabled>Preview</button>`}</div>`;
-  enhance($('hdlg')); if (!$('hdlg').open) $('hdlg').showModal();
+  enhance($('hdlg')); if (one) guardForm($('hdlg')); else guardWhen($('hdlg'), () => !!HB.text.trim());
+  if (!$('hdlg').open) $('hdlg').showModal();
   if (!one) previewBulk();
   ($('hf-name') || $('hb-text')).focus();
 }
@@ -138,6 +139,7 @@ function openPreview() {
     + (HB.replace && have ? `<div class="hbox">All ${plural(have, 'current holiday')} will be removed and replaced by the list below.</div>` : '')
     + list + skipped
     + `</div><div class="df"><button type="button" data-hback>Back</button><button type="button" class="main" data-hbsave>Save</button></div>`;
+  guardWhen($('hdlg'), () => true); // a pasted list is waiting to be saved
   $('hdlg').querySelector('.db').scrollTop = 0;
 }
 // Under the pasted text: what was found, or every line that cannot be saved

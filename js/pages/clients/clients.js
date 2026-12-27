@@ -36,7 +36,7 @@
 const CD = { type: '', status: 'Active' };             // list filters
 const CDF = { logo: undefined };                       // logo in the open form: undefined = unchanged, null = removed, object = new picture
 const CDP = { btn: null };                             // the button the open platform list belongs to
-const CD_TYPES = ['Retainer', 'Project'], CD_FREQ = ['Monthly', 'Weekly', 'One-off'];
+const CD_TYPES = ['Retainer', 'Project'], CD_FREQ = ['Monthly', 'Weekly', 'One-off', 'On demand'];
 const CD_PATH = {
   phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
@@ -230,7 +230,7 @@ function cdDetailHtml(c) {
     ${sec('Contacts', contacts || '<p class="small">No contacts added yet.</p>')}
     ${links ? sec('Links', `<div class="cdlinks">${links}</div>`) : ''}
     ${dels ? sec('Deliverables', `<div class="cddls">${dels}</div>`) : ''}
-    ${c.notes ? sec('Notes', `<p class="cdnotes">${esc(c.notes)}</p>`) : ''}
+    ${c.notes ? sec('Notes', `<div class="cdnotes">${toHTML(c.notes)}</div>`) : ''}
   </div>
   <div class="df">
     ${(admin ? (c.status === 'Past' ? `<button type="button" data-cd-reopen>${icon(CD_PATH.undo)}Reactivate</button>` : `<button type="button" data-cd-past>Mark as Past</button>`) + `<button type="button" class="pdel" data-cd-del>Delete</button>` : '') + `<button type="button" class="main" data-cd-edit="${esc(c.id)}">${icon(CD_PATH.edit)}Edit</button>`}
@@ -240,6 +240,10 @@ function cdShow(id) {
   const c = cdById(id); if (!c) return;
   Object.assign(cdlg.dataset, { mode: 'view', id, isNew: '0' });
   cdlg.innerHTML = cdDetailHtml(c);
+  cdlg.querySelectorAll('.cdnotes a').forEach(a => { // make the addresses in the notes clickable
+    Object.assign(a, { href: (/^https?:/i.test(a.textContent) ? '' : 'https://') + a.textContent, target: '_blank', rel: 'noopener noreferrer' });
+    a.dataset.cdAct = '';
+  });
   if (!cdlg.open) cdlg.showModal();
   cdlg.tabIndex = -1; cdlg.style.outline = 'none'; cdlg.focus(); // open with nothing highlighted
   cdHydrate();
@@ -249,12 +253,12 @@ function cdShow(id) {
 const cdRm = t => `<button type="button" class="cdb" data-cd-rm aria-label="Remove ${t}" title="Remove">${icon(PATH.x)}</button>`;
 const cdFld = (label, k, v, ph, type = 'text') => `<div class="fld"><label>${label}</label><input data-cdk="${k}" type="${type}" value="${esc(v || '')}" placeholder="${esc(ph)}" autocomplete="off"></div>`;
 const cdContactRow = p => `<div class="cdctr"><div class="cdctt">${cdRm('contact')}</div>
-  <div class="cdg2">${cdFld('Name', 'name', p.name, 'e.g. Prasamsa Shrestha')}${cdFld('Role', 'role', p.role, 'e.g. Marketing Head')}${cdFld('Phone', 'phone', p.phone, 'e.g. 9800000000', 'tel')}${cdFld('Email', 'email', p.email, 'e.g. name@company.com', 'email')}</div></div>`;
+  <div class="cdg2">${cdFld('Name', 'name', p.name, 'e.g. Prasamsa Shrestha')}${cdFld('Role/Department', 'role', p.role, 'e.g. Marketing Head')}${cdFld('Phone', 'phone', p.phone, 'e.g. 9800000000', 'tel')}${cdFld('Email', 'email', p.email, 'e.g. name@company.com', 'email')}</div></div>`;
 function cdLinkRow(l) {
   const p = l.url || l.label ? cdPlatOf(l) : cdPlat('web');
   return `<div class="cdr cdlr" data-label="${esc(l.label || '')}"><button type="button" class="cdpl" data-cd-plat="${p.k}" title="${esc(p.n)}" aria-label="Platform: ${esc(p.n)}">${cdIco(p)}</button><input data-cdk="url" placeholder="Paste the link" value="${esc(l.url || '')}" inputmode="url" aria-label="Link address" autocomplete="off">${cdRm('link')}</div>`;
 }
-const cdDelRow = d => `<div class="cdr cddr"><input data-cdk="name" placeholder="e.g. Static creatives, 12 per month" value="${esc(d.name || '')}" aria-label="Deliverable" autocomplete="off"><select data-cdk="freq" aria-label="How often">${options(CD_FREQ, d.freq || 'Monthly')}</select>${cdRm('deliverable')}</div>`;
+const cdDelRow = d => `<div class="cdr cddr"><input data-cdk="name" placeholder="e.g. 12 creative posts" value="${esc(d.name || '')}" aria-label="Deliverable" autocomplete="off"><select data-cdk="freq" aria-label="How often">${options(CD_FREQ, d.freq || 'Monthly')}</select>${cdRm('deliverable')}</div>`;
 
 // ---------- the add / edit form ----------
 function cdFormHtml(c, isNew) {
@@ -262,7 +266,7 @@ function cdFormHtml(c, isNew) {
   const seg = `<div class="seg" role="group" aria-label="Client type">${[['Retainer', CD_PATH.repeat], ['Project', CD_PATH.flag]].map(([t, d]) => `<button type="button" data-cd-type="${t}" class="${c.type === t ? 'on' : ''}" aria-pressed="${c.type === t}">${icon(d)}${t}</button>`).join('')}</div>`;
   return `<div class="dh"><h2>${isNew ? 'Add client' : 'Edit client'}</h2>${cdX}</div>
   <div class="db cdform">
-    <div class="fld"><label>Logo</label><div class="cdlf"><span id="cd-lp"></span><div class="cdlb"><button type="button" class="cdadd" data-cd-logo-pick>${icon(PATH.plus)}<span id="cd-lpl">Upload logo</span></button><button type="button" class="cdlrm" data-cd-logo-rm hidden>Remove</button></div><input type="file" id="cd-lfile" accept="image/png,image/jpeg" hidden></div></div>
+    <div class="fld"><label>Logo</label><div class="cdlf"><span id="cd-lp"></span><div class="cdlb"><button type="button" class="cdadd" data-cd-logo-pick>${icon(PATH.plus)}<span id="cd-lpl">Upload logo</span></button><button type="button" class="cdlrm" data-cd-logo-rm title="Remove logo" aria-label="Remove logo" hidden>${icon(PATH.trash)}</button></div><input type="file" id="cd-lfile" accept="image/png,image/jpeg" hidden></div></div>
     ${fld('Client name', 'cf-name', `<input id="cf-name" placeholder="e.g. Becorpian Studio" type="text" value="${esc(c.displayName)}" autocomplete="off">`)}
     <div class="cdg2 cdtop"><div class="fld"><label>Type</label>${seg}<input type="hidden" id="cf-type" value="${esc(c.type)}"></div>
       ${fld('Status', 'cf-status', `<select id="cf-status"${cdAdmin() ? '' : ' disabled'}>${options(['Active', 'Paused', 'Past'], c.status)}</select>`)}</div>
@@ -280,7 +284,8 @@ function cdFormHtml(c, isNew) {
     <button type="button" class="cdadd" data-cd-adddel>${icon(PATH.plus)}Add deliverable</button>
 
     <h3 class="mgrp">Notes</h3>
-    <textarea id="cf-notes" placeholder="Anything the team should know" rows="4">${esc(c.notes)}</textarea>
+    <div class="edbox"><div id="cf-notes" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Anything the team should know"></div>
+    ${edTools(false)}</div>
     <div id="cdpop" class="datepop cdpop" popover="manual" hidden></div>
   </div>
   <div class="df"><button type="button" class="main" data-cd-save>Save</button></div>`;
@@ -301,8 +306,10 @@ function cdOpenForm(c, isNew) {
   if (!c.contacts.length) c.contacts = [{ name: '', role: '', phone: '', email: '' }];
   Object.assign(cdlg.dataset, { mode: 'edit', id: c.id, isNew: isNew ? '1' : '0' });
   cdlg.innerHTML = cdFormHtml(c, isNew);
+  editor(cdlg.querySelector('#cf-notes'), c.notes, { checklist: false });
   enhance(cdlg);
   cdPaintLogo();
+  guardForm(cdlg, () => CDF.logo ? CDF.logo.url : CDF.logo === null && (cdById(c.id) || {}).logo ? 'removed' : '');
   if (!cdlg.open) cdlg.showModal();
   (cdlg.querySelector('#cf-name') || cdlg).focus();
 }

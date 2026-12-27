@@ -21,7 +21,8 @@ function saveMemberEdit() {
   if (!name || !username) return toast('Name and username are required.');
   if (!/^\S+@\S+\.\S+$/.test(email)) return toast('That email address is not valid.');
   if (email !== was && S.members.some(m => m.email === email)) return toast('This email is already a member.');
-  saveMember(email === was ? { email, name, username } : { email, name, username, oldEmail: was });
+  if (email === was) return saveMember({ email, name, username });
+  ask('Change this email?', `${name} will sign in with ${email} instead of ${was}.`, 'Change email').then(ok => { if (ok) saveMember({ email, name, username, oldEmail: was }); });
 }
 document.addEventListener('keydown', e => {
   if (!e.target.matches || !e.target.matches('[data-mf]')) return;

@@ -27,8 +27,8 @@ html:has(body[data-view=clients]){scrollbar-gutter:stable}
 .cdhd h2{min-width:0;overflow-wrap:anywhere}
 .cdlf{display:flex;align-items:center;gap:14px}
 .cdlb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.cdlrm{height:var(--h);padding:0 12px;border-color:transparent;background:none;color:var(--mute);font-weight:400}
-.cdlrm:hover{color:var(--text);background:var(--tint)}
+.cdlrm{display:grid;place-items:center;width:var(--h);height:var(--h);padding:0}.cdlrm[hidden]{display:none}.cdlrm svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.cdlrm:hover{color:#fff;background:var(--brand);border-color:var(--brand)}
 
 /* client card */
 .cdc{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d;cursor:pointer;transition:box-shadow .2s,border-color .2s}
@@ -117,3 +117,4 @@ svg.fil{fill:currentColor!important;stroke:none!important}
 .cdpo svg{width:16px;height:16px;flex:none;color:var(--text)}
 .cdpo:hover,.cdpo.on{background:var(--tint)}
 .cdpo.on{font-weight:600}
+.cdnotes a{color:var(--text);text-decoration:underline}.cdform .editor:empty::before{content:attr(data-ph);color:var(--mute);pointer-events:none}

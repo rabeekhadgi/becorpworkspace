@@ -189,6 +189,7 @@ function lvOpenForm() {
   lvdlg.innerHTML = lvFormHtml();
   lvRangePicker(lvdlg.querySelector('.lvrange'));
   lvTypeHint(); lvSummary();
+  guardForm(lvdlg, () => [LF.type, LF.from, LF.to]);
   if (!lvdlg.open) lvdlg.showModal();
   lvdlg.tabIndex = -1; lvdlg.style.outline = 'none'; lvdlg.focus(); // open with nothing highlighted
 }
@@ -337,6 +338,11 @@ function lvMerge(req) {
 }
 function lvDecide(id, decision) {
   const r = lvById(id); if (!r) return;
+  const word = decision === 'approve' ? 'Approve' : 'Reject';
+  ask(word + ' this request?', `${name(r.requester)}, ${r.type.toLowerCase()} leave, ${lvSpan(r)}. You can’t change this afterwards.`, word).then(ok => { if (ok) lvApply(r, decision); });
+}
+function lvApply(r, decision) {
+  const id = r.id;
   r.status = decision === 'approve' ? 'Approved' : 'Rejected'; r.decidedBy = S.me.email; r.decidedAt = stamp();
   keep(); lvdlg.close(); render();
   toast(decision === 'approve' ? 'Approved. ' + name(r.requester).split(' ')[0] + ' is notified.' : 'Rejected. ' + name(r.requester).split(' ')[0] + ' is notified.');
@@ -376,14 +382,14 @@ function lvNoteText(c) {
   return mine ? `${by} ${verb} your ${lv}` : `${by} ${verb} ${who}’s ${lv}`;
 }
 function lvNotesHtml() {
-  if (!lvD()) return '<p class="empty">No requests yet. Leave requests will show up here.</p>';
+  if (!lvD()) return '<p class="empty">No requests yet. They will show up here.</p>';
   const read = readSet(), want = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' }[N.req];
   const all = lvNoteItems(), list = all.filter(c => !want || c.req.status === want);
   return list.map(c => {
     const r = c.req, fresh = c.by !== S.me.email && isUnread(c, read);
     return `<button type="button" class="notif${fresh ? ' new' : ''}" data-lv-note="${esc(r.id)}" data-lv-key="${esc(itemKey(c))}">${avatar(c.by)}<span class="nb"><span class="nt">${lvNoteText(c)}</span>`
       + `<small>${esc(fmtAt(c.at))} · ${esc(lvSpan(r))} · ${plural(r.days, 'day')}</small></span><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span>${fresh ? '<span class="dot"></span>' : ''}</button>`;
-  }).join('') || `<p class="empty">${all.length ? 'No requests match this filter.' : 'No requests yet. Leave requests will show up here.'}</p>`;
+  }).join('') || `<p class="empty">${all.length ? 'No requests match this filter.' : 'No requests yet. They will show up here.'}</p>`;
 }
 
 // ---------- events ----------

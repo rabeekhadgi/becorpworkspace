@@ -31,7 +31,10 @@ function toText(el) {
   if (loose !== null) lines.push(loose);
   return lines.join('\n').replace(/\u00a0/g, ' ').replace(/\n+$/, '');
 }
-function editor(el, text) {
+// The toolbar under an editor. Pass false to leave out the checklist button
+const edTools = (checklist = true) => `<div class="edtools" role="toolbar" aria-label="Formatting"><button type="button" data-f="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button><button type="button" data-f="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button><button type="button" data-f="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button><span class="sep"></span><button type="button" data-li="bullet" title="Bulleted list" aria-label="Bulleted list">${icon('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}</button><button type="button" data-li="number" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9"/><g fill="currentColor" stroke="none" font-size="7" font-weight="700" font-family="inherit"><text x="3" y="8.5">1</text><text x="3" y="14.5">2</text><text x="3" y="20.5">3</text></g></svg></button>${checklist ? `<button type="button" data-li="check" title="Checklist" aria-label="Checklist">${icon('M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5')}</button>` : ''}</div>`;
+function editor(el, text, { checklist = true } = {}) {
+  const bar = el.parentNode.querySelector('.edtools'), tool = k => bar.querySelector(`[data-li="${k}"]`);
   const cmd = (c, v) => document.execCommand(c, false, v);
   const line = () => { let n = getSelection().anchorNode; while (n && n !== el && n.parentNode !== el) n = n.parentNode; return n; };
   el.innerHTML = toHTML(text);
@@ -107,13 +110,13 @@ function editor(el, text) {
     const sel = getSelection(), node = sel.anchorNode, at = sel.anchorOffset;
     if (!node || node.nodeType !== 3) return;
     const m = node.nodeValue.slice(0, at).match(/^(\[\]|-)[ \u00a0]$/);
-    if (!m || node.previousSibling) return;
+    if (!m || node.previousSibling || (m[1] === '[]' && !checklist)) return;
     if (m[1] === '-') { node.replaceData(0, at, '•\u00a0'); caret(node, 2); return; }
     const d = block(); node.deleteData(0, at);
     caret(addBox(d), 1);
   };
   const focusEl = () => { if (document.activeElement !== el) { el.focus(); getSelection().selectAllChildren(el.lastChild || el); getSelection().collapseToEnd(); } };
-  const tools = [...document.querySelectorAll('.edtools [data-f]')];
+  const tools = [...bar.querySelectorAll('[data-f]')];
   const refresh = () => tools.forEach(b => b.classList.toggle('on', document.activeElement === el && document.queryCommandState(b.dataset.f)));
   tools.forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { focusEl(); cmd(b.dataset.f); refresh(); }; });
   ['keyup', 'mouseup', 'focus', 'blur'].forEach(ev => el.addEventListener(ev, refresh));
@@ -135,10 +138,10 @@ function editor(el, text) {
     }
     sel.modify?.('move', 'forward', 'lineboundary');
   };
-  $('bbul').onmousedown = $('bnum').onmousedown = e => e.preventDefault();
-  $('bbul').onclick = () => listLine('bullet'); $('bnum').onclick = () => listLine('number');
-  $('bcheck').onmousedown = e => e.preventDefault(); // keep the cursor
-  $('bcheck').onclick = () => {
+  tool('bullet').onmousedown = tool('number').onmousedown = e => e.preventDefault();
+  tool('bullet').onclick = () => listLine('bullet'); tool('number').onclick = () => listLine('number');
+  if (checklist) tool('check').onmousedown = e => e.preventDefault(); // keep the cursor
+  if (checklist) tool('check').onclick = () => {
     focusEl(); const current = block();
     if (!current || /^[☐☑]/.test(current.textContent)) return;
     if (current.textContent === '') current.innerHTML = '';

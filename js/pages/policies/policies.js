@@ -115,6 +115,7 @@ function openPolicyEditor(p) {
   <div class="df"><button type="button" class="main" id="pf-save">Save</button>${isNew ? '' : '<button type="button" data-pdel class="pdel">Delete</button>'}</div>`;
   enhance($('dlg'));
   $('close').onclick = () => $('dlg').close();
+  guardForm($('dlg'));
   if (!$('dlg').open) $('dlg').showModal();
   $('pf-title').focus();
 }
