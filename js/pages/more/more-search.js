@@ -9,7 +9,8 @@ function moreResults() {
   const cli = (typeof cdAll === 'function' ? cdAll() : []).filter(c => ok(c.displayName, c.legalName || '')).map(c => tile(ic('clients'), c.displayName, c.status === 'Past' ? 'Past client' : 'Client', `data-mr="client|${esc(c.id)}"`));
   const hol = hAll().filter(h => ok(h.name, h.group || '', h.ad_date)).map(h => tile(ic('holidays'), h.name, shortDay(h.ad_date), 'data-mr="holiday|"'));
   const keys = KEYS.flatMap(([g, , rows]) => rows.filter(([d, k]) => ok(d, k, g, 'keyboard shortcut')).map(([d, k]) => tile(ic('shortcuts'), d, `${g} · ${k}`, 'data-mr="keys|"')));
-  return sec('Pages', pages) + sec('Policies', pol) + sec('Clients', cli) + sec('Holidays', hol) + sec('Keyboard Shortcuts', keys) || `<p class="empty">Nothing in More matches “${esc(MQ)}”.</p>`;
+  const found = sec('Pages', pages) + sec('Policies', pol) + sec('Clients', cli) + sec('Holidays', hol) + sec('Keyboard Shortcuts', keys);
+  return found ? markHtml(found, words) : `<p class="empty">Nothing in More matches “${esc(MQ)}”.</p>`;
 }
 const moreBody = () => MQ ? moreResults() : moreTiles();
 document.addEventListener('input', e => { if (e.target.id !== 'mq') return; MQ = e.target.value.trim(); if (page === 'more' && $('morebody')) $('morebody').innerHTML = moreBody(); });

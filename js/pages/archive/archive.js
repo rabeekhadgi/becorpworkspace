@@ -17,7 +17,7 @@ function archiveRows() {
 function archive() {
   const pick = (key, label, list, fn) => `<select data-a="${key}" class="${A[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(list, A[key], fn)}</select>`;
   return heading('Archive', false)
-    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', S.members.map(m => m.email), name)}${pick('client', 'All clients', clientList())}`
+    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', S.members.map(m => m.email), name)}${pick('client', 'All clients', [...new Set(cdAll().map(c => c.displayName).concat(clientList()))])}`
     + `<div class="sel drange${A.from ? ' act' : ''}"><button type="button" class="selbtn" aria-label="Filter by completion date">${icon(PATH.cal)}<span class="${A.from ? '' : 'ph'}">${esc(rangeText())}</span></button><div class="datepop" popover="manual" hidden></div></div>`
     + `<button id="aclr" class="clear" data-aclear ${anyA() ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div><div id="archlist">${archiveRows()}</div>`;
 }

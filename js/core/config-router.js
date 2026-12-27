@@ -12,9 +12,9 @@ function syncHash() {
   const to = { mine: 'my-tasks', notes: 'alerts' }[page] || page;
   if (route() !== to) history[route() ? 'pushState' : 'replaceState'](route() ? { app: 1 } : null, '', BASE + to);
 }
-let token = localStorage.getItem('token'), S = null, page = pageFromHash(), jobs = [], sending = false, edits = 0, owner;
+let token = localStorage.getItem('bw:token'), S = null, page = pageFromHash(), jobs = [], sending = false, edits = 0, owner;
 // My Tasks and Team Board each keep their own filters; F is the one for the board on screen
 const FS = { mine: { who: '', priority: '', client: '', late: false }, team: { who: '', priority: '', client: '', late: false } };
 let F = FS.mine;
-try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !(S.comments && S.clients)) S = null; } catch (e) {}
+try { if (token) S = JSON.parse(localStorage.getItem('bw:data')); if (S && !(S.comments && S.clients)) S = null; } catch (e) {}
 if (!token) fetch(API, { method: 'POST', body: '{}' }).catch(() => {}); // wakes the server while the sign-in page is open

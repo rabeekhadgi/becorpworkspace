@@ -38,5 +38,5 @@
 .hform>.hsum{margin-bottom:4px}.hform>.hsum+.hmon .mgrp,.hform>.hbox+.hmon .mgrp{margin-top:14px}
 .askl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;max-height:40vh;overflow:auto}
 .askl li{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-left:3px solid #c27c0e;border-radius:4px 10px 10px 4px;background:color-mix(in srgb,#c27c0e 10%,transparent);color:var(--ink);font-size:13.5px;line-height:1.4}.askl li svg{color:#c27c0e}
-@media(max-width:600px){.hrow2{grid-template-columns:1fr 1fr}.hrow2 .fld:first-child{grid-column:1/-1}.hnext{padding:14px}}
+@media(max-width:600px){.hrow2{grid-template-columns:1fr 1fr;row-gap:0}.hrow2 .fld:first-child{grid-column:1/-1}.hnext{padding:14px}}
 

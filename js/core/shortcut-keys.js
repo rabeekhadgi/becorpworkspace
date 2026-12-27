@@ -9,7 +9,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable;
-  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) { if ($('dlg').open && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ($('save') || $('pf-save'))?.click(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   if (S && isAdd(e) && $('hdlg').open && page === 'holidays' && Date.now() - plusAt < 500) { // second N: switch the open form to "From a list"
     e.preventDefault(); plusAt = 0; $('hdlg').querySelector('[data-hmode="list"]')?.click(); return;
   }
@@ -37,6 +37,27 @@ document.addEventListener('keydown', e => {
   }
   if (page === 'notes' && '123'.includes(k)) document.querySelector(`[data-ntab="${['activity', 'overdue', 'requests'][k - 1]}"]`)?.click();
 });
+// Forms: Enter moves to the next field, Ctrl/Cmd + Enter saves
+const FORM_BOXES = '#dlg, #hdlg, #cdlg, #lvdlg, .prof, .inv, .mrow.tedit';
+const FORM_SAVES = '#save, #pf-save, [data-hsave], [data-hprev], [data-hbsave], [data-cd-save], [data-lv-send], [data-rename], [data-invite], [data-msave]';
+const FORM_FIELDS = 'input:not([type=hidden], [type=file], [type=checkbox], [type=radio]), textarea, .selbtn, [contenteditable=true]';
+function nextField(from) {
+  const form = from.closest(FORM_BOXES); if (!form) return;
+  const list = [...form.querySelectorAll(FORM_FIELDS)].filter(x => !x.disabled && x.getClientRects().length && !x.closest('.selpop, .datepop'));
+  const i = list.indexOf(from);
+  if (i >= 0) list[i + 1]?.focus(); // the last field stays put: Enter never saves
+}
+document.addEventListener('keydown', e => {
+  if (!S || e.key !== 'Enter' || e.isComposing || $('ask').open) return;
+  if (e.ctrlKey || e.metaKey) {
+    const form = e.target.closest?.(FORM_BOXES) || document.querySelector('#dlg[open], #hdlg[open], #cdlg[open], #lvdlg[open]');
+    if (!form) return;
+    e.preventDefault(); if (!e.repeat) form.querySelector(FORM_SAVES)?.click();
+  } else if (!e.shiftKey && !e.altKey && !e.defaultPrevented && e.target.matches?.('input:not([type=file], [type=button], [type=submit])') && e.target.closest(FORM_BOXES)) {
+    e.preventDefault(); if (!e.repeat) nextField(e.target);
+  }
+});
+document.addEventListener('focusin', e => { if (e.target.tagName === 'INPUT' && e.target.closest(FORM_BOXES)) e.target.enterKeyHint = 'next'; }); // phone keyboards show "Next"
 addEventListener('beforeunload', e => { if (jobs.length || BIGS.size) e.preventDefault(); });
 const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !document.querySelector('.dragging, .selpop:not([hidden]), .datepop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
 setInterval(sync, 30000);

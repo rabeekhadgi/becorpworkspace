@@ -282,8 +282,8 @@ function lvRangePicker(box) {
     if (clear) clear.onclick = e => { e.stopPropagation(); e.preventDefault(); start = ''; apply('', ''); };
     const { min, max } = bounds(), from = start || LF.from, to = start || LF.to;
     calendar(pop.querySelector('.cal'), to || from, min, max, d => {
-      if (!start) { start = d; paint(); return; }
-      apply(d < start ? d : start, d < start ? start : d);
+      if (!start) { start = d; paint(); pop.querySelector(`[data-d="${d}"]`)?.focus(); return; } // keyboard only reaches here
+      apply(d < start ? d : start, d < start ? start : d); nextField(btn);
     }, from ? [from, to] : null);
     const cal = pop.querySelector('.cal'), base = cal.onclick;
     cal.onclick = e => { if (e.detail && e.target.closest('[data-d]')) return e.stopPropagation(); base(e); }; // mouse and touch are handled above; this stays for the keyboard
@@ -296,6 +296,7 @@ function lvRangePicker(box) {
     start = ''; pop.hidden = false;
     if (pop.showPopover && !pop.matches(':popover-open')) pop.showPopover();
     paint();
+    if (!e.detail) (pop.querySelector('[data-d].on, [data-d].now') || pop.querySelector('[data-d]:not(:disabled)'))?.focus();
   };
   pop.onclick = e => {
     e.stopPropagation(); e.preventDefault();

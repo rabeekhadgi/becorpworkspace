@@ -25,8 +25,7 @@ function saveMemberEdit() {
 }
 document.addEventListener('keydown', e => {
   if (!e.target.matches || !e.target.matches('[data-mf]')) return;
-  if (e.key === 'Enter') { e.preventDefault(); saveMemberEdit(); }
-  else if (e.key === 'Escape') { e.preventDefault(); closeMemberEdit(); }
+  if (e.key === 'Escape') { e.preventDefault(); closeMemberEdit(); }
 });
 
 function saveMember(m) {

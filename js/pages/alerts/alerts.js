@@ -1,5 +1,5 @@
 // Notifications: comments by others on tasks I created or hold, plus anyone mentioning me
-const seenKey = () => 'seen:' + S.me.email;
+const seenKey = () => 'bw:seen:' + S.me.email;
 const seenAt = () => localStorage.getItem(seenKey()) || '';
 function inbox() {
   const mine = new Set(S.tasks.filter(t => t.creator === S.me.email || t.assignee === S.me.email).map(t => t.id));
@@ -23,7 +23,7 @@ function inbox() {
 const N = { who: '', client: '', unread: false, tab: route() === 'requests' ? 'requests' : 'activity' };
 const unread = () => { const read = readSet(); return inbox().filter(c => isUnread(c, read)).length; };
 // A notification stays unread until you open that one. seenAt is only the starting point: it no longer moves.
-const readKey = () => 'read:' + S.me.email, itemKey = c => c.id + '|' + c.at;
+const readKey = () => 'bw:read:' + S.me.email, itemKey = c => c.id + '|' + c.at;
 const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(readKey())) || []); } catch (e) { return new Set(); } };
 const isUnread = (c, read) => c.at > seenAt() && !read.has(itemKey(c));
 function markOne(key) { const read = readSet().add(key); localStorage.setItem(readKey(), JSON.stringify([...read].slice(-500))); syncReads(true); }
@@ -37,7 +37,7 @@ function applyReads(r) {
 }
 async function syncReads(had) {
   if (!token || !S || !('reads' in S) || readsBusy) return; // no 'reads' means the backend is not updated yet
-  const email = S.me.email, flag = 'synced:' + email, r = S.reads;
+  const email = S.me.email, flag = 'bw:synced:' + email, r = S.reads;
   const first = !r || (had && !localStorage.getItem(flag)); // this device's history goes up once
   if (!first) { applyReads(r); localStorage.setItem(flag, '1'); }
   const local = [...readSet()], missing = r ? local.filter(k => !r.read.includes(k)) : local;

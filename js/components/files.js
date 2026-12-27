@@ -1,7 +1,7 @@
 // ---------- Files: fast previews (kept in memory and on this device) ----------
 const idb = (mode, fn) => new Promise(res => {
   try {
-    const r = indexedDB.open('files', 1);
+    const r = indexedDB.open('bw-files', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('f');
     r.onerror = () => res();
     r.onsuccess = () => {

@@ -1,3 +1,17 @@
+// Marks every match inside ready-made HTML (More and Policies search)
+function markHtml(html, words) {
+  const list = words.filter(Boolean).sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!list.length) return html;
+  const re = new RegExp('(' + list.join('|') + ')', 'i'), box = document.createElement('template');
+  box.innerHTML = html;
+  const walk = document.createTreeWalker(box.content, NodeFilter.SHOW_TEXT), texts = [];
+  while (walk.nextNode()) if (!walk.currentNode.parentElement?.closest('svg')) texts.push(walk.currentNode);
+  texts.forEach(t => {
+    const parts = t.data.split(re); if (parts.length < 2) return;
+    t.replaceWith(...parts.map((p, i) => { if (!(i % 2)) return p; const m = document.createElement('mark'); m.textContent = p; return m; }));
+  });
+  return box.innerHTML;
+}
 // On Notifications, the same search box also covers Activity, Overdue and Requests
 function searchNotes(words) {
   const keep = { ...N }, out = [];

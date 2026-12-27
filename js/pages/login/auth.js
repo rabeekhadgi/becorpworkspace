@@ -21,9 +21,12 @@ async function signedIn(credential) {
   try { token = (await api('login')).session; } // long login; also refuses people who are not members
   catch (e) {
     if (/not a member/.test(e.message)) return noAccess(credential);
-    if (e.message === 'SIGN_IN') return signIn();
+    signIn();
+    if (e.message !== 'SIGN_IN') toast('Sign-in did not finish. Please try again.');
+    return;
   }
-  localStorage.setItem('token', token);
+  localStorage.setItem('bw:token', token);
+  try { localStorage.removeItem('data'); indexedDB.deleteDatabase('files'); } catch (e) {} // copies kept under the old names
   shell(who(credential)); // dashboard frame appears only for members
   load(); pump();
 }
@@ -43,7 +46,7 @@ function start() {
 function noAccess(jwt) {
   let email = '';
   try { email = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || ''; } catch (e) {}
-  S = null; jobs = []; localStorage.removeItem('data');
+  S = null; jobs = []; localStorage.removeItem('bw:data');
   document.documentElement.classList.remove('boot');
   history.replaceState(null, '', BASE + location.search);
   signIn(); // puts the sign-in page and a fresh Google button behind the popup
@@ -68,10 +71,10 @@ function boot() {
   load();
 }
 function signIn() {
-  token = null; localStorage.removeItem('token');
+  token = null; localStorage.removeItem('bw:token');
   // nothing about the workspace stays on a signed-out device
   S = null;
-  Object.keys(localStorage).forEach(k => { if (k === 'data' || /^(seen|read|synced):/.test(k)) localStorage.removeItem(k); });
+  Object.keys(localStorage).forEach(k => { if (/^bw:(data$|seen:|read:|synced:)/.test(k)) localStorage.removeItem(k); });
   if (typeof idbClear === 'function') idbClear();
   document.body.classList.add('out'); document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = '';
   $('signin').innerHTML = '';

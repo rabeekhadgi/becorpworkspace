@@ -4,7 +4,7 @@ async function api(action, data) {
   if (out.ok) return out.data;
   throw new Error(out.error);
 }
-const keep = () => { try { localStorage.setItem('data', JSON.stringify(S)); } catch (e) {} };
+const keep = () => { try { localStorage.setItem('bw:data', JSON.stringify(S)); } catch (e) {} };
 
 async function load() {
   const before = edits;

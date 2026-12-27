@@ -96,14 +96,16 @@ function datepicker(input) {
     e.preventDefault(); e.stopPropagation();
     const open = pop.hidden; closePops(); if (!open) return;
     const min = free ? '' : k ? (k === 'to' ? A.from : '') : today(), max = free ? '' : k ? (k === 'from' && A.to) || today() : '';
-    calendar(pop.firstChild, input.value, min, max, set); pop.hidden = false;
+    calendar(pop.firstChild, input.value, min, max, v => { set(v); if (keys) nextField(btn); }); pop.hidden = false;
     if (pop.showPopover && !pop.matches(':popover-open')) pop.showPopover();
     place();
+    if (!e.detail) (pop.querySelector('[data-d].on, [data-d].now') || pop.querySelector('[data-d]:not(:disabled)'))?.focus(); // opened with Enter
   };
   pop.onclick = e => { e.stopPropagation(); e.preventDefault(); if (e.target.closest('.clear')) set(''); };
   const place = () => floatPop(btn, pop);
   // month changes can add a row, so place it again
-  pop.addEventListener('click', () => setTimeout(() => { if (!pop.hidden) place(); }), true);
+  let keys = false; // the last tap inside the calendar came from the keyboard
+  pop.addEventListener('click', e => { keys = !e.detail; setTimeout(() => { if (!pop.hidden) place(); }); }, true);
   box.onkeydown = e => { if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); pop.hidden = true; } };
   paint();
 }
@@ -198,7 +200,7 @@ function enhance(root) {
       const n = sel.options.length;
       if (e.key === 'ArrowDown') { e.preventDefault(); at = Math.min(n - 1, at + 1); mark(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, at - 1); mark(); }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(at); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(at); if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) nextField(btn); }
       else if (e.key === 'Escape' || e.key === 'Tab') shut();
     };
   });

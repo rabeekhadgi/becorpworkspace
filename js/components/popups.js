@@ -65,7 +65,7 @@
         if (pop.hidden) return open();
         at = e.key === 'ArrowDown' ? (at + 1) % shown.length : (at <= 0 ? shown.length : at) - 1;
         paint(values.includes(input.value));
-      } else if (e.key === 'Enter' && !pop.hidden && at >= 0) { e.preventDefault(); pick(at); }
+      } else if (e.key === 'Enter' && !pop.hidden && at >= 0) { e.preventDefault(); pick(at); if (!e.ctrlKey && !e.metaKey) nextField(input); }
       else if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); shut(); }
       else if (e.key === 'Tab') shut();
     });

@@ -79,11 +79,11 @@ function pCard(p) {
 function pSections() {
   const items = P.list.filter(pMatch);
   if (!items.length) return `<p class="empty">No policy matches “${esc(P.q.trim())}”.</p>`;
-  return pCats().map((c, i) => {
+  return markHtml(pCats().map((c, i) => {
     const list = items.filter(p => p.category === c.name);
     if (!list.length) return '';
     return `<section class="psec" id="ps-${i}"><div class="psh"><span class="mti">${pIcon(c.name)}</span><div><h3>${esc(c.name)}</h3><small>${plural(list.length, 'policy').replace('policys', 'policies')}</small></div></div>${list.map(pCard).join('')}</section>`;
-  }).join('');
+  }).join(''), [P.q.trim()]);
 }
 function policiesPage() {
   if (P.list === null) {

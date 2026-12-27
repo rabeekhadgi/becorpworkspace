@@ -113,6 +113,7 @@ const bulkForm = () => `<p class="small">In your Sheet, select the rows of the H
 function openHoliday(h) {
   $('hdlg').innerHTML = `<div class="dh"><h2>Edit holiday</h2>${hClose}</div><div class="db hform">${holidayForm(h)}</div><div class="df"><button type="button" class="main" data-hsave>Save</button></div>`;
   enhance($('hdlg')); if (!$('hdlg').open) $('hdlg').showModal();
+  $('hf-name').focus();
 }
 // Add: one holiday, or a whole list pasted from the Sheet
 function openAdd(mode = 'one') {

@@ -106,7 +106,7 @@ document.addEventListener('click', e => {
   else if ('out' in b.dataset) {
     if (jobs.length || BIGS.size) return toast('Still saving. Try again in a few seconds.');
     ask('Sign out?', 'You will need to sign in with Google again.', 'Sign out').then(ok => { if (!ok) return;
-      api('logout').catch(() => {}); localStorage.removeItem('data'); blobs.clear(); idbClear(); S = null; page = 'mine'; history.replaceState(null, '', BASE + location.search); signIn(); });
+      api('logout').catch(() => {}); localStorage.removeItem('bw:data'); blobs.clear(); idbClear(); S = null; page = 'mine'; history.replaceState(null, '', BASE + location.search); signIn(); });
   }
   else if (b.dataset.mode) { setTheme(b.dataset.mode); b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }
   else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; syncGs(); const id = b.dataset.id; if (b.dataset.key) { // update in place, so the row being pressed is not redrawn mid-animation

@@ -99,7 +99,7 @@ svg.fil{fill:currentColor!important;stroke:none!important}
 /* a contact: labelled fields; more contacts are separated by a line */
 .cdtop{margin-bottom:-14px}
 .cdctr .fld{margin-bottom:10px}
-#cd-contacts{margin-bottom:-2px}
+#cd-contacts{margin-bottom:0}
 .cdctr+.cdctr{position:relative;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 .cdctr+.cdctr .cdctt{position:absolute;top:-15px;right:0;margin:0}
 .cdctt{display:flex;justify-content:flex-end}
