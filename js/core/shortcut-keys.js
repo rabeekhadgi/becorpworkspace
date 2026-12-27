@@ -59,6 +59,6 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('focusin', e => { if (e.target.tagName === 'INPUT' && e.target.closest(FORM_BOXES)) e.target.enterKeyHint = 'next'; }); // phone keyboards show "Next"
 addEventListener('beforeunload', e => { if (jobs.length || BIGS.size) e.preventDefault(); });
-const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !document.querySelector('.dragging, .selpop:not([hidden]), .datepop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
+const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !(page === 'help' && (HD.text || HD.files.length)) && !document.querySelector('.dragging, .selpop:not([hidden]), .datepop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
 setInterval(sync, 30000);
 document.addEventListener('visibilitychange', sync);
