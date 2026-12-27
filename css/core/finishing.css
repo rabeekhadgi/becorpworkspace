@@ -21,6 +21,8 @@ html,body{overscroll-behavior-y:none} /* no pull-to-refresh, it could leave the 
 .ptr.on,.ptr.spin{visibility:visible}.ptr.ready,.ptr.spin{color:var(--text)}
 .ptr.spin svg{animation:ptr-spin .7s linear infinite}@keyframes ptr-spin{to{rotate:1turn}}
 html:has(main .board){overscroll-behavior-x:none}
+/* with a mouse or touchpad, a sideways swipe outside the columns goes back, as on other pages */
+@media (pointer:fine){html:has(main .board){overscroll-behavior-x:auto}}
 
 /* text fields: lift the text very slightly so lowercase looks centred */
 .cdform input:not([type=file], [type=hidden]),

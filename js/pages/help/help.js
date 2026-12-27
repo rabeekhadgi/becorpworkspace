@@ -78,7 +78,7 @@ const hdDone = () => {
   const boss = (S.members.find(m => m.role === 'Super Admin') || {}).email;
   return (S.help || []).filter(h => h.by === S.me.email && h.status === 'Resolved' && h.resolvedAt).map(h => ({ id: 'hr-' + h.id, kind: 'help', done: true, by: boss, at: h.resolvedAt, help: h }));
 };
-const hdNoteHtml = (c, fresh) => `<button class="notif${fresh ? ' new' : ''}" data-hd-note="${c.help.id}" data-key="${esc(itemKey(c))}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${c.done ? `resolved your ${c.help.type === 'Problem' ? 'report' : 'feedback'}` : c.help.type === 'Problem' ? 'reported a problem' : 'shared feedback'}</span><small>${c.done ? 'Thank you for helping us improve.' : esc(c.help.message.slice(0, 120))} · ${esc(fmtAt(c.at))}</small></span></button>`;
+const hdNoteHtml = (c, fresh) => `<button class="notif${fresh ? ' new' : ''}" data-hd-note="${c.help.id}" data-key="${esc(itemKey(c))}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${c.done ? `resolved your ${c.help.type === 'Problem' ? 'report' : 'feedback'}` : c.help.type === 'Problem' ? 'reported a problem' : 'shared feedback'}</span>${nLine(c.done ? 'Thank you for helping us improve.' : esc(c.help.message.slice(0, 120)), fmtAt(c.at))}</span></button>`;
 function hdTabHtml(read) {
   const list = hdNotes().sort((a, b) => b.at.localeCompare(a.at));
   return (list.some(c => isUnread(c, read)) ? `<div class="bar">${markAllButton(true)}</div>` : '')

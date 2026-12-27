@@ -18,3 +18,9 @@ mark{background:color-mix(in srgb,var(--brand) 22%,transparent);color:inherit;bo
 .dot{flex:none;width:9px;height:9px;margin-top:9px;border-radius:50%;background:var(--brand)}
 .range{color:var(--mute);font-size:13px;margin-left:6px}.un{color:var(--mute);font-size:12px;font-weight:400}
 .men{color:var(--text);background:var(--tint);border-radius:6px;padding:0 4px;font-weight:600}
+
+/* every notification card is two lines, so all are the same height */
+.notif .nb{grid-template-columns:minmax(0,1fr)}
+.notif .nt,.notif .nd>span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.notif .nd{display:flex;min-width:0;white-space:pre}.notif .nd>span{min-width:0}.notif .nd>.nat{flex:none}
+.notif .nx{display:inline;color:inherit}.notif .nx br{display:none}

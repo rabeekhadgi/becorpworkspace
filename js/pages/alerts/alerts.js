@@ -83,7 +83,7 @@ function notes() {
       + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('client', 'All clients', clients)}<button class="clear" data-nclear ${N.client ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`
       + (late.map(t => {
         const on = lateOn(t), d = Math.round((Date.parse(t0) - Date.parse(on)) / 864e5);
-        return `<button class="notif" data-id="${esc(t.id)}"><span class="ode">${icon(PATH.cal)}</span><span class="nb"><span class="nt"><b>${esc(t.title)}</b> is overdue</span><small>${isPost(t) && on === t.postOn ? 'Post date' : 'Due'} ${esc(day(on))} · ${d} ${d === 1 ? 'day' : 'days'} overdue${t.client ? ' · ' + esc(t.client) : ''}</small></span></button>`;
+        return `<button class="notif" data-id="${esc(t.id)}"><span class="ode">${icon(PATH.cal)}</span><span class="nb"><span class="nt"><b>${esc(t.title)}</b> is overdue</span>${nLine(`${isPost(t) && on === t.postOn ? 'Post date' : 'Due'} ${esc(day(on))} · ${d} ${d === 1 ? 'day' : 'days'} overdue${t.client ? ' · ' + esc(t.client) : ''}`)}</span></button>`;
       }).join('') || `<p class="empty">${mineLate.length ? 'No overdue tasks match this filter.' : 'No overdue tasks. Nice work!'}</p>`);
   }
   const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
@@ -95,7 +95,12 @@ function notes() {
       if (c.kind === 'help') return hdNoteHtml(c, isUnread(c, read));
       const t = taskOf(c), assign = c.kind === 'assign', tagged = !c.kind && tagsOf(c).includes(S.me.username), fresh = isUnread(c, read);
       const extra = c.kind === 'ready' || c.kind === 'publisher' ? esc('Post date ' + day(t.postOn)) : assign ? esc([t.priority, t.due ? 'Due ' + day(t.due) : ''].filter(Boolean).join(' · ')) : c.deleted ? '<i class="gone">Comment deleted</i>' : mentionHtml(c.text);
-      return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}" data-key="${esc(itemKey(c))}"${c.kind ? '' : ` data-comment="${esc(c.id)}"`}>${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${c.kind === 'review' ? 'asked you to review' : c.kind === 'done' ? (isPost(t) ? 'posted' : 'completed') : c.kind === 'approved' ? 'approved' : c.kind === 'ready' ? 'approved, ready to post:' : c.kind === 'changes' ? 'asked for changes on' : c.kind === 'unschedule' ? 'sent back, cancel the scheduled post:' : c.kind === 'publisher' ? 'set you to publish' : assign ? 'assigned you a task:' : tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small>${extra ? `<span class="nx">${extra}</span>` : ''}</span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
+      return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}" data-key="${esc(itemKey(c))}"${c.kind ? '' : ` data-comment="${esc(c.id)}"`}>${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${c.kind === 'review' ? 'asked you to review' : c.kind === 'done' ? (isPost(t) ? 'posted' : 'completed') : c.kind === 'approved' ? 'approved' : c.kind === 'ready' ? 'approved, ready to post:' : c.kind === 'changes' ? 'asked for changes on' : c.kind === 'unschedule' ? 'sent back, cancel the scheduled post:' : c.kind === 'publisher' ? 'set you to publish' : assign ? 'assigned you a task:' : tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span>${nLine([t.client ? esc(t.client) : '', extra ? `<span class="nx">${extra}</span>` : ''].filter(Boolean).join(' · '), fmtAt(c.at))}</span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
     }).join('') || `<p class="empty">${all.length ? 'No notifications match these filters.' : 'No notifications yet. They will show up here.'}</p>`);
 }
 
+
+// The second line of every notification card: the details are cut to fit, the date always shows
+function nLine(detail, date) {
+  return `<small class="nd">${detail ? `<span>${detail}</span>` : ''}${date ? `<span class="nat">${detail ? ' · ' : ''}${esc(date)}</span>` : ''}</small>`;
+}

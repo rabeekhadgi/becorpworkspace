@@ -392,7 +392,7 @@ function lvNotesHtml() {
   return list.map(c => {
     const r = c.req, fresh = c.by !== S.me.email && isUnread(c, read);
     return `<button type="button" class="notif${fresh ? ' new' : ''}" data-lv-note="${esc(r.id)}" data-lv-key="${esc(itemKey(c))}">${avatar(c.by)}<span class="nb"><span class="nt">${lvNoteText(c)}</span>`
-      + `<small>${esc(fmtAt(c.at))} · ${esc(lvSpan(r))} · ${plural(r.days, 'day')}</small></span><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span>${fresh ? '<span class="dot"></span>' : ''}</button>`;
+      + `${nLine(`${esc(lvSpan(r))} · ${plural(r.days, 'day')}`, fmtAt(c.at))}</span><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span>${fresh ? '<span class="dot"></span>' : ''}</button>`;
   }).join('') || `<p class="empty">${all.length ? 'No requests match this filter.' : 'No requests yet. They will show up here.'}</p>`;
 }
 
