@@ -117,4 +117,4 @@ svg.fil{fill:currentColor!important;stroke:none!important}
 .cdpo svg{width:16px;height:16px;flex:none;color:var(--text)}
 .cdpo:hover,.cdpo.on{background:var(--tint)}
 .cdpo.on{font-weight:600}
-.cdnotes a{color:var(--text);text-decoration:underline}.cdform .editor:empty::before{content:attr(data-ph);color:var(--mute);pointer-events:none}
+.cdnotes a{color:var(--text);text-decoration:underline}.cdform .editor:empty::before{content:attr(data-ph);color:#757575;pointer-events:none}
