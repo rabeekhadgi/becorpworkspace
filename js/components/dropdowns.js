@@ -172,7 +172,7 @@ function enhance(root) {
     sel.after(box);
     const btn = box.firstChild, pop = btn.nextElementSibling, lab = btn.firstChild;
     let at = 0;
-    const paint = () => { const o = sel.selectedOptions[0]; lab.textContent = o ? o.textContent : ''; lab.classList.toggle('ph', !sel.value && sel.id !== 'repeat'); btn.disabled = sel.disabled; };
+    const paint = () => { const o = sel.selectedOptions[0]; lab.textContent = o ? o.textContent : ''; lab.classList.toggle('ph', !sel.value); btn.disabled = sel.disabled; };
     const mark = () => { pop.querySelectorAll('.opt').forEach((o, i) => o.classList.toggle('on', i === at)); const on = pop.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' }); };
     const open = () => {
       closePops(pop);

@@ -195,6 +195,20 @@ function editor(el, text, { checklist = true } = {}) {
   tools.forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { focusEl(); cmd(b.dataset.f); refresh(); }; });
   ['keyup', 'mouseup', 'focus', 'blur'].forEach(ev => el.addEventListener(ev, refresh));
   const bullet = /^•[\s\u00a0]/, number = /^\d+\.[\s\u00a0]/;
+  const cut = (d, left) => { // deletes characters from the start of a line
+    const walk = document.createTreeWalker(d, NodeFilter.SHOW_TEXT); let t;
+    while (left && (t = walk.nextNode())) { const k = Math.min(left, t.length); t.deleteData(0, k); left -= k; }
+  };
+  const toBox = d => { // a bullet or number line becomes a checklist line
+    const m = d.textContent.match(dash ? /^(•|-|\d+\.)[ \u00a0]+/ : /^(•|\d+\.)[ \u00a0]+/);
+    if (m) cut(d, m[0].length);
+    delete d.dataset.d; delete d.dataset.c; addBox(d);
+  };
+  const dropBox = d => {
+    d.querySelector('.box')?.remove();
+    const m = d.textContent.match(/^[ \u00a0]+/); if (m) cut(d, m[0].length);
+    if (!d.textContent) d.innerHTML = '<br>';
+  };
   // Several selected lines: converts them all. Returns false when only one line is selected
   const listLines = kind => {
     const sel = getSelection(); if (!sel.rangeCount || sel.isCollapsed || !el.contains(sel.anchorNode)) return false;
@@ -214,16 +228,21 @@ function editor(el, text, { checklist = true } = {}) {
     if (b > a) { const r = document.createRange(); r.setStart(all[b], 0); r.setEndBefore(to); if (!r.toString()) b--; }
     from.remove(); to.remove();
     if (a < 0 || b <= a) return false;
-    const lines = all.slice(a, b + 1).filter(d => d.textContent.trim() && !/^[☐☑]/.test(d.textContent));
+    const picked = all.slice(a, b + 1).filter(d => d.textContent.trim());
+    if (kind === 'check') { // the same rule as the other lists: all ticked boxes already means remove them
+      const same = picked.every(d => /^[☐☑]/.test(d.textContent));
+      picked.forEach(d => same ? dropBox(d) : /^[☐☑]/.test(d.textContent) || toBox(d));
+      const r = document.createRange(); r.setStart(all[a], 0); r.setEnd(all[b], all[b].childNodes.length);
+      sel.removeAllRanges(); sel.addRange(r);
+      return true;
+    }
+    const lines = picked.filter(d => !/^[☐☑]/.test(d.textContent));
     const mine = kind === 'bullet' ? bullet : number, same = lines.every(d => mine.test(d.textContent));
     const old = dash ? /^(##\s+|[•\-]\s+|\d+\.\s+|>\s*|::\s*|->\s*)/ : /^(•|\d+\.)[\s\u00a0]+/;
     let n = lines[0] ? numberAbove(lines[0]) : 0;
     lines.forEach(d => {
       const m = d.textContent.match(old);
-      if (m) { // removes the old mark and keeps the formatting of the rest
-        const walk = document.createTreeWalker(d, NodeFilter.SHOW_TEXT); let left = m[0].length, t;
-        while (left && (t = walk.nextNode())) { const k = Math.min(left, t.length); t.deleteData(0, k); left -= k; }
-      }
+      if (m) cut(d, m[0].length); // removes the old mark and keeps the formatting of the rest
       if (same || kind === 'number') { delete d.dataset.d; delete d.dataset.c; }
       else if (d.dataset.c != null) { d.dataset.d = Math.min(+d.dataset.c + 1, 4); delete d.dataset.c; }
       if (!same) d.prepend(document.createTextNode(kind === 'bullet' ? '•\u00a0' : ++n + '.\u00a0'));
@@ -259,8 +278,9 @@ function editor(el, text, { checklist = true } = {}) {
   tool('bullet').onclick = () => listLine('bullet'); tool('number').onclick = () => listLine('number');
   if (checklist) tool('check').onmousedown = e => e.preventDefault(); // keep the cursor
   if (checklist) tool('check').onclick = () => {
-    focusEl(); const current = block();
-    if (!current || /^[☐☑]/.test(current.textContent)) return;
+    focusEl(); if (listLines('check')) return;
+    const current = block(); if (!current) return;
+    if (/^[☐☑]/.test(current.textContent)) { dropBox(current); getSelection().selectAllChildren(current); return getSelection().collapseToEnd(); }
     if (current.textContent === '') current.innerHTML = '';
     const space = addBox(current), rest = space.nextSibling;
     if (rest && rest.nodeType === 3) rest.nodeValue = rest.nodeValue.replace(/^(•|\d+\.)[ \u00a0]/, '');

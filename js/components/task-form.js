@@ -25,7 +25,7 @@ function openTask(t) {
   <div class="fld"><label>Type</label><input type="hidden" id="type" value="${esc(t.type)}"><div class="seg" id="kind" role="group" aria-label="Type">${[['', 'General', 'M9 11l3 3 8-8M20 12v7H4V5h11'], ['Posting', 'Posting', 'M21 3L10 14M21 3l-7 18-4-7-7-4z']].map(([v, l, d]) => `<button type="button" data-v="${v}"${lock}>${icon(d)}${l}</button>`).join('')}</div></div>
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
   ${fld('Assigned to', 'assignee', `<select id="assignee"><option value="" ${t.assignee ? '' : 'selected'}>No one</option>${opts(people, t.assignee, name)}</select>`)}</div>
-  <div class="fld"><label>Description</label><div class="edbox"><div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description"></div>
+  <div class="fld"><label>Description</label><div class="edbox"><div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description" data-ph="e.g. Task details"></div>
   ${edTools()}</div></div>
   <div class="two">${fld('Status', 'status', `<select id="status">${opts(S.statuses, t.status)}</select>`)}
   ${fld('Priority', 'priority', `<select id="priority"${lock}>${opts(S.priorities, t.priority)}</select>`)}</div>

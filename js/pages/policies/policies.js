@@ -148,6 +148,8 @@ function savePolicy() {
   const p = { id: $('pf-id').value, title: $('pf-title').value.trim(), category: $('pf-cat').value.trim(), summary: $('pf-sum').value.trim(), body: $('pf-body').value, status: $('pf-status').value };
   if (!p.title) { toast('Add a title.'); return $('pf-title').focus(); }
   if (!p.category) { toast('Pick or type a category.'); return $('pf-cat').focus(); }
+  if (!p.summary) { toast('Add a short summary.'); return $('pf-sum').focus(); }
+  if (!p.body.replace(/\u2063/g, '').trim()) { toast('Add the policy text.'); return $('pf-body').focus(); }
   $('dlg').close();
   policyCall({ op: 'save', p }, p.status === 'Published' ? 'Policy saved and published' : 'Policy saved as a draft');
 }

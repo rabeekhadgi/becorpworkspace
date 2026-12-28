@@ -22,7 +22,7 @@
 .dropline{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:var(--text);box-shadow:0 0 0 3px var(--tint);pointer-events:none;z-index:2}.dropline::before{content:"";position:absolute;left:-4px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--text)}
 .bar .sub{margin:0;font-size:13px}
 .seg{border-radius:99px}
-.card .meta .av{width:24px;height:24px;font-size:10px}
+.card .av{width:24px;height:24px;font-size:10px}
 
 /* finishing touches */
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 26%,transparent) transparent}

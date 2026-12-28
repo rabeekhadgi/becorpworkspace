@@ -31,6 +31,7 @@ document.addEventListener('keydown', e => {
 
 function saveMember(m) {
   if (!m.name || !m.email) return toast('Name and email are required.');
+  if (m.isNew && !/^\S+@\S+\.\S+$/.test(m.email)) return toast('That email address is not valid.');
   if (m.username && !/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(m.username)) return toast('Username: letters, numbers, dots, dashes or underscores only.');
   if (userTaken(m.username, m.oldEmail || m.email)) return toast('That username is already taken.');
   const found = S.members.find(x => x.email === (m.oldEmail || m.email));

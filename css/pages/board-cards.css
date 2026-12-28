@@ -9,7 +9,7 @@
 /* card polish: priority edge, hover quick actions, empty columns */
 .card.High::before,.card.Urgent::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--p)}
 @media(hover:hover){.card [data-qa]{cursor:pointer;border-radius:99px}.card [data-qa]:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 9%,transparent)}
-.card b[data-qa]{border-radius:4px}.card .cl[data-qa]{align-self:flex-start}}
+.card b[data-qa]{border-radius:4px}.card .cstat[data-qa]:hover{background:color-mix(in srgb,currentColor 22%,transparent);box-shadow:none}}
 .qa{position:fixed;z-index:40;min-width:150px}
 /* delete from the card (creator only, no confirmation) */
 .cdel{display:none}

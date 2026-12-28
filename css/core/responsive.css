@@ -1,4 +1,4 @@
-.sk{background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--card)),var(--line));background-size:200% 100%;animation:shimmer 1.4s linear infinite;border-radius:8px}.sk-card{height:92px;border-radius:var(--bend);margin-bottom:8px}
+.sk{background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--card)),var(--line));background-size:200% 100%;animation:shimmer 1.4s linear infinite;border-radius:8px}.sk-card{height:150px;border-radius:var(--bend);margin-bottom:8px}
 @keyframes shimmer{to{background-position:-200% 0}}
 .enter{animation:up .45s var(--ease)}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}@keyframes grow{from{transform:scaleX(0)}}

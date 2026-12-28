@@ -1,10 +1,8 @@
 /* one narrow icon column, same title width on every card */
-.card b{margin-right:22px;padding-right:4px}
-.card .cpen,.card .cdel{top:8px;right:7px;width:22px;height:22px;box-sizing:border-box;padding:0}
-.card .cdel{top:33px}
-.card .meta .late,.card .meta .soon{border-radius:99px}
+.card .cpen,.card .cdel{top:10px;right:15px;width:22px;height:22px;box-sizing:border-box;padding:0}
+.card .cdel{top:35px}
 .card.editing{background:var(--card);border:1px solid var(--line);font-size:13px;cursor:default;transform:none;flex:none}
-.card.editing textarea{flex:none;display:block;box-sizing:border-box;width:auto;margin:0 22px 0 0;padding:0 4px 0 0;border:0;border-radius:4px;resize:none;overflow-y:auto;scrollbar-width:none;font-size:14px;font-weight:600;line-height:1.35;background:transparent}
+.card.editing textarea{flex:none;display:block;box-sizing:border-box;width:auto;margin:0 30px 0 0;padding:0;border:0;border-radius:4px;resize:none;overflow-y:auto;scrollbar-width:none;font-size:14px;font-weight:600;line-height:1.35;background:transparent}
 .card.editing textarea:focus{outline:1px solid var(--brand);outline-offset:3px;box-shadow:0 0 0 6px var(--tint)}
 /* clients */
 .clist{max-height:calc(5 * var(--crow));overflow-y:auto;--crow:45px}

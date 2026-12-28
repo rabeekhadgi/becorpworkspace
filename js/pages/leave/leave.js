@@ -322,7 +322,7 @@ function lvSend() {
   if (!LF.type) return toast('Choose a type of leave.');
   if (!LF.from) return toast('Choose the dates.');
   const c = lvCalc(); if (c.error) return toast(c.error);
-  if (reason.length < 3) return toast('Add a short reason.');
+  if (!reason) return toast('Add a short reason.');
   const fy = lvFyOf(LF.from), stampNow = stamp(), approver = L.approver;
   const r = { id: lvNewId(), requester: S.me.email, type: LF.type, from: LF.from, to: LF.to || LF.from, days: c.days, unpaid: c.unpaid, reason, status: approver ? 'Approved' : 'Pending',
     requestedAt: stampNow, decidedBy: approver ? S.me.email : '', decidedAt: approver ? stampNow : '', note: '', fy: fy.label, updatedAt: stampNow };

@@ -1,5 +1,5 @@
 // Feedback Hub: report a problem or share an idea. The Super Admin sees everyone's and marks them resolved.
-const HD_TYPES = { Problem: ['Report a problem', 'What went wrong?', 'e.g. The Save button does nothing', 'Send report'], Feedback: ['Give feedback', 'Your idea or comment', 'e.g. It would help if…', 'Send feedback'] };
+const HD_TYPES = { Problem: ['Report a problem', 'What went wrong?', 'e.g. The Save button does nothing', 'Send report'], Feedback: ['Give suggestion', 'Your idea or comment', 'e.g. It would help if…', 'Send suggestion'] };
 const HD_PAGES = ['My Tasks', 'Team Board', 'Archive', 'Notifications', 'Leave', 'Holidays', 'Policies', 'Client Directory', 'Settings', 'Sign in', 'Other'];
 const HD = { type: 'Problem', page: '', text: '', files: [] };
 const HD_ICON = { Problem: WARN, Feedback: PATH.cmt };
@@ -59,7 +59,7 @@ async function hdSend() {
   if (bug && !HD.page) return toast('Choose where it happened.');
   if (!message) return toast(bug ? 'Tell us what went wrong.' : 'Write your feedback first.');
   const item = { id: crypto.randomUUID(), type: HD.type, page: bug ? HD.page : '', message, device: bug ? navigator.userAgent.slice(0, 200) : '' };
-  const what = bug ? 'report' : 'feedback';
+  const what = bug ? 'report' : 'suggestion';
   if (!await ask(`Send this ${what}?`, 'You can’t edit it after sending.', 'Send ' + what)) return;
   const files = bug ? HD.files.map(f => f.file) : [];
   (S.help = S.help || []).push({ ...item, files: [], by: S.me.email, at: stamp(), status: 'Open' });

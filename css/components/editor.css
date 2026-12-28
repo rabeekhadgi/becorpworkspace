@@ -10,4 +10,6 @@
 .edtools button.on{background:var(--tint);color:var(--brand)}.edtools svg{width:16px;height:16px}.edtools .sep{width:1px;height:16px;margin:0 4px;background:var(--line)}
 .editor a{color:var(--text);text-decoration:underline;cursor:pointer}.box{cursor:pointer;user-select:none;font-size:17px;padding:0 2px}
 
+/* placeholder for an empty editor (the empty line is still a child, so :empty does not match) */
+.editor.blank[data-ph]::before{content:attr(data-ph);color:var(--mute);float:left;width:0;white-space:nowrap;pointer-events:none}
 #pf-body{height:320px;border-radius:0 0 8px 8px}#pf-body.blank>div:first-child::before{content:"Policy details";color:var(--mute);float:left;width:0;white-space:nowrap}
