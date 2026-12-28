@@ -2,12 +2,26 @@
 // Saved as plain text: "☐ ", "☑ ", "• ", "1. ", **bold**, *italic* and ++underline++
 const unmark = s => String(s || '').replace(/\*\*/g, '').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1$2').replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '$1');
 const BOX = c => `<span class="box" contenteditable="false">${c}</span>&nbsp;`;
+// List lines: wrapped rows start under the text, not under the bullet or number
+const hangStyle = s => {
+  const m = String(s).match(/^(?:(•|\d+\.)[ \u00a0]|[☐☑][ \u00a0]?)/); if (!m) return '';
+  const c = hangStyle.c || (hangStyle.c = document.createElement('canvas').getContext('2d'));
+  c.font = '100px ' + getComputedStyle(document.body).fontFamily;
+  const w = m[1] ? c.measureText(m[1] + '\u00a0').width / 100 : 1.75; // in em
+  return `padding-left:${w.toFixed(3)}em;text-indent:-${w.toFixed(3)}em`;
+};
+// A whole bold line such as **1. Title** is a section heading with a number badge
+const SHEAD_RE = /^\*\*(\d{1,2})(\.\s+)([^*]+)\*\*(\s*)$/;
+const hBadge = (n, dot) => `<span class="hnum">${n}<span class="hdot">${dot}</span></span>`;
 const toHTML = text => text.split('\n').map(line => {
+  const h = line.match(SHEAD_RE);
+  if (h) return `<div class="shead"><b>${hBadge(h[1], h[2])}${esc(h[3])}</b>${h[4]}</div>`;
   let s = esc(line).replace(/\*\*\*([^\s*](?:[^*]*[^\s*])?)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '<u>$1</u>').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1<i>$2</i>')
     .replace(/((?:https?:\/\/|www\.)[^\s<]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s<]*)/gi, '<a>$1</a>')
     .replace(/^([☐☑]) ?/, (m, c) => BOX(c));
-  return `<div>${s || '<br>'}</div>`;
+  const st = hangStyle(line);
+  return `<div${st ? ` style="${st}"` : ''}>${s || '<br>'}</div>`;
 }).join('');
 function toText(el) {
   const inline = n => {
@@ -38,6 +52,12 @@ function editor(el, text, { checklist = true } = {}) {
   const cmd = (c, v) => document.execCommand(c, false, v);
   const line = () => { let n = getSelection().anchorNode; while (n && n !== el && n.parentNode !== el) n = n.parentNode; return n; };
   el.innerHTML = toHTML(text);
+  // keeps the indent and heading style right while typing (changes looks only, never the text)
+  new MutationObserver(() => [...el.children].forEach(d => {
+    const st = d.querySelector('.hnum') ? '' : hangStyle(d.textContent);
+    if ((d.getAttribute('style') || '') !== st) st ? d.setAttribute('style', st) : d.removeAttribute('style');
+    if (d.classList.contains('shead') && !d.querySelector('.hnum')) d.classList.remove('shead');
+  })).observe(el, { childList: true, characterData: true, subtree: true });
   const caret = (node, at) => getSelection().collapse(node, at);
   const block = () => { // the <div> holding the cursor; wraps loose text in one if needed
     let n = line(); if (!n) return null;

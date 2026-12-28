@@ -54,7 +54,8 @@ function pBody(text) {
   String(text || '').split('\n').forEach(raw => {
     const l = raw.trim(); let m;
     if (!l) return shut();
-    if ((m = l.match(/^##\s+(.*)$/))) { shut(); out += `<h4 class="pheading">${inl(m[1])}</h4>`; }
+    if ((m = l.match(SHEAD_RE))) { shut(); out += `<h4 class="pheading">${hBadge(m[1], m[2])}${esc(m[3])}</h4>`; }
+    else if ((m = l.match(/^##\s+(.*)$/))) { shut(); const n = m[1].match(/^(\d{1,2})(\.\s+)(.*)$/); out += `<h4 class="pheading">${n ? hBadge(n[1], n[2]) + inl(n[3]) : inl(m[1])}</h4>`; }
     else if ((m = l.match(/^::\s*(.*)$/))) { const [a, ...b] = m[1].split('|'); stat(`<div class="pstat"><b>${inl(a.trim())}</b>${b.length ? `<span>${inl(b.join('|').trim())}</span>` : ''}</div>`); }
     else if ((m = l.match(/^->\s*(.*)$/))) { if (open !== 'flowol') { shut(); out += '<ol class="pflow">'; open = 'flowol'; } out += `<li>${inl(m[1])}</li>`; }
     else if ((m = l.match(/^>\s*(.*)$/))) { shut(); out += `<div class="pcall">${icon(P_INFO)}<p>${inl(m[1])}</p></div>`; }

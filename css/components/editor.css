@@ -10,3 +10,5 @@
 .edtools button.on{background:var(--tint);color:var(--brand)}.edtools svg{width:16px;height:16px}.edtools .sep{width:1px;height:16px;margin:0 4px;background:var(--line)}
 .editor a{color:var(--text);text-decoration:underline;cursor:pointer}.box{cursor:pointer;user-select:none;font-size:17px;padding:0 2px}
 
+.hnum{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-right:10px;border-radius:7px;background:var(--tint);color:var(--brand);font-size:13px;font-weight:700;vertical-align:1px}.hdot{font-size:0}
+.editor .shead,.cdnotes .shead{margin:2px 0 4px;font-size:1.1em}
