@@ -48,14 +48,15 @@ const pMatch = p => { const q = P.q.trim().toLowerCase(); return !q || (p.title 
 function pBody(text) {
   const inl = s => esc(s).replace(/\*\*\*([^\s*](?:[^*]*[^\s*])?)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '<u>$1</u>').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1<i>$2</i>');
-  let out = '', open = '';
+  let out = '', open = '', broke = false; // broke: the numbered list was interrupted by an indented line
   const shut = () => { if (open) out += { ul: '</ul>', ol: '</ol>', stats: '</div>', flowol: '</ol>' }[open]; open = ''; };
   const stat = html => { if (open !== 'stats') { shut(); out += '<div class="pstats">'; open = 'stats'; } out += html; };
   String(text || '').split('\n').forEach(raw => {
-    const l = raw.trim(); let m;
-    if (!l) return shut();
-    if ((m = l.match(SHEAD_RE))) { shut(); out += `<h4 class="pheading">${hBadge(m[1], m[2])}${esc(m[3])}</h4>`; }
-    else if ((m = l.match(/^##\s+(.*)$/))) { shut(); const n = m[1].match(/^(\d{1,2})(\.\s+)(.*)$/); out += `<h4 class="pheading">${n ? hBadge(n[1], n[2]) + inl(n[3]) : inl(m[1])}</h4>`; }
+    const cont = raw.match(/^\u2063+/), deep = raw.match(DEEP), d = deep ? deep[1].length / 2 : 0;
+    const l = raw.replace(/^\u2063+/, '').trim(); let m;
+    if (!l) { broke = false; return shut(); }
+    if (cont) { shut(); broke = true; out += `<p style="margin:0 0 4px;padding-left:${cont[0].length * STEP}em">${inl(l)}</p>`; return; }
+    if ((m = l.match(/^##\s+(.*)$/))) { shut(); out += `<h4 class="pheading">${inl(m[1])}</h4>`; }
     else if ((m = l.match(/^::\s*(.*)$/))) { const [a, ...b] = m[1].split('|'); stat(`<div class="pstat"><b>${inl(a.trim())}</b>${b.length ? `<span>${inl(b.join('|').trim())}</span>` : ''}</div>`); }
     else if ((m = l.match(/^->\s*(.*)$/))) { if (open !== 'flowol') { shut(); out += '<ol class="pflow">'; open = 'flowol'; } out += `<li>${inl(m[1])}</li>`; }
     else if ((m = l.match(/^>\s*(.*)$/))) { shut(); out += `<div class="pcall">${icon(P_INFO)}<p>${inl(m[1])}</p></div>`; }
@@ -65,8 +66,8 @@ function pBody(text) {
       const parts = m[1].split(',').map(x => x.split(':')).filter(x => Number(x[1]) > 0);
       out += '<div class="pbar">' + parts.map((x, i) => `<div class="s${i % 4}" style="flex:${Number(x[1])}"><b>${esc(x[1].trim())}</b><small>${esc(x[0].trim())}</small></div>`).join('') + '</div>';
     }
-    else if ((m = l.match(/^[•\-]\s+(.*)$/))) { if (open !== 'ul') { shut(); out += '<ul>'; open = 'ul'; } out += `<li>${inl(m[1])}</li>`; }
-    else if ((m = l.match(/^\d+\.\s+(.*)$/))) { if (open !== 'ol') { shut(); out += '<ol>'; open = 'ol'; } out += `<li>${inl(m[1])}</li>`; }
+    else if ((m = l.match(/^[•\-]\s+(.*)$/))) { if (open !== 'ul') { shut(); out += '<ul>'; open = 'ul'; } out += `<li${d ? ` style="margin-left:${d * STEP}em"` : ''}>${inl(m[1])}</li>`; if (d) broke = true; }
+    else if ((m = l.match(/^\d+\.\s+(.*)$/))) { if (open !== 'ol') { shut(); out += '<ol>'; open = 'ol'; } out += `<li${broke ? ` value="${parseInt(l, 10)}"` : ''}>${inl(m[1])}</li>`; broke = false; }
     else { shut(); out += `<p>${inl(l)}</p>`; }
   });
   shut();
@@ -110,10 +111,12 @@ function openPolicyEditor(p) {
     <div class="fld"><label for="pf-title">Title</label><input id="pf-title" placeholder="e.g. Annual leave" value="${esc(p.title)}" autocomplete="off" maxlength="120"></div>
     <div class="fld"><label for="pf-cat">Category</label><input id="pf-cat" list="pf-cats" value="${esc(p.category)}" autocomplete="off" maxlength="60" placeholder="Pick one or type a new one"><datalist id="pf-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
     <div class="fld"><label for="pf-sum">Short summary</label><textarea id="pf-sum" placeholder="Brief overview" rows="2" maxlength="600">${esc(p.summary)}</textarea></div>
-    <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', `${icon('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}`)}${tool('ol', 'Numbers', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9"/><g fill="currentColor" stroke="none" font-size="7" font-weight="700" font-family="inherit"><text x="3" y="8.5">1</text><text x="3" y="14.5">2</text><text x="3" y="20.5">3</text></g></svg>`)}<i class="sep"></i><span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" placeholder="Policy details" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div></div>
+    <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>').replace('data-ptool="b"', 'data-f="bold"')}${tool('i', 'Italic', '<i>I</i>').replace('data-ptool="i"', 'data-f="italic"')}${tool('u', 'Underline', '<u>U</u>').replace('data-ptool="u"', 'data-f="underline"')}<i class="sep"></i>${tool('ul', 'Bullets', `${icon('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}`).replace('data-ptool="ul"', 'data-li="bullet"')}${tool('ol', 'Numbers', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9"/><g fill="currentColor" stroke="none" font-size="7" font-weight="700" font-family="inherit"><text x="3" y="8.5">1</text><text x="3" y="14.5">2</text><text x="3" y="20.5">3</text></g></svg>`).replace('data-ptool="ol"', 'data-li="number"')}<i class="sep"></i><span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><div id="pf-body" class="editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Policy text"></div><div id="pf-prev" class="pread" hidden></div></div></div>
     <div class="fld"><label for="pf-status">Status</label><select id="pf-status">${options(['Draft', 'Published'], p.status, x => x)}</select></div>
   </div>
   <div class="df"><button type="button" class="main" id="pf-save">Save</button>${isNew ? '' : '<button type="button" data-pdel class="pdel">Delete</button>'}</div>`;
+  editor($('pf-body'), p.body || '', { checklist: false });
+  $('dlg').querySelector('[data-ptool=h]').onmousedown = e => e.preventDefault(); // keep the cursor
   enhance($('dlg'));
   $('close').onclick = () => $('dlg').close();
   guardForm($('dlg'));
@@ -129,20 +132,17 @@ function pTool(k) {
     document.querySelector('[data-ptool=preview]').classList.toggle('on', on);
     return;
   }
-  if (ta.hidden) return;
-  let a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
-  const wrap = m => { const s = v.slice(a, b) || 'text'; ta.setRangeText(m + s + m, a, b, 'select'); ta.setSelectionRange(a + m.length, a + m.length + s.length); };
-  if (k === 'b') wrap('**'); else if (k === 'i') wrap('*'); else if (k === 'u') wrap('++');
-  else { // line tools: work on every line touched by the selection
-    const from = v.lastIndexOf('\n', a - 1) + 1, e = v.indexOf('\n', b), to = e < 0 ? v.length : e;
-    const strip = /^(##\s+|[•\-]\s+|\d+\.\s+|>\s*|::\s*|->\s*)/;
-    const test = { h: /^##\s/, ul: /^[•\-]\s/, ol: /^\d+\.\s/, call: /^>\s/, stat: /^::\s/, flow: /^->\s/ }[k];
-    const lines = v.slice(from, to).split('\n').map(l => l.replace(strip, ''));
-    const pre = { h: () => '## ', ul: () => '• ', ol: i => (i + 1) + '. ', call: () => '> ', stat: () => ':: ', flow: () => '-> ' }[k];
-    const same = v.slice(from, to).split('\n').every(l => test.test(l));
-    ta.setRangeText(lines.map((l, i) => (same ? '' : pre(i)) + l).join('\n'), from, to, 'end');
-  }
-  ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
+  if (ta.hidden || k !== 'h') return; // the other buttons are handled by the editor
+  const sel = getSelection(); if (!sel.rangeCount || !ta.contains(sel.anchorNode)) return ta.focus();
+  const range = sel.getRangeAt(0), lines = [...ta.children].filter(x => range.intersectsNode(x));
+  const same = lines.every(x => /^##\s/.test(x.textContent));
+  lines.forEach(x => {
+    const text = toText({ childNodes: [x] }).replace(/^\u2063+/, '').replace(/^\s*(##\s+|[•\-]\s+|\d+\.\s+)/, '');
+    delete x.dataset.c; delete x.dataset.d;
+    x.textContent = (same ? '' : '## ') + text;
+  });
+  const last = lines[lines.length - 1]; if (last) sel.collapse(last, last.childNodes.length);
+  ta.focus();
 }
 function savePolicy() {
   const p = { id: $('pf-id').value, title: $('pf-title').value.trim(), category: $('pf-cat').value.trim(), summary: $('pf-sum').value.trim(), body: $('pf-body').value, status: $('pf-status').value };
