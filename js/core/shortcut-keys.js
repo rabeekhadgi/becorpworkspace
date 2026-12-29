@@ -1,5 +1,5 @@
 // Shortcuts. N: add (task, holiday, leave request, policy, client), N N: holidays from a list, /: search, g then a letter: go to a page, 1 2 3 4: notification tabs, g then k: this list
-const GO = { m: 'mine', t: 'team', a: 'archive', n: 'notes', h: 'holidays', l: 'leave', p: 'policies', c: 'clients', s: 'settings', o: 'more', k: 'shortcuts', f: 'help' };
+const GO = { m: 'mine', t: 'team', a: 'archive', n: 'notes', h: 'holidays', l: 'leave', p: 'policies', c: 'clients', s: 'settings', o: 'more', k: 'shortcuts', f: 'help', d: 'calendar' };
 let gAt = 0, plusAt = 0;
 const isAdd = e => e.key === 'n' || e.key === 'N';
 document.addEventListener('keydown', e => {
@@ -24,7 +24,7 @@ document.addEventListener('keydown', e => {
   gAt = 0;
   if (k === 'g') { gAt = now; return; }
   if (isAdd(e)) {
-    const add = { mine: 'task', team: 'task', archive: 'task', holidays: '[data-hadd]', leave: '[data-lv-new]', policies: '[data-pnew]', clients: '[data-cd-add]' }[page];
+    const add = { mine: 'task', team: 'task', archive: 'task', holidays: '[data-hadd]', leave: '[data-lv-new]', policies: '[data-pnew]', clients: '[data-cd-add]', calendar: '[data-cal-new]' }[page];
     if (!add) return;
     e.preventDefault(); plusAt = now;
     if (add === 'task') openTask(blank()); else document.querySelector('#view ' + add)?.click();
@@ -35,11 +35,15 @@ document.addEventListener('keydown', e => {
     if (box && $(box)) { e.preventDefault(); $(box).focus(); }
     return;
   }
+  if (page === 'calendar') {
+    const to = { ArrowLeft: '[data-cal-step="-1"]', ArrowRight: '[data-cal-step="1"]', 1: '[data-cal-tab=cal]', 2: '[data-cal-tab=prog]' }[k];
+    if (to) { e.preventDefault(); document.querySelector('#view ' + to)?.click(); }
+  }
   if (page === 'notes' && '1234'.includes(k)) document.querySelector(`[data-ntab="${['activity', 'overdue', 'requests', 'feedback'][k - 1]}"]`)?.click();
 });
 // Forms: Enter moves to the next field, Ctrl/Cmd + Enter saves
-const FORM_BOXES = '#dlg, #hdlg, #cdlg, #lvdlg, .prof, .inv, .mrow.tedit, .hdform';
-const FORM_SAVES = '#save, #pf-save, [data-hsave], [data-hprev], [data-hbsave], [data-cd-save], [data-lv-send], [data-hd-send], [data-rename], [data-invite], [data-msave]';
+const FORM_BOXES = '#dlg, #hdlg, #cdlg, #lvdlg, #caldlg, .prof, .inv, .mrow.tedit, .hdform';
+const FORM_SAVES = '#save, #pf-save, [data-hsave], [data-hprev], [data-hbsave], [data-cd-save], [data-cal-save], [data-lv-send], [data-hd-send], [data-rename], [data-invite], [data-msave]';
 const FORM_FIELDS = 'input:not([type=hidden], [type=file], [type=checkbox], [type=radio]), textarea, .selbtn, [contenteditable=true]';
 function nextField(from) {
   const form = from.closest(FORM_BOXES); if (!form) return;

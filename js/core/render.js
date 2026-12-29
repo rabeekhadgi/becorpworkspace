@@ -32,6 +32,7 @@ function draw() {
   else if (page === 'clients') $('view').innerHTML = clientsPage(); // [CLIENT-DIR]
   else if (page === 'leave') $('view').innerHTML = leavePage(); // [LEAVE]
   else if (page === 'help') $('view').innerHTML = helpPage();
+  else if (page === 'calendar') { if (fresh) CAL.m = ''; $('view').innerHTML = calendarPage(); } // opens on the current month
   else {
     const mine = S.tasks.filter(t => (page !== 'mine' || myTask(t)) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
@@ -40,7 +41,7 @@ function draw() {
       + filters() + '<div id="boardbox"></div>';
     paintBoard();
   }
-  if (page === 'settings' || page === 'shortcuts' || page === 'holidays' || page === 'policies' || page === 'clients' || page === 'leave' || page === 'help') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
+  if (page === 'settings' || page === 'shortcuts' || page === 'holidays' || page === 'policies' || page === 'clients' || page === 'leave' || page === 'help' || page === 'calendar') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
   enhance($('view'));
   const row = $('view').querySelector('.frow'); if (row) row.scrollLeft = swiped;
   const cl = $('view').querySelector('.clear:not([hidden])'); if (cl && clearSeen === page) cl.style.animation = 'none'; clearSeen = cl ? page : '';

@@ -173,7 +173,7 @@ function openTask(t) {
     if (!$('title').value.trim()) return toast('Title is required.');
     const post = $('type').value === 'Posting', date = $('postOn').value;
     if (!$('assignee').value) return toast('Choose who to assign this to.');
-    if (post && !date) return toast('Post date is required.');
+    if (post && !date && !(t.status === 'Approved' && !t.postOn)) return toast('Post date is required.');
     if (post && date !== (t.postOn || '') && date < today()) return toast('The post date cannot be in the past.');
     if (post && $('due').value && date < $('due').value) return toast('The post date cannot be before the deadline.');
     const no = blocked({ ...cur(), type: $('type').value, reviewer: $('reviewer').value, publisher: $('publisher').value, creator: t.creator || S.me.email, status: isNew ? S.statuses[0] : cur().status }, $('status').value);

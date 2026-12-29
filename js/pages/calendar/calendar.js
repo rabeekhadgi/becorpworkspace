@@ -1,0 +1,117 @@
+// Content Calendar: Posting tasks by post date, plus monthly progress per client
+const CAL = { tab: 'cal', m: '', client: '', who: '' };
+const CAL_ST = { p: 'Posted', s: 'Scheduled', a: 'Approved', w: 'In progress', l: 'Late' };
+const calState = t => t.status === 'Done' ? 'p' : t.postOn && t.postOn < today() ? 'l' : t.status === 'Approved' ? (t.scheduled ? 's' : 'a') : 'w';
+const calMonth = () => CAL.m || today().slice(0, 7);
+const calName = m => new Date(m + '-01T00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const calPosts = () => S.tasks.filter(t => isPost(t) && (!CAL.client || t.client === CAL.client) && (!CAL.who || pubOf(t) === CAL.who || t.assignee === CAL.who));
+// the target in force in a month: the latest one set on or before it
+const calTarget = (c, m) => { const k = Object.keys(c.targets || {}).filter(x => x <= m).sort().pop(); return k ? +c.targets[k] || 0 : 0; };
+const calChip = (t, attrs = '') => `<button type="button" class="calchip ${calState(t)}" data-cal-task="${esc(t.id)}"${attrs} title="${esc([t.client, t.title, CAL_ST[calState(t)]].filter(Boolean).join(' · '))}">${esc(t.title)}</button>`;
+const calDrag = t => t.creator === S.me.email && t.status !== 'Done' ? ' draggable="true"' : '';
+const calOpts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(label(v))}</option>`).join('');
+const calDots = list => `<span class="caldots">${Object.keys(CAL_ST).map(k => { const n = list.filter(t => calState(t) === k).length; return n ? `<i class="${k}" style="flex:${n}"></i>` : ''; }).join('')}</span>`;
+
+function calGrid(m) {
+  const posts = calPosts(), first = m + '-01', start = addDays(first, -new Date(first + 'T00:00Z').getUTCDay());
+  let cells = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ').map(d => `<div class="caldow">${d}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(start, i);
+    if (i >= 35 && d.slice(0, 7) !== m) break;
+    const list = posts.filter(t => t.postOn === d), off = d.slice(0, 7) !== m, hol = (S.holidays || []).find(h => h.ad_date === d);
+    cells += `<div class="calday${off ? ' out' : ''}${d === today() ? ' now' : ''}" data-cal-day="${d}" tabindex="0" role="button" aria-label="${day(d)}, ${list.length} posts"><b>${+d.slice(8)}</b>`
+      + (hol ? `<small title="${esc(hol.name)}">${esc(hol.name)}</small>` : '')
+      + (!list.length ? '' : CAL.client ? list.slice(0, 3).map(t => calChip(t, calDrag(t))).join('') + (list.length > 3 ? `<em>+${list.length - 3} more</em>` : '')
+        : `<span class="calnum"><strong>${list.length}</strong> post${list.length > 1 ? 's' : ''}</span>${calDots(list)}`) + '</div>';
+  }
+  const tray = posts.filter(t => !t.postOn && t.status === 'Approved');
+  return `<div class="calwrap"><div class="calgrid">${cells}</div>${tray.length ? `<aside class="caltray"><h3>Needs a date · ${tray.length}</h3>${tray.map(t => `<div>${calChip(t, calDrag(t))}<small>${esc(t.client || 'No client')}</small></div>`).join('')}</aside>` : ''}</div>`
+    + `<div class="callegend">${Object.entries(CAL_ST).map(([k, v]) => `<span><i class="${k}"></i>${v}</span>`).join('')}</div>`;
+}
+function calRing(v, total, big) {
+  let at = 0;
+  const parts = ['p', 's', 'a', 'w', 'l'].map(k => { const from = at; at += (v[k] || 0) / (total || 1) * 100; return `var(--cal-${k}) ${from}% ${at}%`; });
+  return `<div class="calring" style="background:conic-gradient(${parts},var(--line) ${at}% 100%)"><div><strong>${big}</strong><small>posted</small></div></div>`;
+}
+function calProgress(m) {
+  const rows = cdAll().map(c => {
+    const list = S.tasks.filter(t => isPost(t) && t.client === c.displayName && (t.postOn || '').startsWith(m)), v = {};
+    list.forEach(t => v[calState(t)] = (v[calState(t)] || 0) + 1);
+    const target = c.status === 'Active' ? calTarget(c, m) : 0;
+    return { c, v, target, total: Math.max(target, list.length), missing: Math.max(0, target - list.length), n: list.length };
+  }).filter(r => r.total).sort((a, b) => b.missing - a.missing || (a.v.p || 0) / a.total - (b.v.p || 0) / b.total);
+  if (!rows.length) return '<p class="empty">Nothing planned this month. Add “Posts per month” to a client to set a target.</p>';
+  const all = {}; let total = 0, missing = 0;
+  rows.forEach(r => { total += r.total; missing += r.missing; for (const k in r.v) all[k] = (all[k] || 0) + r.v[k]; });
+  return `<div class="calprog"><section class="calcard calall"><h3>All clients</h3>${calRing(all, total, `${all.p || 0} / ${total}`)}<div class="callegend">${Object.entries(CAL_ST).map(([k, n]) => `<span><i class="${k}"></i>${n} ${all[k] || 0}</span>`).join('')}<span><i></i>Missing ${missing}</span></div></section><div class="calcards">`
+    + rows.map(r => `<button type="button" class="calcard" data-cal-client="${esc(r.c.displayName)}"><b>${esc(r.c.displayName)}</b>${calRing(r.v, r.total, r.target ? `${r.v.p || 0} / ${r.target}` : r.v.p || 0)}<span class="htag ${r.missing ? '' : 'new'}">${r.missing ? r.missing + ' missing' : r.target ? 'On track' : r.n + ' planned'}</span></button>`).join('') + '</div></div>';
+}
+function calendarPage() {
+  const m = calMonth(), cal = CAL.tab === 'cal';
+  return `<div class="head"><h2 class="title">Content Calendar</h2><div class="actions">${isAdmin(S.me) ? '<button type="button" data-cal-bulk>Add approved posts</button>' : ''}<button type="button" class="main" data-cal-new title="Shortcut: N">${icon(PATH.plus)}New post</button></div></div>
+  <div class="calbar"><div class="seg" role="group" aria-label="View">${[['cal', 'Calendar'], ['prog', 'Monthly progress']].map(([k, n]) => `<button type="button" data-cal-tab="${k}" class="${CAL.tab === k ? 'on' : ''}" aria-pressed="${CAL.tab === k}">${n}</button>`).join('')}</div>
+  <div class="calmonth"><button type="button" class="icon" data-cal-step="-1" aria-label="Previous month">${icon(PATH.prev)}</button><h3>${calName(m)}</h3><button type="button" class="icon" data-cal-step="1" aria-label="Next month">${icon(PATH.next)}</button>${m === today().slice(0, 7) ? '' : '<button type="button" data-cal-today>Today</button>'}</div>
+  ${cal ? `<div class="calfil"><select id="cal-client" aria-label="Client"><option value="">All clients</option>${calOpts(clientList(), CAL.client)}</select><select id="cal-who" aria-label="Person"><option value="">Everyone</option>${calOpts(S.members.map(x => x.email), CAL.who, name)}</select></div>` : ''}</div>
+  ${cal ? calGrid(m) : calProgress(m)}`;
+}
+const calNew = date => openTask({ ...blank(), type: 'Posting', client: CAL.client, postOn: date && date >= today() ? date : '' });
+function calDialog(title, body, foot = '') {
+  let d = $('caldlg');
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog id="caldlg"></dialog>'); d = $('caldlg'); d.addEventListener('click', calClick); }
+  d.innerHTML = `<div class="dh"><h2>${esc(title)}</h2><button type="button" class="icon" data-cal-close aria-label="Close">${icon(PATH.x)}</button></div><div class="db">${body}</div>${foot ? `<div class="df">${foot}</div>` : ''}`;
+  if (!d.open) d.showModal();
+  enhance(d);
+}
+function calDay(d) {
+  const list = calPosts().filter(t => t.postOn === d);
+  calDialog(day(d), list.map(t => `<div class="calrow">${calChip(t)}<small>${esc(t.client || 'No client')} · ${CAL_ST[calState(t)]}</small></div>`).join('') || '<p class="empty">No posts on this day.</p>',
+    d >= today() ? `<button type="button" class="main" data-cal-add="${d}">${icon(PATH.plus)}New post</button>` : '');
+}
+const calBulkRow = () => `<div class="calline"><select data-k="client" aria-label="Client"><option value="">Client</option>${calOpts(S.clients.filter(isActive), CAL.client)}</select><input data-k="title" placeholder="Title" aria-label="Title" maxlength="200"><select data-k="publisher" aria-label="Publisher">${calOpts(S.members.map(x => x.email), S.me.email, name)}</select><input type="date" data-k="postOn" aria-label="Post date"><select data-k="stage" aria-label="Stage">${calOpts(['Approved', 'Scheduled', 'Posted'], 'Approved')}</select></div>`;
+const calBulk = () => calDialog('Add approved posts', `<div id="cal-lines">${calBulkRow().repeat(3)}</div><button type="button" data-cal-row>${icon(PATH.plus)}Add row</button>`, '<button type="button" data-cal-close>Cancel</button><button type="button" class="main" data-cal-save>Add posts</button>');
+function calBulkSave() {
+  const rows = [...$('cal-lines').children].map(r => Object.fromEntries([...r.querySelectorAll('[data-k]')].map(x => [x.dataset.k, x.value.trim()]))).filter(r => r.title);
+  if (!rows.length) return toast('Add a title for at least one post.');
+  if (rows.some(r => r.stage !== 'Approved' && !r.postOn)) return toast('Scheduled and Posted need a post date.');
+  if (rows.some(r => r.stage !== 'Posted' && r.postOn && r.postOn < today())) return toast('A past date is only for posts marked Posted.');
+  $('caldlg').close();
+  rows.forEach(({ stage, ...r }) => {
+    const data = { ...r, id: crypto.randomUUID(), type: 'Posting', assignee: r.publisher, status: stage === 'Posted' ? 'Done' : 'Approved', scheduled: stage === 'Scheduled' ? 'Yes' : '' };
+    S.tasks.push({ ...data, creator: S.me.email, reviewer: S.me.email, priority: 'Medium', description: '', files: '', createdAt: stamp(), completedAt: stage === 'Posted' ? r.postOn + ' 00:00' : '' });
+    change('save', { ...data, isNew: true, backlog: true });
+  });
+  toast(rows.length + (rows.length > 1 ? ' posts added' : ' post added'));
+}
+function calMove(id, date) {
+  const t = S.tasks.find(x => x.id === id); if (!t || t.postOn === date) return;
+  if (date < today()) return toast('The post date cannot be in the past.');
+  if (t.due && date < t.due) return toast('The post date cannot be before the deadline.');
+  const was = { postOn: t.postOn || '' };
+  update(t, { postOn: date }); change('save', { id, postOn: date, was });
+}
+function calStep(n) { const d = new Date(calMonth() + '-01T00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); CAL.m = d.toISOString().slice(0, 7); render(); }
+function calClick(e) {
+  const b = e.target.closest('button, [data-cal-day]'); if (!b) return;
+  const k = b.dataset;
+  if ('calTask' in k) { $('caldlg')?.close(); openTask(S.tasks.find(t => t.id === k.calTask)); }
+  else if ('calDay' in k) calDay(k.calDay);
+  else if ('calTab' in k) { CAL.tab = k.calTab; render(); }
+  else if ('calStep' in k) calStep(+k.calStep);
+  else if ('calToday' in k) { CAL.m = ''; render(); }
+  else if ('calClient' in k) { CAL.client = k.calClient; CAL.who = ''; CAL.tab = 'cal'; render(); }
+  else if ('calNew' in k) calNew();
+  else if ('calAdd' in k) { $('caldlg').close(); calNew(k.calAdd); }
+  else if ('calBulk' in k) calBulk();
+  else if ('calRow' in k) { $('cal-lines').insertAdjacentHTML('beforeend', calBulkRow()); enhance($('caldlg')); }
+  else if ('calSave' in k) calBulkSave();
+  else if ('calClose' in k) $('caldlg').close();
+}
+$('view').addEventListener('click', e => { if (page === 'calendar') calClick(e); });
+$('view').addEventListener('change', e => { if (e.target.id === 'cal-client') CAL.client = e.target.value; else if (e.target.id === 'cal-who') CAL.who = e.target.value; else return; render(); });
+$('view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.calday')) { e.preventDefault(); calDay(e.target.dataset.calDay); } });
+$('view').addEventListener('dragstart', e => { const c = e.target.closest?.('.calchip'); if (c) e.dataTransfer.setData('text/cal', c.dataset.calTask); });
+$('view').addEventListener('dragover', e => { const d = e.target.closest('.calday'); if (d && e.dataTransfer.types.includes('text/cal')) { e.preventDefault(); d.classList.add('over'); } });
+$('view').addEventListener('dragleave', e => { const d = e.target.closest('.calday'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('over'); });
+$('view').addEventListener('drop', e => { const d = e.target.closest('.calday'), id = e.dataTransfer.getData('text/cal'); if (d && id) { e.preventDefault(); calMove(id, d.dataset.calDay); } });
+addEventListener('popstate', () => $('caldlg')?.close());
+if (S && page === 'calendar') render();

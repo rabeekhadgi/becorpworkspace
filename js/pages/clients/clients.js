@@ -280,6 +280,7 @@ function cdFormHtml(c, isNew) {
     <button type="button" class="cdadd" data-cd-addlink>${icon(PATH.plus)}Add link</button>
 
     <h3 class="mgrp">Deliverables</h3>
+    <div class="fld"><label for="cf-monthly">Posts per month</label><input id="cf-monthly" type="number" min="0" max="999" value="${calTarget(c, today().slice(0, 7)) || ''}"></div>
     <div id="cd-dels">${c.deliverables.map(cdDelRow).join('')}</div>
     <button type="button" class="cdadd" data-cd-adddel>${icon(PATH.plus)}Add deliverable</button>
 
@@ -356,6 +357,7 @@ function cdCollect() {
       return { label: k === 'other' || k === 'web' ? (r.dataset.label || cdHost(url)) : p.n, url };
     }).filter(l => l.url),
     deliverables: each('.cddr', r => ({ name: one(f(r, 'name')), freq: f(r, 'freq') || 'Monthly' })).filter(d => d.name),
+    monthly: v('cf-monthly'),
     notes: v('cf-notes').trim()
   };
   if (!c.displayName) return { error: 'Client name is required.' };
@@ -373,6 +375,7 @@ function cdCollect() {
 function cdSave() {
   const r = cdCollect(); if (r.error) return toast(r.error);
   const c = r.c, isNew = cdlg.dataset.isNew === '1', old = cdById(c.id), payload = JSON.parse(JSON.stringify(c));
+  c.targets = { ...(old && old.targets), [today().slice(0, 7)]: +c.monthly || 0 };
   const lg = CDF.logo, hadLogo = !!(old && old.logo), tmp = lg ? 'tmp-' + cdNewId() : '';
   CDF.logo = undefined;
   if (lg) CDLU[tmp] = lg.url;
