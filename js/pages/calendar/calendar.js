@@ -23,7 +23,7 @@ function calGrid(m) {
     if (d.slice(0, 7) !== m) { cells += `<div class="calday out" aria-hidden="true"><b>${+d.slice(8)}</b></div>`; continue; }
     const list = posts.filter(t => t.postOn === d);
     cells += `<div class="calday${d === today() ? ' now' : ''}"${list.length ? ` data-cal-day="${d}" tabindex="0" role="button"` : ''} aria-label="${day(d)}, ${list.length} posts"><b>${+d.slice(8)}</b>`
-      + (!list.length ? '' : `<div class="calchips${list.length > 2 ? ' many' : ''}">${list.slice(0, list.length > 3 ? 2 : 3).map(t => calChip(t, calDrag(t))).join('')}${list.length > 3 ? `<small class="calmore">+${list.length - 2} more</small>` : ''}${list.length > 2 ? `<small class="calless">+${list.length - 1}</small>` : ''}</div>`) + '</div>';
+      + (!list.length ? '' : `<div class="calchips">${list.slice(0, list.length > 3 ? 2 : 3).map(t => calChip(t, calDrag(t))).join('')}${list.length > 3 ? `<small>+${list.length - 2} more</small>` : ''}<span class="calchip calcount ${['l', 'w', 'a', 's', 'p'].find(k => list.some(t => calState(t) === k))}">${list.length} post${list.length > 1 ? 's' : ''}</span></div>`) + '</div>';
   }
   const tray = posts.filter(t => !t.postOn && t.status === 'Approved');
   return `<div class="calwrap"><div class="calgrid">${cells}</div>${S.tasks.some(t => isPost(t) && !t.postOn && t.status === 'Approved') ? `<aside class="caltray"><h3>Needs a date<span>${tray.length}</span></h3>${tray.map(calWait).join('')}</aside>` : ''}</div>`
@@ -49,7 +49,7 @@ function calProgress(m) {
 }
 function calendarPage() {
   const m = calMonth(), cal = CAL.tab === 'cal';
-  const tabs = [['cal', 'Calendar', PATH.cal], ['prog', 'Monthly Progress', 'M5 20V11M12 20V4M19 20v-6']];
+  const tabs = [['cal', 'Calendar', PATH.cal], ['prog', 'Monthly progress', 'M5 20V11M12 20V4M19 20v-6']];
   return `<div class="head"><h2 class="title">Content Calendar</h2><div class="actions"><button type="button" class="main" data-cal-bulk title="Shortcut: N">${icon(PATH.plus)}Add Post</button></div></div>
   <div class="calbar"><div class="seg" role="group" aria-label="View">${tabs.map(([k, n, p]) => `<button type="button" data-cal-tab="${k}" class="${CAL.tab === k ? 'on' : ''}" aria-pressed="${CAL.tab === k}">${icon(p)}${n}</button>`).join('')}</div>
   <div class="calmonth"><button type="button" class="icon" data-cal-step="-1" aria-label="Previous month">${icon(PATH.prev)}</button><h3>${calName(m)}</h3><button type="button" class="icon" data-cal-step="1" aria-label="Next month">${icon(PATH.next)}</button><button type="button" class="caltoday" data-cal-today${m === today().slice(0, 7) ? ' style="visibility:hidden"' : ''}>Today</button></div></div>
