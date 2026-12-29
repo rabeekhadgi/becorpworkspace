@@ -10,9 +10,12 @@ const calTarget = (c, m) => { const k = Object.keys(c.targets || {}).filter(x =>
 const calChip = (t, attrs = '') => `<button type="button" class="calchip ${calState(t)}" data-cal-task="${esc(t.id)}"${attrs} title="${esc([t.client, t.title, CAL_ST[calState(t)]].filter(Boolean).join(' · '))}">${esc(t.title)}</button>`;
 const calDrag = t => t.creator === S.me.email && t.status !== 'Done' ? ' draggable="true"' : '';
 const calOpts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(label(v))}</option>`).join('');
-const calDots = list => `<span class="caldots">${Object.keys(CAL_ST).map(k => { const n = list.filter(t => calState(t) === k).length; return n ? `<i class="${k}" style="flex:${n}"></i>` : ''; }).join('')}</span>`;
 
-const calRow = t => `<div class="calrow">${calChip(t)}<small>${esc(t.client || 'No client')} · ${CAL_ST[calState(t)]}</small></div>`;
+const calPill = t => `<em class="calpill ${calState(t)}">${CAL_ST[calState(t)]}</em>`;
+const calRow = t => `<button type="button" class="calrow" data-cal-task="${esc(t.id)}"><span><b>${esc(t.title)}</b><small>${esc(t.client || 'No client')}</small>${calPill(t)}</span>${icon(PATH.next)}</button>`;
+const calWait = t => `<button type="button" class="calwait" data-cal-task="${esc(t.id)}"${calDrag(t)}><i></i><span><b>${esc(t.title)}</b><small>${esc(t.client || 'No client')} · Approved</small></span>${icon(PATH.cal)}</button>`;
+// phones: one dot for the most urgent post, then how many more there are
+const calDot = list => `<span class="calmob"><i class="${['l', 'w', 'a', 's', 'p'].find(k => list.some(t => calState(t) === k))}"></i>${list.length > 1 ? `+${list.length - 1}` : ''}</span>`;
 function calGrid(m) {
   const posts = calPosts(), first = m + '-01', start = addDays(first, -new Date(first + 'T00:00Z').getUTCDay());
   let cells = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ').map(d => `<div class="caldow">${d}</div>`).join('');
@@ -22,11 +25,10 @@ function calGrid(m) {
     if (d.slice(0, 7) !== m) { cells += `<div class="calday out" aria-hidden="true"><b>${+d.slice(8)}</b></div>`; continue; }
     const list = posts.filter(t => t.postOn === d);
     cells += `<div class="calday${d === today() ? ' now' : ''}"${list.length ? ` data-cal-day="${d}" tabindex="0" role="button"` : ''} aria-label="${day(d)}, ${list.length} posts"><b>${+d.slice(8)}</b>`
-      + (!list.length ? '' : (CAL.client ? `<div class="calchips">${list.slice(0, 2).map(t => calChip(t, calDrag(t))).join('')}${list.length > 2 ? `<em>+${list.length - 2} more</em>` : ''}</div>` : '')
-        + `<span class="calnum${CAL.client ? ' one' : ''}"><strong>${list.length}</strong><span> post${list.length > 1 ? 's' : ''}</span></span>${calDots(list).replace('caldots', CAL.client ? 'caldots one' : 'caldots')}`) + '</div>';
+      + (!list.length ? '' : `<div class="calchips">${list.slice(0, list.length > 3 ? 2 : 3).map(t => calChip(t, calDrag(t))).join('')}${list.length > 3 ? `<small>+${list.length - 2} more</small>` : ''}</div>${calDot(list)}`) + '</div>';
   }
   const tray = posts.filter(t => !t.postOn && t.status === 'Approved');
-  return `<div class="calwrap"><div class="calgrid">${cells}</div>${S.tasks.some(t => isPost(t) && !t.postOn && t.status === 'Approved') ? `<aside class="caltray"><h3>Needs a date · ${tray.length}</h3>${tray.map(t => `<div>${calChip(t, calDrag(t))}<small>${esc(t.client || 'No client')}</small></div>`).join('')}</aside>` : ''}</div>`
+  return `<div class="calwrap"><div class="calgrid">${cells}</div>${S.tasks.some(t => isPost(t) && !t.postOn && t.status === 'Approved') ? `<aside class="caltray"><h3>Needs a date<span>${tray.length}</span></h3>${tray.map(calWait).join('')}</aside>` : ''}</div>`
     + `<div class="callegend">${Object.entries(CAL_ST).map(([k, v]) => `<span><i class="${k}"></i>${v}</span>`).join('')}</div>`;
 }
 function calRing(v, total, big) {
@@ -70,16 +72,19 @@ function calDialog(title, body, foot = '') {
   if (!d.open) d.showModal();
   d.focus(); // keeps phones from highlighting the close button
 }
-const calDay = d => calDialog(day(d), calPosts().filter(t => t.postOn === d).map(calRow).join(''));
+const calDay = d => {
+  const list = calPosts().filter(t => t.postOn === d), week = new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
+  calDialog(day(d), `<p class="calsub">${week} · ${list.length} post${list.length > 1 ? 's' : ''}</p>${list.map(calRow).join('')}`);
+};
 const calFld = (label, control) => `<div class="fld"><label>${label}</label>${control}</div>`;
-const calBulkRow = () => `<div class="calline"><button type="button" class="icon caldel" data-cal-del aria-label="Remove this post" title="Remove">${icon(PATH.x)}</button>${calFld('Title', '<input data-k="title" aria-label="Title" placeholder="e.g. New Year wish" maxlength="200">')}<div class="two">${calFld('Client', `<select data-k="client" aria-label="Client"><option value="">Select client</option>${calOpts(S.clients.filter(isActive), CAL.client)}</select>`)}${calFld('Post date', '<input type="date" data-k="postOn" data-hol aria-label="Post date">')}</div>${calFld('Status', `<select data-k="stage" aria-label="Status">${calOpts(['Approved', 'Scheduled', 'Posted'], 'Approved')}</select>`)}</div>`;
+const calBulkRow = extra => `<div class="calline">${extra ? `<button type="button" class="icon caldel" data-cal-del aria-label="Remove this post" title="Remove">${icon(PATH.x)}</button>` : ''}${calFld('Title', '<input data-k="title" aria-label="Title" placeholder="e.g. New Year wish" maxlength="200">')}<div class="two">${calFld('Client', `<select data-k="client" aria-label="Client"><option value="">No client</option>${calOpts(S.clients.filter(isActive), CAL.client)}</select>`)}${calFld('Post date', '<input type="date" data-k="postOn" data-hol aria-label="Post date">')}</div>${calFld('Status', `<select data-k="stage" aria-label="Status">${calOpts(['Approved', 'Scheduled', 'Posted'], 'Approved')}</select>`)}</div>`;
 function calBulk() {
-  calDialog('Add Post', `<div id="cal-lines">${calBulkRow()}</div><button type="button" class="cdadd" data-cal-row>${icon(PATH.plus)}Add another</button>`, '<button type="button" data-hx data-cal-close>Cancel</button><button type="button" class="main" data-cal-save>Add</button>');
+  calDialog('Add Post', `<div id="cal-lines">${calBulkRow()}</div><button type="button" class="cdadd" data-cal-row>${icon(PATH.plus)}Add another</button>`, '<button type="button" class="main" data-cal-save>Add</button>');
   if (matchMedia('(hover:hover)').matches) $('caldlg').querySelector('[data-k=title]').focus();
 }
 function calBulkSave() {
   const rows = [...$('cal-lines').children].map(r => Object.fromEntries([...r.querySelectorAll('[data-k]')].map(x => [x.dataset.k, x.value.trim()])));
-  for (const [k, msg] of [['title', 'Title is required.'], ['client', 'Client is required.'], ['postOn', 'Post date is required.']]) if (rows.some(r => !r[k])) return toast(msg);
+  for (const [k, msg] of [['title', 'Title is required.'], ['postOn', 'Post date is required.']]) if (rows.some(r => !r[k])) return toast(msg);
   if (rows.some(r => r.stage !== 'Posted' && r.postOn < today())) return toast('A past date is only for posts marked Posted.');
   $('caldlg').close();
   rows.forEach(({ stage, ...r }) => {
@@ -109,7 +114,7 @@ function calClick(e) {
   else if ('calClient' in k) { CAL.client = k.calClient; CAL.tab = 'cal'; render(); }
   else if ('calClear' in k) { CAL.client = ''; render(); }
   else if ('calBulk' in k) calBulk();
-  else if ('calRow' in k) { $('cal-lines').insertAdjacentHTML('beforeend', calBulkRow()); enhance($('caldlg')); }
+  else if ('calRow' in k) { $('cal-lines').insertAdjacentHTML('beforeend', calBulkRow(true)); enhance($('caldlg')); }
   else if ('calDel' in k) b.closest('.calline').remove();
   else if ('calSave' in k) calBulkSave();
   else if ('calClose' in k) $('caldlg').close();
@@ -117,7 +122,7 @@ function calClick(e) {
 $('view').addEventListener('click', e => { if (page === 'calendar') calClick(e); });
 $('view').addEventListener('change', e => { if (e.target.id !== 'cal-client') return; CAL.client = e.target.value; render(); });
 $('view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.calday')) { e.preventDefault(); calDay(e.target.dataset.calDay); } });
-$('view').addEventListener('dragstart', e => { const c = e.target.closest?.('.calchip'); if (c) e.dataTransfer.setData('text/cal', c.dataset.calTask); });
+$('view').addEventListener('dragstart', e => { const c = e.target.closest?.('[data-cal-task]'); if (c) e.dataTransfer.setData('text/cal', c.dataset.calTask); });
 $('view').addEventListener('dragover', e => { const d = e.target.closest('.calday'); if (d && e.dataTransfer.types.includes('text/cal')) { e.preventDefault(); d.classList.add('over'); } });
 $('view').addEventListener('dragleave', e => { const d = e.target.closest('.calday'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('over'); });
 $('view').addEventListener('drop', e => { const d = e.target.closest('.calday'), id = e.dataTransfer.getData('text/cal'); if (d && id) { e.preventDefault(); calMove(id, d.dataset.calDay); } });

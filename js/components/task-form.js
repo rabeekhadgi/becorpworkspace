@@ -34,7 +34,7 @@ function openTask(t) {
   <div class="two">${fld('Reviewer', 'reviewer', `<select id="reviewer"${lock}>${opts(people, t.reviewer || t.creator || S.me.email, name)}</select>`)}
   <div id="pubf">${fld('Publisher', 'publisher', `<select id="publisher"${lock}>${opts(people, t.publisher || t.creator || S.me.email, name)}</select>`)}</div></div>
   <div class="two" id="postrow">${fld('Post date', 'postOn', `<input type="date" id="postOn" value="${esc(t.postOn)}"${lock}>`)}
-  <div class="fld" id="schedf"><label>Posting</label><input type="hidden" id="scheduled" value="${esc(t.scheduled)}"><div class="seg" id="sched" role="group" aria-label="Posting">${[['', 'To post'], ['Yes', 'Scheduled']].map(([v, l]) => `<button type="button" data-v="${v}"${full || pubOf(t) === S.me.email ? '' : ' disabled'}>${l}</button>`).join('')}</div></div></div>
+  <div class="fld" id="schedf"><label>Posting</label><input type="hidden" id="scheduled" value="${esc(t.scheduled)}"><div class="seg" id="sched" role="group" aria-label="Posting">${[['', 'To post', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'], ['Yes', 'Scheduled', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4']].map(([v, l, d]) => `<button type="button" data-v="${v}"${full || pubOf(t) === S.me.email ? '' : ' disabled'}>${icon(d)}${l}</button>`).join('')}</div></div></div>
   ${isNew ? '' : `<p class="small">Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</p>`}
   <div class="sech"><h3>Attachments <span class="cnt" id="fcnt">0</span></h3><label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label></div><div class="fwrap"><div id="files" class="files"></div><button type="button" class="fnav prev" aria-label="Scroll attachments left" hidden>${icon(PATH.prev)}</button><button type="button" class="fnav next" aria-label="Scroll attachments right" hidden>${icon(PATH.next)}</button></div>
   <div class="sech"><h3>Comments</h3></div><div id="clist"></div>
@@ -173,7 +173,7 @@ function openTask(t) {
     if (!$('title').value.trim()) return toast('Title is required.');
     const post = $('type').value === 'Posting', date = $('postOn').value;
     if (!$('assignee').value) return toast('Choose who to assign this to.');
-    if (post && !date && !(t.status === 'Approved' && !t.postOn)) return toast('Post date is required.');
+    if (post && !date) return toast('Post date is required.');
     if (post && date !== (t.postOn || '') && date < today()) return toast('The post date cannot be in the past.');
     if (post && $('due').value && date < $('due').value) return toast('The post date cannot be before the deadline.');
     const no = blocked({ ...cur(), type: $('type').value, reviewer: $('reviewer').value, publisher: $('publisher').value, creator: t.creator || S.me.email, status: isNew ? S.statuses[0] : cur().status }, $('status').value);
