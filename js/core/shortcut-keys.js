@@ -24,7 +24,7 @@ document.addEventListener('keydown', e => {
   gAt = 0;
   if (k === 'g') { gAt = now; return; }
   if (isAdd(e)) {
-    const add = { mine: 'task', team: 'task', archive: 'task', holidays: '[data-hadd]', leave: '[data-lv-new]', policies: '[data-pnew]', clients: '[data-cd-add]' }[page];
+    const add = { mine: 'task', team: 'task', archive: 'task', holidays: '[data-hadd]', leave: '[data-lv-new]', policies: '[data-pnew]', clients: '[data-cd-add]', calendar: '[data-cal-bulk]' }[page];
     if (!add) return;
     e.preventDefault(); plusAt = now;
     if (add === 'task') openTask(blank()); else document.querySelector('#view ' + add)?.click();

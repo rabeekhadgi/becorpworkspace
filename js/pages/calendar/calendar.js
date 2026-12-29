@@ -26,12 +26,9 @@ function calGrid(m) {
       + (!list.length ? '' : (CAL.client ? `<div class="calchips">${list.slice(0, 3).map(t => calChip(t, calDrag(t))).join('')}${list.length > 3 ? `<em>+${list.length - 3} more</em>` : ''}</div>` : '')
         + `<span class="calnum${CAL.client ? ' one' : ''}"><strong>${list.length}</strong><span> post${list.length > 1 ? 's' : ''}</span></span>${calDots(list).replace('caldots', CAL.client ? 'caldots one' : 'caldots')}`) + '</div>';
   }
-  // phones show the month's posts as a list under the grid
-  const month = posts.filter(t => (t.postOn || '').startsWith(m)).sort((a, b) => a.postOn.localeCompare(b.postOn));
-  const agenda = month.length ? [...new Set(month.map(t => t.postOn))].map(d => `<h4>${day(d)}${d === today() ? ' · Today' : ''}</h4>${month.filter(t => t.postOn === d).map(calRow).join('')}`).join('') : '<p class="empty">Nothing planned this month.</p>';
   const tray = posts.filter(t => !t.postOn && t.status === 'Approved');
   return `<div class="calwrap"><div class="calgrid">${cells}</div>${tray.length ? `<aside class="caltray"><h3>Needs a date · ${tray.length}</h3>${tray.map(t => `<div>${calChip(t, calDrag(t))}<small>${esc(t.client || 'No client')}</small></div>`).join('')}</aside>` : ''}</div>`
-    + `<div class="callegend">${Object.entries(CAL_ST).map(([k, v]) => `<span><i class="${k}"></i>${v}</span>`).join('')}</div><div class="calagenda">${agenda}</div>`;
+    + `<div class="callegend">${Object.entries(CAL_ST).map(([k, v]) => `<span><i class="${k}"></i>${v}</span>`).join('')}</div>`;
 }
 function calRing(v, total, big) {
   let at = 0;
@@ -54,7 +51,7 @@ function calProgress(m) {
 function calendarPage() {
   const m = calMonth(), cal = CAL.tab === 'cal';
   const tabs = [['cal', 'Calendar', PATH.cal], ['prog', 'Monthly progress', 'M5 20V11M12 20V4M19 20v-6']];
-  return `<div class="head"><h2 class="title">Content Calendar</h2>${isAdmin(S.me) ? `<button type="button" class="caladd" data-cal-bulk>${icon(PATH.plus)}Add approved posts</button>` : ''}</div>
+  return `<div class="head"><h2 class="title">Content Calendar</h2><div class="actions"><button type="button" class="main" data-cal-bulk title="Shortcut: N">${icon(PATH.plus)}Add post</button></div></div>
   <div class="calbar"><div class="seg" role="group" aria-label="View">${tabs.map(([k, n, p]) => `<button type="button" data-cal-tab="${k}" class="${CAL.tab === k ? 'on' : ''}" aria-pressed="${CAL.tab === k}">${icon(p)}${n}</button>`).join('')}</div>
   <div class="calmonth"><button type="button" class="icon" data-cal-step="-1" aria-label="Previous month">${icon(PATH.prev)}</button><h3>${calName(m)}</h3><button type="button" class="icon" data-cal-step="1" aria-label="Next month">${icon(PATH.next)}</button><button type="button" class="caltoday" data-cal-today${m === today().slice(0, 7) ? ' style="visibility:hidden"' : ''}>Today</button></div></div>
   ${cal ? `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span><select id="cal-client" class="${CAL.client ? 'act' : ''}" aria-label="All clients"><option value="">All clients</option>${calOpts(clientList().filter(isActive), CAL.client)}</select><button type="button" class="clear" data-cal-clear${CAL.client ? '' : ' hidden'}>${icon(PATH.x)}Clear filters</button></div>` : ''}
@@ -74,8 +71,8 @@ function calDialog(title, body, foot = '') {
   d.focus(); // keeps phones from highlighting the close button
 }
 const calDay = d => calDialog(day(d), calPosts().filter(t => t.postOn === d).map(calRow).join(''));
-const calBulkRow = () => `<div class="calline"><select data-k="client" aria-label="Client"><option value="">Client</option>${calOpts(S.clients.filter(isActive), CAL.client)}</select><input data-k="title" placeholder="Title" aria-label="Title" maxlength="200"><select data-k="publisher" aria-label="Publisher">${calOpts(S.members.map(x => x.email), S.me.email, name)}</select><input type="date" data-k="postOn" aria-label="Post date"><select data-k="stage" aria-label="Stage">${calOpts(['Approved', 'Scheduled', 'Posted'], 'Approved')}</select></div>`;
-const calBulk = () => calDialog('Add approved posts', `<div id="cal-lines">${calBulkRow().repeat(3)}</div><button type="button" data-cal-row>${icon(PATH.plus)}Add row</button>`, '<button type="button" data-hx data-cal-close>Cancel</button><button type="button" class="main" data-cal-save>Add posts</button>');
+const calBulkRow = () => `<div class="calline"><select data-k="client" aria-label="Client"><option value="">Client</option>${calOpts(S.clients.filter(isActive), CAL.client)}</select><input data-k="title" placeholder="Title" aria-label="Title" maxlength="200"><input type="date" data-k="postOn" aria-label="Post date"><select data-k="stage" aria-label="Stage">${calOpts(['Approved', 'Scheduled', 'Posted'], 'Approved')}</select></div>`;
+const calBulk = () => calDialog('Add post', `<div id="cal-lines">${calBulkRow()}</div><button type="button" data-cal-row>${icon(PATH.plus)}Add another</button>`, '<button type="button" data-hx data-cal-close>Cancel</button><button type="button" class="main" data-cal-save>Add</button>');
 function calBulkSave() {
   const rows = [...$('cal-lines').children].map(r => Object.fromEntries([...r.querySelectorAll('[data-k]')].map(x => [x.dataset.k, x.value.trim()]))).filter(r => r.title);
   if (!rows.length) return toast('Add a title for at least one post.');
@@ -83,6 +80,7 @@ function calBulkSave() {
   if (rows.some(r => r.stage !== 'Posted' && r.postOn && r.postOn < today())) return toast('A past date is only for posts marked Posted.');
   $('caldlg').close();
   rows.forEach(({ stage, ...r }) => {
+    r.publisher = S.me.email;
     const data = { ...r, id: crypto.randomUUID(), type: 'Posting', assignee: r.publisher, status: stage === 'Posted' ? 'Done' : 'Approved', scheduled: stage === 'Scheduled' ? 'Yes' : '' };
     S.tasks.push({ ...data, creator: S.me.email, reviewer: S.me.email, priority: 'Medium', description: '', files: '', createdAt: stamp(), completedAt: stage === 'Posted' ? r.postOn + ' 00:00' : '' });
     change('save', { ...data, isNew: true, backlog: true });

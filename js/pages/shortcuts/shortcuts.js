@@ -1,6 +1,6 @@
 const KEYS = [
   ['Go to a page', 'Press g, then the letter', [['My Tasks', 'g m'], ['Team Board', 'g t'], ['Archive', 'g a'], ['Notifications', 'g n'], ['Holidays', 'g h'], ['Leave', 'g l'], ['Policies', 'g p'], ['Client Directory', 'g c'], ['Feedback Hub', 'g f'], ['Settings', 'g s'], ['More menu', 'g o'], ['Keyboard Shortcuts', 'g k'], ['Content Calendar', 'g d']]],
-  ['Create', 'Opens the form on the page you are on', [['New task', 'N'], ['New leave request', 'N']]],
+  ['Create', 'Opens the form on the page you are on', [['New task', 'N'], ['New leave request', 'N'], ['Add post', 'N']]],
   ['Notifications', 'Switch tabs', [['Activity', '1'], ['Overdue', '2'], ['Requests', '3'], ['Feedback (Super Admin)', '4']]],
   ['Content Calendar', 'While the calendar page is open', [['Previous month', '←'], ['Next month', '→'], ['Calendar', '1'], ['Monthly progress', '2']]],
   ['Search', 'On any page with a search box', [['Start searching', '/']]],
