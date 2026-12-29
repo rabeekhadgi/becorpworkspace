@@ -23,7 +23,7 @@ function calGrid(m) {
     if (d.slice(0, 7) !== m) { cells += `<div class="calday out" aria-hidden="true"><b>${+d.slice(8)}</b></div>`; continue; }
     const list = posts.filter(t => t.postOn === d);
     cells += `<div class="calday${d === today() ? ' now' : ''}"${list.length ? ` data-cal-day="${d}" tabindex="0" role="button"` : ''} aria-label="${day(d)}, ${list.length} posts"><b>${+d.slice(8)}</b>`
-      + (!list.length ? '' : `<div class="calchips">${list.slice(0, list.length > 3 ? 2 : 3).map(t => calChip(t, calDrag(t))).join('')}${list.length > 3 ? `<small>+${list.length - 2}<span> more</span></small>` : ''}</div>`) + '</div>';
+      + (!list.length ? '' : `<div class="calchips${list.length > 2 ? ' many' : ''}">${list.slice(0, list.length > 3 ? 2 : 3).map(t => calChip(t, calDrag(t))).join('')}${list.length > 3 ? `<small class="calmore">+${list.length - 2} more</small>` : ''}${list.length > 2 ? `<small class="calless">+${list.length - 1}</small>` : ''}</div>`) + '</div>';
   }
   const tray = posts.filter(t => !t.postOn && t.status === 'Approved');
   return `<div class="calwrap"><div class="calgrid">${cells}</div>${S.tasks.some(t => isPost(t) && !t.postOn && t.status === 'Approved') ? `<aside class="caltray"><h3>Needs a date<span>${tray.length}</span></h3>${tray.map(calWait).join('')}</aside>` : ''}</div>`
@@ -124,5 +124,7 @@ $('view').addEventListener('dragstart', e => { const c = e.target.closest?.('[da
 $('view').addEventListener('dragover', e => { const d = e.target.closest('.calday'); if (d && e.dataTransfer.types.includes('text/cal')) { e.preventDefault(); d.classList.add('over'); } });
 $('view').addEventListener('dragleave', e => { const d = e.target.closest('.calday'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('over'); });
 $('view').addEventListener('drop', e => { const d = e.target.closest('.calday'), id = e.dataTransfer.getData('text/cal'); if (d && id) { e.preventDefault(); calMove(id, d.dataset.calDay); } });
+// touch screens hand focus back to the tapped date when a panel closes, which left it outlined
+document.addEventListener('close', () => { if (page === 'calendar' && !matchMedia('(hover:hover)').matches && document.activeElement?.matches('.calday, [data-cal-task]')) document.activeElement.blur(); }, true);
 addEventListener('popstate', () => $('caldlg')?.close());
 if (S && page === 'calendar') render();
