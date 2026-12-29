@@ -14,8 +14,6 @@ const calOpts = (list, sel, label = x => x) => list.map(v => `<option value="${e
 const calPill = t => `<em class="calpill ${calState(t)}">${CAL_ST[calState(t)]}</em>`;
 const calRow = t => `<button type="button" class="calrow" data-cal-task="${esc(t.id)}"><span><b>${esc(t.title)}</b><small>${esc(t.client || 'No client')}</small>${calPill(t)}</span>${icon(PATH.next)}</button>`;
 const calWait = t => `<button type="button" class="calwait" data-cal-task="${esc(t.id)}"${calDrag(t)}><i></i><span><b>${esc(t.title)}</b><small>${esc(t.client || 'No client')} · Approved</small></span>${icon(PATH.cal)}</button>`;
-// phones: one dot for the most urgent post, then how many more there are
-const calDot = list => `<span class="calmob"><i class="${['l', 'w', 'a', 's', 'p'].find(k => list.some(t => calState(t) === k))}"></i>${list.length > 1 ? `+${list.length - 1}` : ''}</span>`;
 function calGrid(m) {
   const posts = calPosts(), first = m + '-01', start = addDays(first, -new Date(first + 'T00:00Z').getUTCDay());
   let cells = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ').map(d => `<div class="caldow">${d}</div>`).join('');
@@ -25,7 +23,7 @@ function calGrid(m) {
     if (d.slice(0, 7) !== m) { cells += `<div class="calday out" aria-hidden="true"><b>${+d.slice(8)}</b></div>`; continue; }
     const list = posts.filter(t => t.postOn === d);
     cells += `<div class="calday${d === today() ? ' now' : ''}"${list.length ? ` data-cal-day="${d}" tabindex="0" role="button"` : ''} aria-label="${day(d)}, ${list.length} posts"><b>${+d.slice(8)}</b>`
-      + (!list.length ? '' : `<div class="calchips">${list.slice(0, list.length > 3 ? 2 : 3).map(t => calChip(t, calDrag(t))).join('')}${list.length > 3 ? `<small>+${list.length - 2} more</small>` : ''}</div>${calDot(list)}`) + '</div>';
+      + (!list.length ? '' : `<div class="calchips">${list.slice(0, list.length > 3 ? 2 : 3).map(t => calChip(t, calDrag(t))).join('')}${list.length > 3 ? `<small>+${list.length - 2}<span> more</span></small>` : ''}</div>`) + '</div>';
   }
   const tray = posts.filter(t => !t.postOn && t.status === 'Approved');
   return `<div class="calwrap"><div class="calgrid">${cells}</div>${S.tasks.some(t => isPost(t) && !t.postOn && t.status === 'Approved') ? `<aside class="caltray"><h3>Needs a date<span>${tray.length}</span></h3>${tray.map(calWait).join('')}</aside>` : ''}</div>`
@@ -77,7 +75,7 @@ const calDay = d => {
   calDialog(day(d), `<p class="calsub">${week} · ${list.length} post${list.length > 1 ? 's' : ''}</p>${list.map(calRow).join('')}`);
 };
 const calFld = (label, control) => `<div class="fld"><label>${label}</label>${control}</div>`;
-const calBulkRow = extra => `<div class="calline">${extra ? `<button type="button" class="icon caldel" data-cal-del aria-label="Remove this post" title="Remove">${icon(PATH.x)}</button>` : ''}${calFld('Title', '<input data-k="title" aria-label="Title" placeholder="e.g. New Year wish" maxlength="200">')}<div class="two">${calFld('Client', `<select data-k="client" aria-label="Client"><option value="">No client</option>${calOpts(S.clients.filter(isActive), CAL.client)}</select>`)}${calFld('Post date', '<input type="date" data-k="postOn" data-hol aria-label="Post date">')}</div>${calFld('Status', `<select data-k="stage" aria-label="Status">${calOpts(['Approved', 'Scheduled', 'Posted'], 'Approved')}</select>`)}</div>`;
+const calBulkRow = extra => `<div class="calline">${extra ? `<button type="button" class="icon caldel" data-cal-del aria-label="Remove this post" title="Remove">${icon(PATH.x)}</button>` : ''}${calFld('Title', '<input data-k="title" aria-label="Title" placeholder="e.g. New year post" maxlength="200">')}<div class="two">${calFld('Client', `<select data-k="client" aria-label="Client"><option value="">No client</option>${calOpts(S.clients.filter(isActive), CAL.client)}</select>`)}${calFld('Post date', '<input type="date" data-k="postOn" data-hol aria-label="Post date">')}</div>${calFld('Status', `<select data-k="stage" aria-label="Status">${calOpts(['Approved', 'Scheduled', 'Posted'], 'Approved')}</select>`)}</div>`;
 function calBulk() {
   calDialog('Add Post', `<div id="cal-lines">${calBulkRow()}</div><button type="button" class="cdadd" data-cal-row>${icon(PATH.plus)}Add another</button>`, '<button type="button" class="main" data-cal-save>Add</button>');
   if (matchMedia('(hover:hover)').matches) $('caldlg').querySelector('[data-k=title]').focus();
