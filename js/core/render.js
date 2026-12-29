@@ -32,7 +32,7 @@ function draw() {
   else if (page === 'clients') $('view').innerHTML = clientsPage(); // [CLIENT-DIR]
   else if (page === 'leave') $('view').innerHTML = leavePage(); // [LEAVE]
   else if (page === 'help') $('view').innerHTML = helpPage();
-  else if (page === 'calendar') { if (fresh) CAL.m = ''; $('view').innerHTML = calendarPage(); } // opens on the current month
+  else if (page === 'calendar') { if (fresh) Object.assign(CAL, { tab: 'cal', m: '', client: '' }); $('view').innerHTML = calendarPage(); } // opens on the current month
   else {
     const mine = S.tasks.filter(t => (page !== 'mine' || myTask(t)) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
