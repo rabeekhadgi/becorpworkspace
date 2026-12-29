@@ -7,10 +7,10 @@
 .caldow{position:relative;padding:11px 8px;text-align:center;background:color-mix(in srgb,var(--ink) 3%,var(--card));color:var(--mute);font:600 11px Sora,sans-serif;letter-spacing:.09em;text-transform:uppercase;transition:color .2s var(--ease),background .2s var(--ease)}
 .caldow::after{content:"";position:absolute;left:50%;bottom:0;translate:-50% 0;width:0;height:2px;border-radius:2px;background:var(--fold);transition:width .25s var(--ease)}
 .caldow:nth-child(7){color:var(--brand)}
-.calday{display:flex;flex-direction:column;gap:4px;min-height:108px;min-width:0;padding:7px;background:var(--card);cursor:pointer;transition:background .2s var(--ease),box-shadow .2s var(--ease)}
-[data-cal-day]:hover{background:color-mix(in srgb,var(--ink) 3%,var(--card))}.calday.out{cursor:default}.calday.out>b{color:var(--mute);opacity:.3;font-weight:400}.calday:not([data-cal-day]){cursor:default}.calday.over{box-shadow:inset 0 0 0 1.5px var(--brand)}
+.calday{display:flex;flex-direction:column;gap:4px;height:104px;overflow:hidden;min-width:0;padding:7px;background:var(--card);cursor:pointer;transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+@media(hover:hover){.calday:not(.out,.now):hover{background:color-mix(in srgb,var(--brand) 5%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 35%,transparent)}}.calday.out{cursor:default}.calday.out>b{color:var(--mute);opacity:.3;font-weight:400}.calday:not([data-cal-day]){cursor:default}.calday.over{box-shadow:inset 0 0 0 1.5px var(--brand)}
 .calday.now{background:var(--tint);box-shadow:inset 0 0 0 2px var(--brand)}.calday.now>b{color:var(--brand)}
-.calday small{color:var(--text);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calday em{font-size:11.5px;font-style:normal;color:var(--mute)}
+.calday em{font-size:11.5px;font-style:normal;color:var(--mute)}
 .calnum{margin-top:auto;font-size:12px;color:var(--mute)}.calnum strong{font:700 22px Sora,sans-serif;color:var(--ink)}
 .caldots{display:flex;gap:2px;height:5px}.caldots i{border-radius:3px}
 .calchip{display:block;width:100%;flex:none;text-align:left;border:0;padding:2px 7px;font-size:11.5px;border-radius:var(--bend);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 70%,var(--ink))}
@@ -27,21 +27,21 @@ button.calcard:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00
 .calring>div{display:grid;place-content:center;text-align:center;width:78%;aspect-ratio:1;border-radius:50%;background:var(--card)}.calring strong{font:700 20px Sora,sans-serif}.calall strong{font-size:32px}.calring small{color:var(--mute)}
 @keyframes calin{from{opacity:0;transform:scale(.9) rotate(-30deg)}}
 .calrow{margin-bottom:10px}
-.calline{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.calline>*{min-width:0}.calline input[data-k=title]{grid-column:1/-1;order:-1}
+.calline{position:relative}.calline+.calline{margin-top:4px;padding-top:16px;border-top:1px solid var(--line)}.caldel{position:absolute;right:0;top:-6px;display:none}.calline+.calline .caldel{top:8px}.calline:not(:only-child) .caldel{display:inline-flex}
 body[data-view=calendar] .top{display:none}
 @media(max-width:760px){
 body:not(.out)[data-view=calendar] .rail{display:none}body:not(.out)[data-view=calendar] main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 #caldlg{width:min(520px,100% - 40px)}
 .calbar{grid-template-columns:minmax(0,1fr)}.calwrap{flex-direction:column;align-items:stretch}.caltray{width:auto;order:-1}
-.calday{min-height:52px;padding:4px;align-items:center}.calday.now>b{align-self:center}.calday small,.calchips{display:none}.caldow{padding:6px 0;text-align:center}
+.calday{height:54px;padding:4px;align-items:center}.calday.now>b{align-self:center}.calchips{display:none}.caldow{padding:6px 0;text-align:center}
 .calnum.one{display:block}.calnum span{display:none}.calnum strong{font-size:14px}.caldots.one{display:flex}.caldots{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.calring{animation:none}}
-.calgrid:has(>.calday:not(.out):nth-child(7n+1):hover)>.caldow:nth-child(1){color:var(--text);background:var(--tint)}.calgrid:has(>.calday:not(.out):nth-child(7n+1):hover)>.caldow:nth-child(1)::after{width:28px}
-.calgrid:has(>.calday:not(.out):nth-child(7n+2):hover)>.caldow:nth-child(2){color:var(--text);background:var(--tint)}.calgrid:has(>.calday:not(.out):nth-child(7n+2):hover)>.caldow:nth-child(2)::after{width:28px}
-.calgrid:has(>.calday:not(.out):nth-child(7n+3):hover)>.caldow:nth-child(3){color:var(--text);background:var(--tint)}.calgrid:has(>.calday:not(.out):nth-child(7n+3):hover)>.caldow:nth-child(3)::after{width:28px}
-.calgrid:has(>.calday:not(.out):nth-child(7n+4):hover)>.caldow:nth-child(4){color:var(--text);background:var(--tint)}.calgrid:has(>.calday:not(.out):nth-child(7n+4):hover)>.caldow:nth-child(4)::after{width:28px}
-.calgrid:has(>.calday:not(.out):nth-child(7n+5):hover)>.caldow:nth-child(5){color:var(--text);background:var(--tint)}.calgrid:has(>.calday:not(.out):nth-child(7n+5):hover)>.caldow:nth-child(5)::after{width:28px}
-.calgrid:has(>.calday:not(.out):nth-child(7n+6):hover)>.caldow:nth-child(6){color:var(--text);background:var(--tint)}.calgrid:has(>.calday:not(.out):nth-child(7n+6):hover)>.caldow:nth-child(6)::after{width:28px}
-.calgrid:has(>.calday:not(.out):nth-child(7n+7):hover)>.caldow:nth-child(7){color:var(--text);background:var(--tint)}.calgrid:has(>.calday:not(.out):nth-child(7n+7):hover)>.caldow:nth-child(7)::after{width:28px}
+.calgrid:has(>.calday:not(.out):nth-child(7n+1):hover)>.caldow:nth-child(1){color:var(--text)}.calgrid:has(>.calday:not(.out):nth-child(7n+1):hover)>.caldow:nth-child(1)::after{width:14px}
+.calgrid:has(>.calday:not(.out):nth-child(7n+2):hover)>.caldow:nth-child(2){color:var(--text)}.calgrid:has(>.calday:not(.out):nth-child(7n+2):hover)>.caldow:nth-child(2)::after{width:14px}
+.calgrid:has(>.calday:not(.out):nth-child(7n+3):hover)>.caldow:nth-child(3){color:var(--text)}.calgrid:has(>.calday:not(.out):nth-child(7n+3):hover)>.caldow:nth-child(3)::after{width:14px}
+.calgrid:has(>.calday:not(.out):nth-child(7n+4):hover)>.caldow:nth-child(4){color:var(--text)}.calgrid:has(>.calday:not(.out):nth-child(7n+4):hover)>.caldow:nth-child(4)::after{width:14px}
+.calgrid:has(>.calday:not(.out):nth-child(7n+5):hover)>.caldow:nth-child(5){color:var(--text)}.calgrid:has(>.calday:not(.out):nth-child(7n+5):hover)>.caldow:nth-child(5)::after{width:14px}
+.calgrid:has(>.calday:not(.out):nth-child(7n+6):hover)>.caldow:nth-child(6){color:var(--text)}.calgrid:has(>.calday:not(.out):nth-child(7n+6):hover)>.caldow:nth-child(6)::after{width:14px}
+.calgrid:has(>.calday:not(.out):nth-child(7n+7):hover)>.caldow:nth-child(7){color:var(--text)}.calgrid:has(>.calday:not(.out):nth-child(7n+7):hover)>.caldow:nth-child(7)::after{width:14px}
 html:has(body[data-view=calendar]){scrollbar-gutter:stable}
