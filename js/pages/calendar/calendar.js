@@ -19,7 +19,7 @@ function calGrid(m) {
   let cells = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ').map(d => `<div class="caldow">${d}</div>`).join('');
   for (let i = 0; i < 42; i++) {
     const d = addDays(start, i);
-    if (i >= 35 && d.slice(0, 7) !== m) break;
+    if (i >= 35 && i % 7 === 0 && d.slice(0, 7) !== m) break; // always finish the week
     if (d.slice(0, 7) !== m) { cells += `<div class="calday out" aria-hidden="true"><b>${+d.slice(8)}</b></div>`; continue; }
     const list = posts.filter(t => t.postOn === d);
     cells += `<div class="calday${d === today() ? ' now' : ''}"${list.length ? ` data-cal-day="${d}" tabindex="0" role="button"` : ''} aria-label="${day(d)}, ${list.length} posts"><b>${+d.slice(8)}</b>`
