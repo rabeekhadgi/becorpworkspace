@@ -109,47 +109,35 @@ function datepicker(input) {
   box.onkeydown = e => { if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); pop.hidden = true; } };
   paint();
 }
-// One switching width for every tab: the phone layout starts where the widest unfiltered filter row would no longer fit
-let phoneMax = 760;
-const phone = () => matchMedia(`(max-width:${phoneMax}px)`).matches;
-function setPhoneMax(max) {
-  if (max === phoneMax) return;
-  phoneMax = max;
-  const retune = rules => [...rules].forEach(r => {
-    if (!r.media) return;
-    r.phoneRule ||= /max-width:\s*760px/.test(r.media.mediaText) ? 'max' : /min-width:\s*761px/.test(r.media.mediaText) ? 'min' : 'no';
-    if (r.phoneRule !== 'no') r.media.mediaText = r.phoneRule === 'max' ? `(max-width:${max}px)` : `(min-width:${max + 1}px)`;
-  });
-  for (const sheet of document.styleSheets) { try { retune(sheet.cssRules); } catch (e) { /* other-site stylesheet */ } }
-}
-// width of that row: the label and boxes of the busiest tab, plus room for the small "clear" button
-function filterRowWidth() {
-  const probe = document.createElement('div');
-  probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;width:max-content;white-space:nowrap';
-  document.body.append(probe);
-  const wide = html => { probe.innerHTML = html; return probe.firstElementChild.getBoundingClientRect().width; };
-  const label = wide(`<span class="fl">${icon(PATH.filter)}Filters</span>`);
-  const late = wide(`<label class="chip">${icon(PATH.clock)}<span class="ct" data-t="Overdue only">Overdue only</span></label>`);
-  probe.remove();
-  return label + Math.max(3 * 170 + late + 4 * 8, 3 * 170 + 2 * 8 + 8) + 38;
-}
+// Phone layout at 760px and below, the same width the stylesheets use
+const phone = () => matchMedia('(max-width:760px)').matches;
 function fitLayout() {
-  if (innerWidth <= 760) return setPhoneMax(760);
-  // sidebar 224, the page's side padding, and 20 spare for a scrollbar
-  const need = filterRowWidth() + 224 + 20;
-  let w = 760;
-  while (w < 2000 && w - 2 * Math.min(40, Math.max(16, w * .03)) < need) w++;
-  setPhoneMax(Math.max(760, w - 1));
-  // PC only: when "Clear filters" does not fit on the line, it becomes just the ✕
+  // PC only: when the filters do not fit on one line, "Clear filters" shrinks to the ✕; if still too wide, they scroll in one row as on phones
   document.querySelectorAll('.fbar').forEach(bar => {
-    bar.classList.remove('tight');
+    const row = bar.querySelector('.frow'), at = row ? row.scrollLeft : 0;
+    bar.classList.remove('tight', 'slide');
     if (phone()) return;
-    const boxes = [...bar.querySelectorAll(':scope > .fl, :scope > .frow > *, :scope > .clear, :scope > .mra')]
-      .map(el => el.getBoundingClientRect()).filter(r => r.width);
-    const firstLine = Math.min(...boxes.map(r => r.bottom));
-    bar.classList.toggle('tight', boxes.some(r => r.top >= firstLine));
+    const wraps = () => {
+      const boxes = [...bar.querySelectorAll(':scope > .fl, :scope > .frow > *, :scope > .clear, :scope > .mra')]
+        .map(el => el.getBoundingClientRect()).filter(r => r.width);
+      const firstLine = Math.min(...boxes.map(r => r.bottom));
+      return boxes.some(r => r.top >= firstLine);
+    };
+    if (!wraps()) return;
+    bar.classList.add('tight');
+    if (!wraps()) return;
+    bar.classList.replace('tight', 'slide');
+    if (row) row.scrollLeft = at;
   });
 }
+// a mouse wheel moves the sliding row sideways
+addEventListener('wheel', e => {
+  const row = e.target.closest?.('.fbar.slide .frow');
+  if (!row || e.ctrlKey || e.target.closest('.selpop, .dpop') || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+  const at = row.scrollLeft;
+  row.scrollLeft += e.deltaY;
+  if (row.scrollLeft !== at) e.preventDefault();
+}, { passive: false });
 addEventListener('load', fitLayout);
 addEventListener('resize', fitLayout);
 if (document.fonts) document.fonts.addEventListener('loadingdone', fitLayout);
