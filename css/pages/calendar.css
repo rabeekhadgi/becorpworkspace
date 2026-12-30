@@ -13,7 +13,7 @@
 .calcard{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend)}
 button.calcard:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
 .calall{flex:1 0 270px;justify-content:center}.calall .callegend{justify-content:center}
-.calring{display:grid;place-items:center;width:130px;aspect-ratio:1;border-radius:50%}.calring.spin{animation:calin .5s var(--ease)}.calall .calring{width:220px}
+.calring{display:grid;place-items:center;width:130px;aspect-ratio:1;border-radius:50%}.calring.calintro{animation:calin .5s var(--ease)}.calall .calring{width:220px}
 .calring>div{display:grid;place-content:center;text-align:center;width:78%;aspect-ratio:1;border-radius:50%;background:var(--card)}.calring strong{font:700 20px Sora,sans-serif}.calall strong{font-size:32px}.calring small{color:var(--mute)}
 @keyframes calin{from{opacity:0;transform:scale(.9) rotate(-30deg)}}
 .calline{position:relative}.calline+.calline{margin-top:4px;padding-top:16px;border-top:1px solid var(--line)}.caldel{position:absolute;z-index:1;right:0;top:12px;width:22px;height:22px;padding:0;display:inline-grid;place-items:center}.caldel svg{width:13px;height:13px}
@@ -38,7 +38,7 @@ body:not(.out)[data-view=calendar] .rail{display:none}body:not(.out)[data-view=c
 .calbar{grid-template-columns:minmax(0,1fr)}.calwrap{flex-direction:column;align-items:stretch}.caltray{width:auto;order:-1}
 .calday{height:54px;gap:2px;padding:4px 2px}.calday>b{padding-left:4px}.calchips{gap:1px;width:90%;pointer-events:none}.calchips .calchip{padding:0 2px;font-size:9px;line-height:12px;border-radius:3px;text-overflow:clip}.calchips>:not(.calcount){display:none}.calchips .calcount{display:flex;align-items:center;justify-content:center;height:16px;padding-block:0;line-height:1}.caldow{padding:6px 0;text-align:center}
 }
-@media(prefers-reduced-motion:reduce){.calring.spin{animation:none}}
+@media(prefers-reduced-motion:reduce){.calring.calintro{animation:none}}
 .calgrid:has(>.calday:not(.out):nth-child(7n+1):hover)>.caldow:nth-child(1){color:var(--ink)}.calgrid:has(>.calday:not(.out):nth-child(7n+1):hover)>.caldow:nth-child(1)::after{width:14px}
 .calgrid:has(>.calday:not(.out):nth-child(7n+2):hover)>.caldow:nth-child(2){color:var(--ink)}.calgrid:has(>.calday:not(.out):nth-child(7n+2):hover)>.caldow:nth-child(2)::after{width:14px}
 .calgrid:has(>.calday:not(.out):nth-child(7n+3):hover)>.caldow:nth-child(3){color:var(--ink)}.calgrid:has(>.calday:not(.out):nth-child(7n+3):hover)>.caldow:nth-child(3)::after{width:14px}

@@ -32,7 +32,7 @@ function calGrid(m) {
 function calRing(v, total, big) {
   let at = 0;
   const parts = ['p', 's', 'a', 'w', 'l'].map(k => { const from = at; at += (v[k] || 0) / (total || 1) * 100; return `var(--cal-${k}) ${from}% ${at}%`; });
-  return `<div class="calring${CAL.spin ? ' spin' : ''}" style="background:conic-gradient(${parts},var(--line) ${at}% 100%)"><div><strong>${big}</strong><small>posted</small></div></div>`;
+  return `<div class="calring${CAL.spin ? ' calintro' : ''}" style="background:conic-gradient(${parts},var(--line) ${at}% 100%)"><div><strong>${big}</strong><small>posted</small></div></div>`;
 }
 function calProgress(m) {
   const rows = cdAll().map(c => {
