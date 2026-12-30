@@ -11,7 +11,7 @@
 .editor a{color:var(--text);text-decoration:underline;cursor:pointer}.box{cursor:pointer;user-select:none;font-size:17px;padding:0 2px}
 /* drawn here so every phone shows the same box; the ☐ / ☑ character stays in the text */
 .box[data-c]{display:inline-block;position:relative;width:14px;height:14px;box-sizing:border-box;margin:0 2px;padding:0;overflow:hidden;font-size:0;vertical-align:-2px;border:1.5px solid var(--mute);border-radius:4px}
-.box[data-c="☑"]{background:var(--brand);border-color:var(--brand)}.box[data-c="☑"]::after{content:"";position:absolute;left:2px;top:2.5px;width:7px;height:3.5px;border:solid #fff;border-width:0 0 2px 2px;rotate:-45deg}
+.box[data-c="☑"]{background:var(--brand);border-color:var(--brand)}.box[data-c="☑"]::after{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(18% 52%,30% 40%,42% 52%,70% 24%,82% 36%,42% 76%)}
 
 /* placeholder for an empty editor (the empty line is still a child, so :empty does not match) */
 .editor.blank[data-ph]::before{content:attr(data-ph);color:#757575;float:left;width:0;white-space:nowrap;pointer-events:none}
