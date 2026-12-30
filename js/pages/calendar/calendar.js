@@ -32,7 +32,7 @@ function calGrid(m) {
 function calRing(v, total, big) {
   let at = 0;
   const parts = ['p', 's', 'a', 'w', 'l'].map(k => { const from = at; at += (v[k] || 0) / (total || 1) * 100; return `var(--cal-${k}) ${from}% ${at}%`; });
-  return `<div class="calring" style="background:conic-gradient(${parts},var(--line) ${at}% 100%)"><div><strong>${big}</strong><small>posted</small></div></div>`;
+  return `<div class="calring${CAL.spin ? ' spin' : ''}" style="background:conic-gradient(${parts},var(--line) ${at}% 100%)"><div><strong>${big}</strong><small>posted</small></div></div>`;
 }
 function calProgress(m) {
   const rows = cdAll().map(c => {
@@ -106,7 +106,7 @@ function calClick(e) {
   const k = b.dataset;
   if ('calTask' in k) { $('caldlg')?.close(); openTask(S.tasks.find(t => t.id === k.calTask)); }
   else if ('calDay' in k) calDay(k.calDay);
-  else if ('calTab' in k) { CAL.tab = k.calTab; render(); }
+  else if ('calTab' in k) { CAL.spin = k.calTab === 'prog' && CAL.tab !== 'prog'; CAL.tab = k.calTab; render(); CAL.spin = false; } // rings animate on arrival only, not on redraws
   else if ('calStep' in k) calStep(+k.calStep);
   else if ('calToday' in k) { CAL.m = ''; render(); }
   else if ('calClient' in k) { CAL.client = k.calClient; CAL.tab = 'cal'; render(); }
