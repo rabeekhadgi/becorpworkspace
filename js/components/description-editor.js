@@ -1,7 +1,7 @@
 // Simple description editor: checklist, bullets, numbers, bold and links.
 // Saved as plain text: "☐ ", "☑ ", "• ", "1. ", **bold**, *italic* and ++underline++
 const unmark = s => String(s || '').replace(/\*\*/g, '').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1$2').replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '$1');
-const BOX = c => `<span class="box" contenteditable="false">${c}</span>&nbsp;`;
+const BOX = c => `<span class="box" data-c="${c}" contenteditable="false">${c}</span>&nbsp;`;
 // Lists: indented, wrapped rows line up under the text, bullets can sit under numbers.
 // Saved as before; a deeper bullet has 2 spaces per level, a Shift+Enter line starts with invisible marks
 const MARK = '\u2063';
@@ -120,7 +120,7 @@ function editor(el, text, { checklist = true } = {}) {
   el.onpaste = e => { e.preventDefault(); cmd('insertText', e.clipboardData.getData('text/plain')); };
   el.onclick = e => {
     const box = e.target.closest('.box'), a = e.target.closest('a');
-    if (box) box.textContent = box.textContent === '☐' ? '☑' : '☐';
+    if (box) box.textContent = box.dataset.c = box.textContent === '☐' ? '☑' : '☐';
     else if (a) window.open((/^https?:/i.test(a.textContent) ? '' : 'https://') + a.textContent, '_blank', 'noopener');
   };
   el.addEventListener('beforeinput', e => { // fires for Enter on desktop and on phone keyboards
