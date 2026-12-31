@@ -13,7 +13,9 @@ function openTask(t) {
   const isNew = !t.id, full = isNew || t.creator === S.me.email, lock = full ? '' : ' disabled';
   const pending = { files: [], comments: [] }; // things added before the task is saved
   const cur = () => (t.id && S.tasks.find(x => x.id === t.id)) || t;
-  const people = [...new Set(S.members.map(m => m.email).concat(t.assignee))].filter(Boolean);
+  // Only active people can be picked; a removed person shows just in the field they already hold
+  const people = held => [...new Set(S.members.map(m => m.email).concat(held))].filter(Boolean);
+  const person = email => name(email) + (isActiveMember(email) ? '' : ' (removed)');
   const clients = [...new Set(S.clients.filter(isActive).concat(t.client || []))];
   const opts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
   const fld = (text, id, control) => `<div class="fld"><label for="${id}">${text}</label>${control}</div>`;
@@ -24,15 +26,15 @@ function openTask(t) {
   ${fld('Title', 'title', `<input id="title" placeholder="e.g. Make a quotation" ${isNew ? 'autofocus' : ''} value="${esc(t.title)}">`)}
   <div class="fld"><label>Type</label><input type="hidden" id="type" value="${esc(t.type)}"><div class="seg" id="kind" role="group" aria-label="Type">${[['', 'General', 'M9 11l3 3 8-8M20 12v7H4V5h11'], ['Posting', 'Posting', 'M21 3L10 14M21 3l-7 18-4-7-7-4z']].map(([v, l, d]) => `<button type="button" data-v="${v}"${lock}>${icon(d)}${l}</button>`).join('')}</div></div>
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
-  ${fld('Assigned to', 'assignee', `<select id="assignee"><option value="" ${t.assignee ? '' : 'selected'}>No one</option>${opts(people, t.assignee, name)}</select>`)}</div>
+  ${fld('Assigned to', 'assignee', `<select id="assignee"><option value="" ${t.assignee ? '' : 'selected'}>No one</option>${opts(people(t.assignee), t.assignee, person)}</select>`)}</div>
   <div class="fld"><label>Description</label><div class="edbox"><div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description" data-ph="e.g. Task details"></div>
   ${edTools()}</div></div>
   <div class="two">${fld('Status', 'status', `<select id="status">${opts(S.statuses, t.status)}</select>`)}
   ${fld('Priority', 'priority', `<select id="priority"${lock}>${opts(S.priorities, t.priority)}</select>`)}</div>
   <div class="two">${fld('Deadline', 'due', `<input type="date" id="due" value="${esc(t.due)}"${lock}>`)}
   ${fld('Repeat', 'repeat', `<select id="repeat"${lock}><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select>`)}</div>
-  <div class="two">${fld('Reviewer', 'reviewer', `<select id="reviewer"${lock}>${opts(people, t.reviewer || t.creator || S.me.email, name)}</select>`)}
-  <div id="pubf">${fld('Publisher', 'publisher', `<select id="publisher"${lock}>${opts(people, t.publisher || t.creator || S.me.email, name)}</select>`)}</div></div>
+  <div class="two">${fld('Reviewer', 'reviewer', `<select id="reviewer"${lock}>${opts(people(t.reviewer || t.creator || S.me.email), t.reviewer || t.creator || S.me.email, person)}</select>`)}
+  <div id="pubf">${fld('Publisher', 'publisher', `<select id="publisher"${lock}>${opts(people(t.publisher || t.creator || S.me.email), t.publisher || t.creator || S.me.email, person)}</select>`)}</div></div>
   <div class="two" id="postrow">${fld('Post date', 'postOn', `<input type="date" id="postOn" value="${esc(t.postOn)}"${lock}>`)}
   <div class="fld" id="schedf"><label>Posting</label><input type="hidden" id="scheduled" value="${esc(t.scheduled)}"><div class="seg" id="sched" role="group" aria-label="Posting">${[['', 'To post', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'], ['Yes', 'Scheduled', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4']].map(([v, l, d]) => `<button type="button" data-v="${v}"${full || pubOf(t) === S.me.email ? '' : ' disabled'}>${icon(d)}${l}</button>`).join('')}</div></div></div>
   ${isNew ? '' : `<p class="small">Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</p>`}

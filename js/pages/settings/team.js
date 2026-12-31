@@ -42,7 +42,12 @@ function saveMember(m) {
     ((S.leave || {}).requests || []).forEach(r => swap(r, ['requester', 'decidedBy']));
     found.email = m.email;
   }
-  if (m.active === 'No') S.members = S.members.filter(x => x !== found);
+  if (m.active === 'No') {
+    S.members = S.members.filter(x => x !== found);
+    if (found) S.former = (S.former || []).filter(x => x.email !== found.email).concat(found);
+    if (F.who === m.email) F.who = ''; // the filters no longer list this person
+    if (N.who === m.email) N.who = '';
+  }
   else if (found) { found.name = m.name; if (m.role) found.role = m.role; if (m.username) found.username = m.username; if (m.avatar !== undefined) found.avatar = m.avatar; }
   else S.members.push({ ...m, role: 'Member', username: m.username || m.email.split('@')[0] });
   if (m.email === S.me.email) { S.me.name = m.name; if (m.username) S.me.username = m.username; }

@@ -86,7 +86,7 @@ function notes() {
         return `<button class="notif" data-id="${esc(t.id)}"><span class="ode">${icon(PATH.cal)}</span><span class="nb"><span class="nt"><b>${esc(t.title)}</b> is overdue</span>${nLine(`${isPost(t) && on === t.postOn ? 'Post date' : 'Due'} ${esc(day(on))} · ${d} ${d === 1 ? 'day' : 'days'} overdue${t.client ? ' · ' + esc(t.client) : ''}`)}</span></button>`;
       }).join('') || `<p class="empty">${mineLate.length ? 'No overdue tasks match this filter.' : 'No overdue tasks. Nice work!'}</p>`);
   }
-  const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
+  const people = [...new Set(all.map(c => c.by))].filter(isActiveMember), clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
   const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client) && (!N.unread || isUnread(c, read)));
   return heading('Notifications', false) + tabs
     + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<label class="chip"><input type="checkbox" data-n="unread" ${N.unread ? 'checked' : ''}>${icon('M4 6h16v12H4zM4 7l8 6 8-6')}<span class="ct" data-t="Unread only">Unread only</span></label><button class="clear" data-nclear ${N.who || N.client || N.unread ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>${markAllButton(list.some(c => isUnread(c, read)))}`

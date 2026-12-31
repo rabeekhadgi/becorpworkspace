@@ -18,7 +18,8 @@ async function signedIn(credential) {
   joining = true;
   token = credential; $('msg').textContent = '';
   $('signin').classList.remove('ready'); $('signin').innerHTML = ''; // loading shimmer while membership is checked
-  try { token = (await api('login')).session; } // long login; also refuses people who are not members
+  let until;
+  try { ({ session: token, until } = await api('login')); } // long login; also refuses people who are not members
   catch (e) {
     if (/not a member/.test(e.message)) return noAccess(credential);
     signIn();
@@ -26,6 +27,7 @@ async function signedIn(credential) {
     return;
   }
   localStorage.setItem('bw:token', token);
+  if (until) localStorage.setItem('bw:until', until); else localStorage.removeItem('bw:until');
   restoreJobs(credential);
   try { localStorage.removeItem('data'); indexedDB.deleteDatabase('files'); } catch (e) {} // copies kept under the old names
   shell(who(credential)); // dashboard frame appears only for members
@@ -67,10 +69,21 @@ function noAccess(jwt) {
 }
 function boot() {
   if (joining) return; // signedIn() decides what to show
-  if (!token) return signIn();
+  if (!token || ended()) return signIn();
   if (S) { owner = S.me.email; render(); } else shell('');
   load();
 }
+// True from one hour before the sign-in ends, so nothing is started that the server would refuse
+function ended() {
+  const until = Number(localStorage.getItem('bw:until'));
+  return !!until && Date.now() > until - 3600000;
+}
+// Checked again on coming back to the app; an upload or save already running is left to finish
+function checkEnded() {
+  if (!document.hidden && token && !joining && !jobs.length && !BIGS.size && ended()) signIn();
+}
+document.addEventListener('visibilitychange', checkEnded);
+addEventListener('pageshow', e => { if (e.persisted) checkEnded(); });
 // Changes still waiting when a sign-in expires are kept on the device until the same person signs in again.
 // Files are too large to keep, so they stay in the queue and are not stored.
 function keepJobs() {
