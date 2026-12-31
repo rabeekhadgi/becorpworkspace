@@ -6,7 +6,27 @@ const calMonth = () => CAL.m || today().slice(0, 7);
 const calName = m => new Date(m + '-01T00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const calPosts = () => S.tasks.filter(t => isPost(t) && (!CAL.client || t.client === CAL.client));
 // the target in force in a month: the latest one set on or before it
-const calTarget = (c, m) => { const k = Object.keys(c.targets || {}).filter(x => x <= m).sort().pop(); return k ? +c.targets[k] || 0 : 0; };
+// Monthly target: the first number in each Monthly deliverable; "targets" keeps what earlier contracts added up to
+const calSum = dels => (dels || []).reduce((n, d) => n + (d.freq === 'Monthly' ? +(/\d+/.exec(d.name) || [0])[0] : 0), 0);
+const calTarget = (c, m) => { const k = Object.keys(c.targets || {}).filter(x => x <= m).sort().pop(); return k ? +c.targets[k] || 0 : calSum(c.deliverables); };
+function calTargets(old, c, from) { // the same rule as cdClean in ClientDirectory.gs
+  const t = { ...(old && old.targets) }, n = calSum(c.deliverables);
+  if (old && n !== calTarget(old, from)) {
+    if (!Object.keys(t).some(k => k < from)) t['0000-00'] = calSum(old.deliverables);
+    Object.keys(t).forEach(k => { if (k >= from) delete t[k]; });
+    t[from] = n;
+  }
+  return t;
+}
+const calAhead = (m, n) => { const d = new Date(m + '-01T00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
+// /daily, /weekly and /extra in a Posting task's description say how many posts it stands for
+const CAL_TAGS = { daily: [5, 'Daily index update'], weekly: [1, 'Weekly summary'], extra: [1, 'Extra work'] };
+function calCount(text) {
+  const hit = /(?:^|\s)\/(daily|weekly|extra)(?![\w/])(?:\s+(\d{1,2})(?!\d))?/i.exec(text || '');
+  if (!hit) return { n: 1, less: 0 };
+  const kind = hit[1].toLowerCase(), n = hit[2] === undefined ? CAL_TAGS[kind][0] : +hit[2];
+  return { kind, n, less: kind === 'extra' ? 0 : Math.max(0, CAL_TAGS[kind][0] - n) };
+}
 const calChip = (t, attrs = '') => `<button type="button" class="calchip ${calState(t)}" data-cal-task="${esc(t.id)}"${attrs} title="${esc([t.client, t.title, CAL_ST[calState(t)]].filter(Boolean).join(' · '))}">${esc(t.title)}</button>`;
 const calDrag = t => t.creator === S.me.email && t.status !== 'Done' ? ' draggable="true"' : '';
 const calOpts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(label(v))}</option>`).join('');
@@ -30,19 +50,24 @@ function calGrid(m) {
     + `<div class="callegend">${Object.entries(CAL_ST).map(([k, v]) => `<span><i class="${k}"></i>${v}</span>`).join('')}</div>`;
 }
 // one bar split by status; whatever is left of it is the missing posts
-const calBar = (v, total) => `<span class="calbar2${CAL.spin ? ' calintro' : ''}">${['p', 's', 'a', 'w', 'l'].filter(k => v[k]).map(k => `<i style="width:${v[k] / (total || 1) * 100}%;background:var(--cal-${k})"></i>`).join('')}</span>`;
+const calBar = (v, total) => `<span class="calbar2${CAL.spin ? ' calintro' : ''}">${['p', 's', 'a', 'w', 'l', 'x'].filter(k => v[k]).map(k => `<i style="width:${v[k] / (total || 1) * 100}%;background:var(--cal-${k})"></i>`).join('')}</span>`;
 function calProgress(m) {
   const rows = cdAll().map(c => {
     const list = S.tasks.filter(t => isPost(t) && t.client === c.displayName && (t.postOn || '').startsWith(m)), v = {};
-    list.forEach(t => v[calState(t)] = (v[calState(t)] || 0) + 1);
-    const target = c.status === 'Active' ? calTarget(c, m) : 0;
-    return { c, v, target, total: Math.max(target, list.length), missing: Math.max(0, target - list.length), n: list.length };
-  }).filter(r => r.total).sort((a, b) => b.missing - a.missing || (a.v.p || 0) / a.total - (b.v.p || 0) / b.total);
+    let done = 0, less = 0;
+    list.forEach(t => {
+      const k = calCount(t.description), key = k.kind === 'extra' ? 'x' : calState(t);
+      v[key] = (v[key] || 0) + k.n; less += k.less;
+      if (key !== 'x') done += k.n;
+    });
+    const full = c.status === 'Active' ? calTarget(c, m) : 0, target = Math.max(0, full - less), goal = Math.max(target, done);
+    return { c, v, target, goal, total: goal + (v.x || 0), missing: Math.max(0, target - done), extra: (v.x || 0) + (full ? done - Math.min(done, target) : 0), n: done };
+  }).filter(r => r.total).sort((a, b) => b.missing - a.missing || (a.v.p || 0) / (a.goal || 1) - (b.v.p || 0) / (b.goal || 1));
   if (!rows.length) return '<p class="empty">Nothing planned this month.</p>';
-  const all = {}; let total = 0, missing = 0;
-  rows.forEach(r => { total += r.total; missing += r.missing; for (const k in r.v) all[k] = (all[k] || 0) + r.v[k]; });
-  return `<div class="calprog"><section class="calcard calall"><h3>All clients</h3><div class="calsum"><strong>${all.p || 0}</strong><span>of ${total} posted</span><b>${Math.round((all.p || 0) / total * 100)}%</b></div>${calBar(all, total)}<div class="callegend">${Object.entries(CAL_ST).map(([k, n]) => `<span><i class="${k}"></i>${n} ${all[k] || 0}</span>`).join('')}<span><i></i>Missing ${missing}</span></div></section>`
-    + rows.map(r => `<button type="button" class="calcard" data-cal-client="${esc(r.c.displayName)}"><span class="calhead"><b>${esc(r.c.displayName)}</b><span>${r.target ? `${r.v.p || 0} / ${r.target}` : r.v.p || 0} posted</span></span>${calBar(r.v, r.total)}<span class="caltags">${[r.v.l && ['', r.v.l + ' Late'], r.missing && ['miss', r.missing + ' Missing']].filter(Boolean).map(([c, t]) => `<span class="htag ${c}">${t}</span>`).join('') || `<span class="htag new">${r.target ? 'On track' : r.n + ' planned'}</span>`}</span></button>`).join('') + '</div>';
+  const all = {}; let total = 0, goal = 0, missing = 0, extra = 0;
+  rows.forEach(r => { total += r.total; goal += r.goal; missing += r.missing; extra += r.extra; for (const k in r.v) all[k] = (all[k] || 0) + r.v[k]; });
+  return `<div class="calprog"><section class="calcard calall"><h3>All clients</h3><div class="calsum"><strong>${all.p || 0}</strong><span>of ${goal} posted</span><b>${Math.round((all.p || 0) / (goal || 1) * 100)}%</b></div>${calBar(all, total)}<div class="callegend">${Object.entries(CAL_ST).map(([k, n]) => `<span><i class="${k}"></i>${n} ${all[k] || 0}</span>`).join('')}<span><i></i>Missing ${missing}</span><span><i class="x"></i>Extra ${extra}</span></div></section>`
+    + rows.map(r => `<button type="button" class="calcard" data-cal-client="${esc(r.c.displayName)}"><span class="calhead"><b>${esc(r.c.displayName)}</b><span>${r.target ? `${r.v.p || 0} / ${r.target}` : r.v.p || 0} posted</span></span>${calBar(r.v, r.total)}<span class="caltags">${[r.v.l && ['', r.v.l + ' Late'], r.missing && ['miss', r.missing + ' Missing'], r.extra && ['extra', r.extra + ' Extra']].filter(Boolean).map(([c, t]) => `<span class="htag ${c}">${t}</span>`).join('') || `<span class="htag new">${r.target ? 'On track' : r.n + ' planned'}</span>`}</span></button>`).join('') + '</div>';
 }
 function calendarPage() {
   const m = calMonth(), cal = CAL.tab === 'cal';
@@ -114,6 +139,49 @@ function calClick(e) {
   else if ('calSave' in k) calBulkSave();
   else if ('calClose' in k) $('caldlg').close();
 }
+// typing "/" in a Posting task's description offers the tags, and a line underneath says what will be counted
+const calPosting = () => $('description') && $('type')?.value === 'Posting';
+function calHint() {
+  const fld = $('description')?.closest('.fld'); if (!fld) return;
+  fld.querySelector('.calhint')?.remove();
+  const k = calPosting() && calCount($('description').innerText);
+  if (k && k.kind) fld.insertAdjacentHTML('beforeend', `<small class="calhint">Counts as ${k.n} ${k.kind} post${k.n === 1 ? '' : 's'}</small>`);
+}
+const calTyped = () => { // the "/word" just before the cursor
+  const s = getSelection(), node = s.anchorNode;
+  if (!s.isCollapsed || node?.nodeType !== 3 || !$('description').contains(node)) return null;
+  const hit = /(?:^|\s)(\/[a-z]*)$/i.exec(node.data.slice(0, s.anchorOffset));
+  return hit && { node, end: s.anchorOffset, text: hit[1].toLowerCase() };
+};
+const calPop = () => document.querySelector('.calpop');
+function calSuggest() {
+  calPop()?.remove();
+  const at = calPosting() && calTyped(); if (!at) return;
+  const list = Object.keys(CAL_TAGS).filter(k => ('/' + k).startsWith(at.text)); if (!list.length) return;
+  $('description').closest('.fld').insertAdjacentHTML('beforeend', `<div class="calpop" role="listbox">${list.map((k, i) => `<button type="button" role="option" data-tag="${k}" class="${i ? '' : 'on'}"><b>/${k}</b><span>${CAL_TAGS[k][1]}</span></button>`).join('')}</div>`);
+  calPop().scrollIntoView({ block: 'nearest' });
+}
+function calPick(tag) {
+  const at = calTyped(); if (!at) return;
+  const range = document.createRange();
+  range.setStart(at.node, at.end - at.text.length); range.setEnd(at.node, at.end);
+  getSelection().removeAllRanges(); getSelection().addRange(range);
+  document.execCommand('insertText', false, '/' + tag + ' ');
+  calPop()?.remove();
+}
+document.addEventListener('input', e => { if (e.target.id === 'description') { calHint(); calSuggest(); } });
+document.addEventListener('change', e => { if (e.target.id === 'type') { calHint(); calPop()?.remove(); } });
+document.addEventListener('focusout', e => { if (e.target.id === 'description') calPop()?.remove(); });
+document.addEventListener('pointerdown', e => { if (e.target.closest?.('.calpop')) e.preventDefault(); }); // keeps the cursor where it is
+document.addEventListener('click', e => { const b = e.target.closest?.('.calpop [data-tag]'); if (b) calPick(b.dataset.tag); });
+addEventListener('keydown', e => {
+  const pop = calPop(); if (!pop || e.target.id !== 'description' || !['ArrowUp', 'ArrowDown', 'Enter', 'Tab', 'Escape'].includes(e.key)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const items = [...pop.children], i = items.findIndex(b => b.classList.contains('on'));
+  if (e.key === 'Escape') pop.remove();
+  else if (e.key === 'Enter' || e.key === 'Tab') calPick(items[i].dataset.tag);
+  else items.forEach((b, x) => b.classList.toggle('on', x === (i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length));
+}, true);
 $('view').addEventListener('click', e => { if (page === 'calendar') calClick(e); });
 $('view').addEventListener('change', e => { if (e.target.id !== 'cal-client') return; CAL.client = e.target.value; render(); });
 $('view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.calday')) { e.preventDefault(); calDay(e.target.dataset.calDay); } });

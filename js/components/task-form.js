@@ -48,6 +48,7 @@ function openTask(t) {
   if (isNew) $('title').focus();
   else { $('dlg').tabIndex = -1; $('dlg').style.outline = 'none'; $('dlg').focus(); } // open with nothing highlighted
   editor($('description'), t.description || '');
+  calHint();
   enhance($('dlg'));
   // posting-only fields, and Approved is offered only to posting tasks
   const sync = () => {

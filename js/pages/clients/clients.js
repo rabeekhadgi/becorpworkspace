@@ -36,7 +36,7 @@
 const CD = { type: '', status: 'Active' };             // list filters
 const CDF = { logo: undefined };                       // logo in the open form: undefined = unchanged, null = removed, object = new picture
 const CDP = { btn: null };                             // the button the open platform list belongs to
-const CD_TYPES = ['Retainer', 'Project'], CD_FREQ = ['Monthly', 'Weekly', 'One-off', 'On demand'];
+const CD_TYPES = ['Retainer', 'Project'], CD_FREQ = ['Monthly', 'One-off', 'On demand'];
 const CD_PATH = {
   phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
@@ -131,7 +131,7 @@ function cdNorm(c) {
   if (Array.isArray(c.contacts) && typeof c.notes === 'string' && c.links && c.deliverables) return c;
   c.displayName = c.displayName || c.legalName || ''; c.legalName = c.displayName;
   if (!Array.isArray(c.contacts)) c.contacts = [c.main, c.second].filter(p => p && p.name);
-  c.links = c.links || []; c.deliverables = (c.deliverables || []).map(d => ({ name: d.name + (d.note ? ' (' + d.note + ')' : ''), freq: d.freq || 'One-off' }));
+  c.links = c.links || []; c.deliverables = (c.deliverables || []).map(d => ({ name: d.name + (d.note ? ' (' + d.note + ')' : ''), freq: d.freq === 'Weekly' ? 'Monthly' : d.freq || 'One-off' }));
   if (typeof c.notes !== 'string') { const b = c.brand || {}; c.notes = [b.tone, b.dos && 'Do:\n' + b.dos, b.donts && 'Don’t:\n' + b.donts].filter(Boolean).join('\n\n'); }
   return c;
 }
@@ -280,9 +280,9 @@ function cdFormHtml(c, isNew) {
     <button type="button" class="cdadd" data-cd-addlink>${icon(PATH.plus)}Add link</button>
 
     <h3 class="mgrp">Deliverables</h3>
-    <div class="fld"><label for="cf-monthly">Posts per month</label><input id="cf-monthly" type="number" min="0" max="999" value="${calTarget(c, today().slice(0, 7)) || ''}"></div>
+    
     <div id="cd-dels">${c.deliverables.map(cdDelRow).join('')}</div>
-    <button type="button" class="cdadd" data-cd-adddel>${icon(PATH.plus)}Add deliverable</button>
+    <button type="button" class="cdadd" data-cd-adddel>${icon(PATH.plus)}Add deliverable</button><div class="fld"><label for="cf-from">Effective from</label><select id="cf-from">${[0, 1, 2, 3].map(n => { const m = calAhead(today().slice(0, 7), n); return `<option value="${m}">${calName(m)}</option>`; }).join('')}</select></div>
 
     <h3 class="mgrp">Notes</h3>
     <div class="edbox"><div id="cf-notes" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Anything the team should know"></div>
@@ -357,7 +357,7 @@ function cdCollect() {
       return { label: k === 'other' || k === 'web' ? (r.dataset.label || cdHost(url)) : p.n, url };
     }).filter(l => l.url),
     deliverables: each('.cddr', r => ({ name: one(f(r, 'name')), freq: f(r, 'freq') || 'Monthly' })).filter(d => d.name),
-    monthly: v('cf-monthly'),
+    from: v('cf-from'),
     notes: v('cf-notes').trim()
   };
   if (!c.displayName) return { error: 'Client name is required.' };
@@ -375,7 +375,7 @@ function cdCollect() {
 function cdSave() {
   const r = cdCollect(); if (r.error) return toast(r.error);
   const c = r.c, isNew = cdlg.dataset.isNew === '1', old = cdById(c.id), payload = JSON.parse(JSON.stringify(c));
-  c.targets = { ...(old && old.targets), [today().slice(0, 7)]: +c.monthly || 0 };
+  c.targets = calTargets(old, c, c.from);
   const lg = CDF.logo, hadLogo = !!(old && old.logo), tmp = lg ? 'tmp-' + cdNewId() : '';
   CDF.logo = undefined;
   if (lg) CDLU[tmp] = lg.url;
