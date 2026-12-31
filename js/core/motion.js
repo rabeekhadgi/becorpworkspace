@@ -22,7 +22,17 @@ function slide(paint, from) {
     if (!document.querySelector('.leaving')) document.documentElement.classList.remove('sliding');
   };
 }
+// true while the browser's own swipe back or forward has already moved the page, so we don't move it again
+let uaMoved = false;
 function motion(paint) {
+  if (uaMoved && shown !== page) {
+    document.querySelector('.leaving')?.remove(); // a slide still running from the tap that opened the page
+    document.documentElement.classList.remove('sliding');
+    $('view').getAnimations().forEach(a => a.cancel());
+    paint();
+    $('view').classList.remove('enter');
+    return;
+  }
   if (narrow.matches && !calm.matches && shown && shown !== page) return slide(paint, shown);
   const same = shown === page;
   const old = new Map((same ? [...$('view').querySelectorAll('.card')] : []).map(c => [c.dataset.id, c.getBoundingClientRect()]));
