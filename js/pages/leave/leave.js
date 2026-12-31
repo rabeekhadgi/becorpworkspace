@@ -29,7 +29,7 @@
 const LVT = {
   Casual:    { limit: 12, d: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', hint: '12 days every fiscal year.' },
   Sick:      { limit: 12, d: 'M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0zM12 9v7', hint: '12 days every fiscal year.' },
-  Maternity: { cap: 98, d: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z', hint: 'Up to 98 days, 60 of them paid.' },
+  Maternity: { cap: 98, paid: 60, d: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z', hint: 'Up to 98 days, 60 of them paid.' },
   Paternity: { cap: 15, d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 13.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01', hint: 'Up to 15 paid days.' },
   Mourning:  { cap: 13, d: 'M12 2c1.8 2 2.8 3.4 2.8 4.8a2.8 2.8 0 0 1-5.6 0C9.2 5.4 10.200 4 12 2zM8 12h8v9H8z', hint: 'Up to 13 days.' }
 };
@@ -218,8 +218,9 @@ function lvCalc() {
   const clash = lvReqs().find(r => r.requester === S.me.email && (r.status === 'Pending' || r.status === 'Approved') && r.from <= LF.to && r.to >= LF.from);
   if (clash) { out.error = 'You already have leave on ' + lvSpan(clash) + '.'; return out; }
   if (LVT[t].cap && c.days > LVT[t].cap) { out.error = `${t} leave is up to ${LVT[t].cap} days.`; return out; }
-  if (LVT[t].limit) {
-    const b = lvBal(S.me.email, fy.label), left = lvLeft(b, t);
+  const quota = LVT[t].limit || LVT[t].paid;
+  if (quota) {
+    const b = lvBal(S.me.email, fy.label), left = Math.max(0, quota - b[t].used - b[t].pending);
     out.unpaid = Math.max(0, c.days - left); out.after = Math.max(0, left - c.days);
   }
   if (t === 'Casual') {
@@ -235,7 +236,8 @@ function lvSummary() {
   let h = '';
   if (c.ready && c.days && !c.error) {
     h += `<div class="lvhd"><b class="lvn">${c.days}</b><div><span>${c.days === 1 ? 'day' : 'days'} of ${esc(t.toLowerCase())} leave</span>${c.notes.length ? `<small>${esc(c.notes.join(' · '))}</small>` : ''}</div></div>`;
-    if (LVT[t].limit) h += line('Left after this', plural(c.after, 'day')) + line('Unpaid', c.unpaid ? plural(c.unpaid, 'day') : 'None', c.unpaid ? 'lvbad' : 'lvgood');
+    if (LVT[t].limit) h += line('Left after this', plural(c.after, 'day'));
+    if (LVT[t].limit || LVT[t].paid) h += line('Unpaid', c.unpaid ? plural(c.unpaid, 'day') : 'None', c.unpaid ? 'lvbad' : 'lvgood');
   } else if (c.notes.length) h += `<small class="lvskip">${esc(c.notes.join(' · '))}</small>`;
   box.innerHTML = (h ? `<div class="hbox lvsum">${h}</div>` : '') + (c.error ? `<div class="hbox lvwarn lverr">${icon(WARN)}<span>${esc(c.error)}</span></div>` : '')
     + c.warns.map(w => `<div class="hbox lvwarn">${icon(LV_PATH.info)}<span>${esc(w)}</span></div>`).join('');

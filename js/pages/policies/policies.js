@@ -151,7 +151,13 @@ function savePolicy() {
   if (!p.summary) { toast('Add a short summary.'); return $('pf-sum').focus(); }
   if (!p.body.replace(/\u2063/g, '').trim()) { toast('Add the policy text.'); return $('pf-body').focus(); }
   $('dlg').close();
-  policyCall({ op: 'save', p }, p.status === 'Published' ? 'Policy saved and published' : 'Policy saved as a draft');
+  p.id = p.id || crypto.randomUUID(); // a fixed id, so a retry never adds the policy twice
+  // saved through the same queue as tasks and clients, so a lost connection is retried
+  queue('policies', { op: 'save', p }, r => {
+    P.list = r.list; P.admin = r.admin;
+    toast(p.status === 'Published' ? 'Policy saved and published' : 'Policy saved as a draft');
+    if (page === 'policies') render();
+  });
 }
 document.addEventListener('input', e => {
   if (!S || e.target.id !== 'pq') return;

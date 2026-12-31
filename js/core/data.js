@@ -35,7 +35,7 @@ async function pump() {
   while (jobs.length) {
     const job = jobs[0];
     try {
-      const r = job.action === 'big' ? void sendBig(job.data) : await api(job.action, job.data); jobs.shift(); if (r && r.reload) failed = true;
+      const r = job.action === 'big' ? void sendBig(job.data) : await api(job.action, job.data); jobs.shift(); if (job.restored || (r && r.reload)) failed = true; // reload to show what was saved
       try { if (job.done) job.done(r); } catch (e) { console.warn(e); }
     } catch (e) {
       if (e.message === 'SIGN_IN') { sending = false; return signIn(); } // kept until you sign in

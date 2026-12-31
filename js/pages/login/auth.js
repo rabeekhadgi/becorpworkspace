@@ -26,6 +26,7 @@ async function signedIn(credential) {
     return;
   }
   localStorage.setItem('bw:token', token);
+  restoreJobs(credential);
   try { localStorage.removeItem('data'); indexedDB.deleteDatabase('files'); } catch (e) {} // copies kept under the old names
   shell(who(credential)); // dashboard frame appears only for members
   load(); pump();
@@ -70,7 +71,26 @@ function boot() {
   if (S) { owner = S.me.email; render(); } else shell('');
   load();
 }
+// Changes still waiting when a sign-in expires are kept on the device until the same person signs in again.
+// Files are too large to keep, so they stay in the queue and are not stored.
+function keepJobs() {
+  const fits = j => j.action !== 'big' && !(j.data && j.data.data);
+  const saved = jobs.filter(fits).map(({ action, data }) => ({ action, data }));
+  if (!owner || !saved.length) return;
+  try { localStorage.setItem('bw:jobs', JSON.stringify({ email: owner, jobs: saved })); jobs = jobs.filter(j => !fits(j)); } catch (e) { console.warn(e.message); }
+}
+function restoreJobs(jwt) {
+  try {
+    const saved = JSON.parse(localStorage.getItem('bw:jobs'));
+    localStorage.removeItem('bw:jobs');
+    const email = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email.toLowerCase();
+    if (!saved || saved.email !== email) return;
+    owner = email;
+    jobs = saved.jobs.map(j => ({ ...j, restored: true }));
+  } catch (e) { console.warn(e.message); }
+}
 function signIn() {
+  keepJobs();
   token = null; localStorage.removeItem('bw:token');
   // nothing about the workspace stays on a signed-out device
   S = null;
