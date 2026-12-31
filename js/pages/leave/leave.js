@@ -103,7 +103,7 @@ function lvTeamHtml(fy) {
 }
 function leavePage() {
   const L = lvD();
-  const title = fy => `<div class="head"><div><h2 class="title">Leave</h2>${fy ? `<small class="lvfy">FY ${esc(fy.label)}<b style="margin:0 6px;font-size:1.5em;line-height:0;font-weight:400">•</b>${esc(lvFyText(fy))}</small>` : ''}</div>${fy ? `<div class="actions"><button type="button" class="main" data-lv-new>${icon(PATH.plus)}Request Leave</button></div>` : ''}</div>`;
+  const title = fy => `<div class="head"><div><h2 class="title">Leave</h2>${fy ? `<small class="lvfy">FY ${esc(fy.label)}<b style="margin:0 6px;font-size:1.5em;line-height:0;font-weight:400">•</b>${esc(lvFyText(fy))}</small>` : ''}</div>${fy ? `<div class="actions"><button type="button" class="main" data-lv-new title="Shortcut: N">${icon(PATH.plus)}Request Leave</button></div>` : ''}</div>`;
   if (!L) return title(null) + '<p class="empty">Leave is not ready yet. Deploy the new Code.gs and LeaveModule.gs as a new version.</p>';
   const fy = L.fy;
   if (!fy) return title(null) + `<p class="empty">The leave year is not set up yet.${isAdmin(S.me) || L.approver ? ' Add this fiscal year in the LeaveSettings tab of your sheet.' : ' Ask the admin to set it up.'}</p>`;

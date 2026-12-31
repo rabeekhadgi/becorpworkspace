@@ -61,7 +61,7 @@ const hChips = p => [
 ].filter(c => c[0]).map(c => `<span class="htag ${c[1]}">${c[2](c[0])}</span>`).join('');
 function holidaysPage() {
   const admin = isAdmin(S.me), list = hAll(), t0 = today(), next = list.find(h => h.ad_date >= t0);
-  const head = `<div class="head"><div><h2 class="title">Holidays</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-hadd>${icon(PATH.plus)}Add Holiday</button></div>` : ''}</div>`;
+  const head = `<div class="head"><div><h2 class="title">Holidays</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-hadd title="Shortcut: N (NN for a list)">${icon(PATH.plus)}Add Holiday</button></div>` : ''}</div>`;
   const card = next
     ? `<div class="hnext"><span class="hico">${icon(HOL_ICON)}</span><div class="hbody"><small>Next holiday</small><b>${esc(next.name)}</b><div class="when"><span>${esc(bsLong(next))} BS<b style="margin:0 2px;font-size:1.5em;line-height:0;font-weight:400">•</b>${inDays(daysTo(next.ad_date))}</span></div></div></div>`
     : list.length ? '<div class="hnext"><span class="hico">' + icon(HOL_ICON) + '</span><div class="hbody"><small>Next holiday</small><b>No more holidays this year</b></div></div>' : '';

@@ -193,7 +193,7 @@ function cdListHtml() {
 }
 function clientsPage() {
   const admin = cdAdmin();
-  const head = `<div class="head"><div><h2 class="title">Client Directory</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-cd-add>${icon(PATH.plus)}Add Client</button></div>` : ''}</div>`;
+  const head = `<div class="head"><div><h2 class="title">Client Directory</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-cd-add title="Shortcut: N">${icon(PATH.plus)}Add Client</button></div>` : ''}</div>`;
   const bar = `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>`
     + `<select data-cdf="type" class="${CD.type ? 'act' : ''}" aria-label="Type"><option value="">All types</option>${options(CD_TYPES, CD.type)}</select>`
     + `<select data-cdf="status" class="${CD.status !== 'Active' ? 'act' : ''}" aria-label="Status">${options(['Active', 'Paused', 'Past', 'All'], CD.status, x => x === 'All' ? 'All statuses' : x)}</select>`

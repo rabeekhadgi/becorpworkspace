@@ -94,7 +94,7 @@ function policiesPage() {
   }
   const admin = pAdmin(), drafts = P.list.filter(p => p.status === 'Draft').length;
   const latest = P.list.map(p => p.updatedAt).sort().pop() || '';
-  const head = `<div class="head"><div><h2 class="title">Policies</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-pnew>${icon(PATH.plus)}New Policy</button></div>` : ''}</div>`;
+  const head = `<div class="head"><div><h2 class="title">Policies</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-pnew title="Shortcut: N">${icon(PATH.plus)}New Policy</button></div>` : ''}</div>`;
   const hero = `<div class="hnext phero"><span class="hico">${icon(P_SHIELD)}</span><div class="hbody"><b>How we work at Becorp</b><div class="when"><span>${plural(P.list.length, 'policy').replace('policys', 'policies')} in ${pCats().length} sections${latest ? '<b style="margin:0 2px;font-size:1.5em;line-height:0;font-weight:400">•</b>Updated ' + esc(latest.slice(0, 10)) : ''}</span></div></div></div>`;
   const note = admin && drafts ? `<div class="confirm hconf"><p>${drafts} polic${drafts > 1 ? 'ies are' : 'y is'} a Draft. Staff cannot see drafts.</p></div>` : '';
   const nav = `<nav class="pnav" aria-label="Sections">${pCats().map((c, i) => `<button type="button" data-pjump="${i}">${pIcon(c.name)}${esc(c.name)}</button>`).join('')}</nav>`;
