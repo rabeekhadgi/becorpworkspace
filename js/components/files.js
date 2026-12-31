@@ -45,13 +45,42 @@ async function prep(f) {
 }
 const isImg = n => /\.(png|jpe?g|gif|webp|bmp)$/i.test(n); // only photos open in the viewer
 const ext = n => (n.includes('.') ? n.split('.').pop() : 'file').slice(0, 4).toUpperCase();
+// Attachment progress bar. Display only: it watches the upload and never changes it.
+// The server reports only finished 5 MB pieces, so between those the bar is an estimate based on file size.
+const UPS = new Map(); // tile id -> progress, in the order the uploads were added
+let upTimer = 0;
+function track(id, size) { UPS.set(id, { size, big: size > BIG, at: 0, pct: 0 }); upTimer = upTimer || setInterval(tickBars, 200); }
+function tickBars() {
+  const busy = new Map(), running = {};
+  (S ? S.tasks : []).forEach(t => { if ((t.files || '').includes('"uploading"')) JSON.parse(t.files).forEach(f => f.uploading && busy.set(f.id, f)); });
+  UPS.forEach((u, id) => {
+    if (u.done) return;
+    const f = busy.get(id); if (!f) return UPS.delete(id); // removed or failed
+    if (running[u.big]) return; // uploads go one after another, so only the first one moves
+    running[u.big] = true; u.at = u.at || Date.now();
+    const p = (Date.now() - u.at) / (3000 + u.size / 350); // share of the expected time
+    let to = p < 1 ? 90 * p ** 1.35 : 97 - 7 * Math.exp(1 - p); // slower first, faster later, never 100 before it is done
+    if (u.big) { const sent = f.pct || 0; to = Math.max(sent, Math.min(to, sent + BIG / u.size * 95)); }
+    u.pct = Math.max(u.pct, u.pct + (to - u.pct) * .3);
+    const n = Math.floor(u.pct);
+    document.querySelectorAll(`.ft[data-fid="${CSS.escape(id)}"]`).forEach(el => { el.querySelector('.ty').textContent = `Uploading… ${n}%`; el.querySelector('.pb i').style.width = n + '%'; });
+  });
+  if (![...UPS.values()].some(u => !u.done)) { clearInterval(upTimer); upTimer = 0; }
+}
+// The server has confirmed the file: fill the bar to 100%, then take it away
+function finishBar(tmp, id) {
+  const u = UPS.get(tmp); if (!u) return;
+  UPS.delete(tmp); UPS.set(id, { done: true, pct: u.pct });
+  setTimeout(() => { UPS.delete(id); if (live.files) live.files(); }, 900);
+}
 const tile = (f, canRm) => {
-  const busy = f.uploading;
+  const busy = f.uploading, u = UPS.get(f.id), n = Math.floor(u ? u.pct : 0);
+  const bar = busy ? `<span class="pb"><i style="width:${n}%"></i></span>` : u && u.done ? `<span class="pb done"><i style="--from:${n}%"></i></span>` : '';
   return `<div class="ft${busy ? ' busy' : ''}" data-fid="${esc(f.id)}" ${busy ? '' : `role="button" tabindex="0" data-view="${esc(f.id)}"`}>
-  <span class="th">${busy ? '<i class="spin"></i>' : isImg(f.name) ? '' : `<span class="ex">${icon(PATH.file)}${esc(ext(f.name))}</span>`}</span>
-  <span class="fi"><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span class="ty">${busy ? 'Uploading…' + (f.pct ? ' ' + f.pct + '%' : '') : esc(ext(f.name)) + ' · ' + (isImg(f.name) ? 'Preview' : 'No preview')}</span></span>
+  <span class="th">${isImg(f.name) ? '' : `<span class="ex">${icon(PATH.file)}${esc(ext(f.name))}</span>`}</span>
+  <span class="fi"><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span class="ty">${busy ? `Uploading… ${n}%` : esc(ext(f.name)) + ' · ' + (isImg(f.name) ? 'Preview' : 'No preview')}</span></span>
   ${!busy && canRm ? `<button class="fx" data-rm aria-label="Delete ${esc(f.name)}" title="Delete">${icon(PATH.x)}</button>` : ''}
-  <span class="ask" hidden><span>Delete this file?</span><span class="row"><button data-no>Cancel</button><button class="main" data-yes>Delete</button></span></span></div>`;
+  <span class="ask" hidden><span>Delete this file?</span><span class="row"><button data-no>Cancel</button><button class="main" data-yes>Delete</button></span></span>${bar}</div>`;
 };
 const live = {}; // the task form that is open right now
 function uploaded(taskId, tmp, f, r) {
@@ -60,6 +89,7 @@ function uploaded(taskId, tmp, f, r) {
   t.files = JSON.stringify(JSON.parse(r.files).concat(still)); keep();
   const last = JSON.parse(r.files).pop();
   if (last) { blobs.set(last.id, Promise.resolve({ url: f.url, type: f.type })); if (f.blob.size <= BIG) idbSet(last.id, f.blob); }
+  if (last) finishBar(tmp, last.id);
   if ($('dlg').open && $('dlg').dataset.id === taskId && live.files) live.files();
 }
 // Full-screen file viewer

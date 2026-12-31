@@ -9,6 +9,13 @@
 @media(hover:none){.fnav{display:none}}
 .nofile{flex:1;display:flex;gap:10px;align-items:center;justify-content:center;padding:18px;border:1px solid var(--line);border-radius:12px;color:var(--mute);font-size:13px}
 .ft{flex:0 0 144px;min-width:0;position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s var(--ease)}
+/* upload progress: stripes move backwards while the bar fills forwards */
+.pb{position:absolute;left:10px;right:10px;bottom:3px;height:4px;overflow:hidden;border-radius:99px;background:var(--line)}
+.pb i{display:block;height:100%;border-radius:inherit;background:var(--brand) repeating-linear-gradient(115deg,transparent 0 5px,#ffffff59 5px 10px);background-size:22.07px 100%;transition:width .2s linear;animation:stripes .8s linear infinite}
+@keyframes stripes{to{background-position-x:-22.07px}}
+.pb.done{animation:pb-out .3s .55s forwards}.pb.done i{animation:pb-fill .45s ease-in both}
+@keyframes pb-fill{from{width:var(--from)}to{width:100%}}@keyframes pb-out{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.pb i{animation:none}}
 .ft:hover{border-color:color-mix(in srgb,var(--mute) 70%,var(--line));transform:translateY(-2px);box-shadow:0 10px 22px -16px #00000066}.ft.busy{cursor:progress}
 .th{display:grid;place-items:center;aspect-ratio:4/3;background:var(--tint) center/cover no-repeat;color:var(--text)}
 .ex{display:grid;justify-items:center;gap:4px;font-weight:700;font-size:12px;letter-spacing:.06em}.ex svg{width:26px;height:26px}

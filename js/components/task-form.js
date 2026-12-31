@@ -128,6 +128,7 @@ function openTask(t) {
       else {
         const c = cur(); locals['tmp-' + id] = { url: item.url, type: p.type };
         c.files = JSON.stringify(JSON.parse(c.files || '[]').concat({ id: 'tmp-' + id, name: p.name, uploading: true })); keep();
+        track('tmp-' + id, p.blob.size);
         if (big) queueBig(c.id, 'tmp-' + id, item);
         else queue('upload', { taskId: c.id, name: p.name, type: p.type, data: p.data }, r => uploaded(c.id, 'tmp-' + id, item, r));
       }
@@ -189,7 +190,7 @@ function openTask(t) {
       Object.assign(t, { id: crypto.randomUUID(), creator: S.me.email, createdAt: stamp(), completedAt: '' });
       S.tasks.push(t);
       pending.comments.forEach(x => S.comments.push({ ...x, taskId: t.id, by: S.me.email, at: stamp() }));
-      pending.files.forEach(f => { locals['tmp-' + f.id] = { url: f.url, type: f.type }; });
+      pending.files.forEach(f => { locals['tmp-' + f.id] = { url: f.url, type: f.type }; track('tmp-' + f.id, f.size); });
       t.files = JSON.stringify(pending.files.map(f => ({ id: 'tmp-' + f.id, name: f.name, uploading: true })));
     }
     update(c, data); $('dlg').close();
