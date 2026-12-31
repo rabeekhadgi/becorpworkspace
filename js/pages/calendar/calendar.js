@@ -29,11 +29,8 @@ function calGrid(m) {
   return `<div class="calwrap"><div class="calgrid">${cells}</div>${S.tasks.some(t => isPost(t) && !t.postOn && t.status === 'Approved') ? `<aside class="caltray"><h3>Needs a date<span>${tray.length}</span></h3>${tray.map(calWait).join('')}</aside>` : ''}</div>`
     + `<div class="callegend">${Object.entries(CAL_ST).map(([k, v]) => `<span><i class="${k}"></i>${v}</span>`).join('')}</div>`;
 }
-function calRing(v, total, big) {
-  let at = 0;
-  const parts = ['p', 's', 'a', 'w', 'l'].map(k => { const from = at; at += (v[k] || 0) / (total || 1) * 100; return `var(--cal-${k}) ${from}% ${at}%`; });
-  return `<div class="calring${CAL.spin ? ' calintro' : ''}" style="background:conic-gradient(${parts},var(--line) ${at}% 100%)"><div><strong>${big}</strong><small>posted</small></div></div>`;
-}
+// one bar split by status; whatever is left of it is the missing posts
+const calBar = (v, total) => `<span class="calbar2${CAL.spin ? ' calintro' : ''}">${['p', 's', 'a', 'w', 'l'].filter(k => v[k]).map(k => `<i style="width:${v[k] / (total || 1) * 100}%;background:var(--cal-${k})"></i>`).join('')}</span>`;
 function calProgress(m) {
   const rows = cdAll().map(c => {
     const list = S.tasks.filter(t => isPost(t) && t.client === c.displayName && (t.postOn || '').startsWith(m)), v = {};
@@ -44,8 +41,8 @@ function calProgress(m) {
   if (!rows.length) return '<p class="empty">Nothing planned this month.</p>';
   const all = {}; let total = 0, missing = 0;
   rows.forEach(r => { total += r.total; missing += r.missing; for (const k in r.v) all[k] = (all[k] || 0) + r.v[k]; });
-  return `<div class="calprog"><section class="calcard calall"><h3>All clients</h3>${calRing(all, total, `${all.p || 0} / ${total}`)}<div class="callegend">${Object.entries(CAL_ST).map(([k, n]) => `<span><i class="${k}"></i>${n} ${all[k] || 0}</span>`).join('')}<span><i></i>Missing ${missing}</span></div></section><div class="calcards">`
-    + rows.map(r => `<button type="button" class="calcard" data-cal-client="${esc(r.c.displayName)}"><b>${esc(r.c.displayName)}</b>${calRing(r.v, r.total, r.target ? `${r.v.p || 0} / ${r.target}` : r.v.p || 0)}<span class="htag ${r.missing ? '' : 'new'}">${r.missing ? r.missing + ' missing' : r.target ? 'On track' : r.n + ' planned'}</span></button>`).join('') + '</div></div>';
+  return `<div class="calprog"><section class="calcard calall"><h3>All clients</h3><div class="calsum"><strong>${all.p || 0}</strong><span>of ${total} posted</span><b>${Math.round((all.p || 0) / total * 100)}%</b></div>${calBar(all, total)}<div class="callegend">${Object.entries(CAL_ST).map(([k, n]) => `<span><i class="${k}"></i>${n} ${all[k] || 0}</span>`).join('')}<span><i></i>Missing ${missing}</span></div></section>`
+    + rows.map(r => `<button type="button" class="calcard" data-cal-client="${esc(r.c.displayName)}"><span class="calhead"><b>${esc(r.c.displayName)}</b><span>${r.target ? `${r.v.p || 0} / ${r.target}` : r.v.p || 0} posted</span></span>${calBar(r.v, r.total)}<span class="htag ${r.missing ? '' : 'new'}">${r.missing ? r.missing + ' missing' : r.target ? 'On track' : r.n + ' planned'}</span></button>`).join('') + '</div>';
 }
 function calendarPage() {
   const m = calMonth(), cal = CAL.tab === 'cal';

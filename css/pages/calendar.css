@@ -9,13 +9,14 @@
 @media(hover:hover){.calday:not(.out,.now):hover{background:color-mix(in srgb,var(--brand) 5%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 35%,transparent)}}.calday.out{cursor:default}.calday.out>b{color:var(--mute);opacity:.3;font-weight:400}.calday:not([data-cal-day]){cursor:default}.calday.over{box-shadow:inset 0 0 0 1.5px var(--brand)}
 .calday.now{background:var(--tint);box-shadow:inset 0 0 0 2px var(--brand)}.calday.now>b{color:var(--brand)}
 .callegend{margin-top:12px;font-size:12px;color:var(--mute)}.callegend span{display:inline-flex;gap:6px;align-items:center}.callegend i{width:9px;height:9px;border-radius:3px}
-.calprog{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}.calcards{flex:999 1 360px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;align-content:start}
-.calcard{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend)}
+.calprog{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.calcard{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;background:var(--card);color:var(--ink);text-align:left;border:1px solid var(--line);border-radius:var(--bend)}
 button.calcard:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
-.calall{flex:1 0 270px;justify-content:center}.calall .callegend{justify-content:center}
-.calring{display:grid;place-items:center;width:130px;aspect-ratio:1;border-radius:50%}.calring.calintro{animation:calin .5s var(--ease)}.calall .calring{width:220px}
-.calring>div{display:grid;place-content:center;text-align:center;width:78%;aspect-ratio:1;border-radius:50%;background:var(--card)}.calring strong{font:700 20px Sora,sans-serif}.calall strong{font-size:32px}.calring small{color:var(--mute)}
-@keyframes calin{from{opacity:0;transform:scale(.9) rotate(-30deg)}}
+.calall{gap:12px;padding:18px 16px}.calall h3{font-size:15px}.calall .callegend{margin-top:0}
+.calsum{display:flex;align-items:baseline;gap:8px}.calsum strong{font:700 40px/1 Sora,sans-serif}.calsum span{color:var(--mute)}.calsum b{margin-left:auto;color:var(--green)}
+.calhead{display:flex;justify-content:space-between;gap:12px}.calhead b{min-width:0;overflow-wrap:anywhere}.calhead span{white-space:nowrap}.calcard .htag{align-self:flex-start}
+.calbar2{display:flex;gap:2px;height:10px;overflow:hidden;border-radius:99px;background:var(--line)}.calall .calbar2{height:14px}.calbar2 i{flex-shrink:1}.calbar2.calintro{animation:calin .5s var(--ease);transform-origin:left}
+@keyframes calin{from{transform:scaleX(0)}}
 .calline{position:relative}.calline+.calline{margin-top:4px;padding-top:16px;border-top:1px solid var(--line)}.caldel{position:absolute;z-index:1;right:0;top:12px;width:22px;height:22px;padding:0;display:inline-grid;place-items:center}.caldel svg{width:13px;height:13px}
 body[data-view=calendar] .top{display:none}
 /* status colors, scoped to calendar elements */
@@ -38,7 +39,7 @@ body:not(.out)[data-view=calendar] .rail{display:none}body:not(.out)[data-view=c
 .calbar{grid-template-columns:minmax(0,1fr)}.calwrap{flex-direction:column;align-items:stretch}.caltray{width:auto;order:-1}
 .calday{height:54px;gap:2px;padding:4px 2px}.calday>b{padding-left:4px}.calchips{gap:1px;width:90%;pointer-events:none}.calchips .calchip{padding:0 2px;font-size:9px;line-height:12px;border-radius:3px;text-overflow:clip}.calchips>:not(.calcount){display:none}.calchips .calcount{display:flex;align-items:center;justify-content:center;height:16px;padding-block:0;line-height:1}.caldow{padding:6px 0;text-align:center}
 }
-@media(prefers-reduced-motion:reduce){.calring.calintro{animation:none}}
+@media(prefers-reduced-motion:reduce){.calbar2.calintro{animation:none}}
 .calgrid:has(>.calday:not(.out):nth-child(7n+1):hover)>.caldow:nth-child(1){color:var(--ink)}.calgrid:has(>.calday:not(.out):nth-child(7n+1):hover)>.caldow:nth-child(1)::after{width:14px}
 .calgrid:has(>.calday:not(.out):nth-child(7n+2):hover)>.caldow:nth-child(2){color:var(--ink)}.calgrid:has(>.calday:not(.out):nth-child(7n+2):hover)>.caldow:nth-child(2)::after{width:14px}
 .calgrid:has(>.calday:not(.out):nth-child(7n+3):hover)>.caldow:nth-child(3){color:var(--ink)}.calgrid:has(>.calday:not(.out):nth-child(7n+3):hover)>.caldow:nth-child(3)::after{width:14px}
