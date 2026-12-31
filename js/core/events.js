@@ -34,6 +34,7 @@ function quick(el) {
   const set = v => {
     v = String(v).trim(); qa.hidden = true;
     if (k === 'title' && !v) return;
+    if (k === 'assignee' && !v) return toast('Choose who to assign this to.'); // every task needs an assignee
     if (v !== (t[k] || '')) { update(t, { [k]: v }); change('save', { id: t.id, [k]: v }); }
   };
   if (k === 'title') {
