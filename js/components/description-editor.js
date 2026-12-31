@@ -193,7 +193,7 @@ function editor(el, text, { checklist = true } = {}) {
   const tools = [...bar.querySelectorAll('[data-f]')];
   const refresh = () => tools.forEach(b => b.classList.toggle('on', document.activeElement === el && document.queryCommandState(b.dataset.f)));
   tools.forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { focusEl(); cmd(b.dataset.f); refresh(); }; });
-  ['keyup', 'mouseup', 'focus', 'blur'].forEach(ev => el.addEventListener(ev, refresh));
+  ['keyup', 'mouseup', 'blur'].forEach(ev => el.addEventListener(ev, refresh)); // not 'focus': the cursor is not placed yet, so Bold would flash
   const bullet = /^•[\s\u00a0]/, number = /^\d+\.[\s\u00a0]/;
   const cut = (d, left) => { // deletes characters from the start of a line
     const walk = document.createTreeWalker(d, NodeFilter.SHOW_TEXT); let t;
