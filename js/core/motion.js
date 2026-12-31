@@ -57,3 +57,61 @@ function paintProgress() {
 }
 const paintBoard = () => { paintProgress(); badge(); $('boardbox').innerHTML = board(filtered()); enhance($('boardbox')); };
 const drawBoard = () => motion(paintBoard);
+
+// ---------- phones: a form grows out of what was tapped, and shrinks back into it ----------
+let tapped = null;
+addEventListener('click', e => { // real taps only: shortcuts and Enter keep the usual slide
+  const el = e.detail && e.target.closest?.('button, [role="button"]');
+  if (el) tapped = { el, at: Date.now() };
+}, true);
+// the clip that makes the dialog look like el, or null when el is not on screen
+function clipTo(dialog, el) {
+  const a = el?.getBoundingClientRect(), b = dialog.getBoundingClientRect();
+  if (!a?.width || a.bottom < 0 || a.top > innerHeight) return null;
+  const px = n => Math.max(0, n) + 'px';
+  return `inset(${px(a.top - b.top)} ${px(b.right - a.right)} ${px(b.bottom - a.bottom)} ${px(a.left - b.left)} round 16px)`;
+}
+const GROW = { duration: 280, easing: 'cubic-bezier(.3, 0, .1, 1)' };
+const showModal = HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal = function () {
+  const tap = tapped, fresh = !this.open && !this.matches('#ask, #lb, .crop');
+  if (fresh) { tapped = null; this.classList.remove('grow'); this.growAnim?.cancel(); }
+  const grow = fresh && narrow.matches && !calm.matches && tap && Date.now() - tap.at < 800;
+  if (grow) this.classList.add('grow');
+  showModal.call(this);
+  if (!grow) return;
+  const from = clipTo(this, tap.el), data = [...tap.el.attributes].find(a => a.name.startsWith('data-'));
+  if (!from) return this.classList.remove('grow');
+  // the page may be redrawn while the form is open, so remember how to find the element again
+  this.growFrom = () => tap.el.isConnected ? tap.el : data && document.querySelector(`#view [${data.name}="${CSS.escape(data.value)}"]`);
+  this.growAnim = this.animate({ clipPath: [from, 'inset(0px round 0px)'] }, GROW);
+};
+document.addEventListener('close', e => {
+  const d = e.target;
+  if (d.open || !d.classList.contains('grow')) return;
+  const to = clipTo(d, d.growFrom());
+  if (to) d.growAnim = d.animate({ clipPath: ['inset(0px round 0px)', to] }, { ...GROW, fill: 'forwards' });
+  else d.classList.remove('grow'); // nothing to shrink into: slide out as usual
+}, true);
+
+// ---------- first open in a tab: the logo appears, then moves into the header ----------
+(() => {
+  if (!token || ended() || calm.matches || sessionStorage.getItem('bw:intro')) return;
+  sessionStorage.setItem('bw:intro', '1');
+  const cover = document.createElement('div'), logo = new Image();
+  cover.style.cssText = 'position:fixed;inset:0;z-index:99;background:var(--bg);pointer-events:none';
+  logo.src = 'https://files.catbox.moe/pbs18a.png'; logo.alt = '';
+  logo.style.cssText = 'position:fixed;z-index:100;left:calc(50% - 36px);top:calc(50% - 36px);width:72px;height:72px;object-fit:contain;pointer-events:none';
+  document.body.append(cover, logo);
+  const done = () => { cover.remove(); logo.remove(); };
+  const appear = logo.animate({ opacity: [0, 1], transform: ['scale(.85)', 'none'] }, { duration: 220, easing: 'ease-out' });
+  addEventListener('DOMContentLoaded', () => setTimeout(() => appear.finished.then(() => { // after the first page is drawn
+    const a = logo.getBoundingClientRect();
+    const b = [...document.querySelectorAll('.brand img')].map(i => i.getBoundingClientRect()).find(r => r.width);
+    const move = { duration: 380, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' };
+    cover.animate({ opacity: [1, 0] }, move);
+    logo.animate(b ? { transform: ['none', `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})`] }
+      : { opacity: [1, 0] }, move).finished.then(done);
+  })));
+  setTimeout(done, 2000); // never stays on screen
+})();

@@ -9,3 +9,5 @@ dialog h2{margin:0;font-size:20px}dialog h3{margin:24px 0 10px;font-size:15px}
 .toast{display:flex;gap:14px;align-items:center;margin-top:8px;padding:11px 16px;background:var(--ink);color:var(--bg);border-radius:var(--bend);animation:up .35s var(--ease)}.toast button{background:none;border:0;padding:0;text-decoration:underline}
 /* A side panel that holds the focus itself keeps its soft shadow, with no coloured ring */
 dialog:not(#ask,#lb,.crop):focus-visible{outline:0;box-shadow:-20px 0 60px -30px #0008}
+/* A form that grows from a tap (motion.js) stays in place instead of sliding */
+dialog.grow{translate:0 0;transition:display .3s allow-discrete,overlay .3s allow-discrete}
