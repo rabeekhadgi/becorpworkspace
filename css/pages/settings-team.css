@@ -12,7 +12,7 @@
 @media(max-width:760px){.badge{line-height:16px}}
 /* list rows move like cards: a gentle lift, no squeeze when pressed */
 .notif:active,.arow:active{transform:none}
-.notif:hover,.arow:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
+.notif:hover,.arow:hover{transform:translateY(-1px);box-shadow:var(--lift-shadow)}.notif:not(.new):hover,.arow:hover{border-color:var(--lift-line)}
 .dot{transition:opacity .2s}
 .col[data-status="Approved"]{--c:#0f7f8c;--f:87%}
 /* profile menu */

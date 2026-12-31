@@ -1,6 +1,6 @@
 /* hover effects only for a real mouse */
 @media(hover:hover){
-  .mtile:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
+  .mtile:hover{border-color:var(--lift-line);transform:translateY(-1px);box-shadow:var(--lift-shadow)}
   .mtile:hover .mti{background:var(--brand);color:#fff}
 }
 /* touch: no stuck grey border, no grey tap box, a light press effect instead */

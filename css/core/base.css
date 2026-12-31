@@ -6,9 +6,12 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
 h1,h2,h3{font-family:Sora,Figtree,sans-serif;line-height:1.2;margin:0;letter-spacing:-.02em}
 button,input,select,textarea{font:inherit;font-size:13px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px;transition:border-color .2s,background-color .2s,box-shadow .2s,transform .2s var(--ease)}
+/* Hover lift shared by cards, rows, tiles and red buttons */
+:root{--lift-line:color-mix(in srgb,var(--mute) 40%,var(--line));--lift-shadow:0 8px 18px -14px #00000055;--lift-ease:transform .25s ease-out,box-shadow .25s ease-out,border-color .25s ease-out,background-color .2s}
+.card,.arow,.notif,.mtile,.calcard,.calchip,.main{transition:var(--lift-ease)}
 textarea{resize:none}
 button{cursor:pointer;font-weight:600}button:hover{border-color:color-mix(in srgb,var(--mute) 70%,var(--line))}button:active{transform:scale(.97)}
 :focus-visible{outline:1px solid var(--brand);outline-offset:-1px;box-shadow:0 0 0 3px var(--tint)}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .main{display:inline-flex;gap:6px;align-items:center;justify-content:center;background:var(--fold);border:0;color:#fff;border-radius:var(--d);padding:6px 13px 6px 10px}
-.main:hover{box-shadow:0 6px 18px -6px #b8250780;transform:translateY(-1px)}
+.main:hover{box-shadow:0 4px 14px -6px #b8250766;transform:translateY(-1px)}

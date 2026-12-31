@@ -54,8 +54,8 @@ body[data-view=leave] .top{display:none}
 @media(max-width:420px){.lvtr span:not(.av){min-width:42px}.lvtr span:not(.av) small{font-size:10px}}
 
 /* request list */
-.lvrow{cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s}
-.lvrow:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
+.lvrow{cursor:pointer;transition:var(--lift-ease)}
+.lvrow:hover{border-color:var(--lift-line);transform:translateY(-1px);box-shadow:var(--lift-shadow)}
 .lvrb{flex:1;min-width:0;display:grid;gap:2px}
 .lvrules{margin:22px 0 0}
 .lvrules button{display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 13px 0 9px;border-radius:var(--d);color:var(--mute)}
