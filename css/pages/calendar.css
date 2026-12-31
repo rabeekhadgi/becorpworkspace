@@ -14,7 +14,7 @@
 button.calcard:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
 .calall{gap:12px;padding:18px 16px}.calall h3{font-size:15px}.calall .callegend{margin-top:0}
 .calsum{display:flex;align-items:baseline;gap:8px}.calsum strong{font:700 40px/1 Sora,sans-serif}.calsum span{color:var(--mute)}.calsum b{margin-left:auto;color:var(--green)}
-.calhead{display:flex;justify-content:space-between;gap:12px}.calhead b{min-width:0;overflow-wrap:anywhere}.calhead span{white-space:nowrap}.calcard .htag{align-self:flex-start}
+.calhead{display:flex;justify-content:space-between;gap:12px}.calhead b{min-width:0;overflow-wrap:anywhere}.calhead span{white-space:nowrap}.caltags{display:flex;flex-wrap:wrap;gap:6px}
 .calbar2{display:flex;gap:2px;height:10px;overflow:hidden;border-radius:99px;background:var(--line)}.calall .calbar2{height:14px}.calbar2 i{flex-shrink:1}.calbar2.calintro{animation:calin .5s var(--ease);transform-origin:left}
 @keyframes calin{from{transform:scaleX(0)}}
 .calline{position:relative}.calline+.calline{margin-top:4px;padding-top:16px;border-top:1px solid var(--line)}.caldel{position:absolute;z-index:1;right:0;top:12px;width:22px;height:22px;padding:0;display:inline-grid;place-items:center}.caldel svg{width:13px;height:13px}
