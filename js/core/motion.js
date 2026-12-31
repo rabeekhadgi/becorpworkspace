@@ -57,27 +57,3 @@ function paintProgress() {
 }
 const paintBoard = () => { paintProgress(); badge(); $('boardbox').innerHTML = board(filtered()); enhance($('boardbox')); };
 const drawBoard = () => motion(paintBoard);
-
-// ---------- first open in a tab: the logo appears, then moves into the header ----------
-(() => {
-  if (!token || ended() || calm.matches || sessionStorage.getItem('bw:intro')) return;
-  sessionStorage.setItem('bw:intro', '1');
-  const cover = document.createElement('div'), logo = new Image();
-  cover.style.cssText = 'position:fixed;inset:0;z-index:99;background:var(--bg);pointer-events:none';
-  logo.src = 'https://files.catbox.moe/pbs18a.png'; logo.alt = '';
-  logo.style.cssText = 'position:fixed;z-index:100;left:calc(50% - 36px);top:calc(50% - 36px);width:72px;height:72px;object-fit:contain;pointer-events:none;opacity:0';
-  document.body.append(cover, logo);
-  const done = () => { cover.remove(); logo.remove(); };
-  addEventListener('DOMContentLoaded', () => setTimeout(async () => { // after the first page is drawn, so the whole intro is seen
-    await logo.animate({ opacity: [0, 1], transform: ['scale(.85)', 'none'] }, { duration: 600, easing: 'ease-out', fill: 'forwards' }).finished;
-    logo.style.opacity = 1;
-    await new Promise(r => setTimeout(r, 400)); // a short rest in the middle
-    const a = logo.getBoundingClientRect();
-    const b = [...document.querySelectorAll('.brand img')].map(i => i.getBoundingClientRect()).find(r => r.width);
-    const move = { duration: 800, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' };
-    cover.animate({ opacity: [1, 0] }, move);
-    logo.animate(b ? { transform: ['none', `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})`] }
-      : { opacity: [1, 0] }, move).finished.then(done);
-  }));
-  setTimeout(done, 4000); // never stays on screen
-})();
