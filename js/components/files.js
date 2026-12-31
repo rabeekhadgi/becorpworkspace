@@ -48,9 +48,10 @@ const ext = n => (n.includes('.') ? n.split('.').pop() : 'file').slice(0, 4).toU
 // Attachment progress bar. Display only: it watches the upload and never changes it.
 // The server reports only finished 5 MB pieces, so between those the bar is an estimate based on file size.
 const UPS = new Map(); // tile id -> progress, in the order the uploads were added
-let upTimer = 0;
-function track(id, size) { UPS.set(id, { size, big: size > BIG, at: 0, pct: 0 }); upTimer = upTimer || setInterval(tickBars, 200); }
-function tickBars() {
+let upFrame = 0, upAt = 0;
+function track(id, size) { UPS.set(id, { size, big: size > BIG, at: 0, pct: 0 }); upFrame = upFrame || requestAnimationFrame(tickBars); }
+function tickBars() { // runs on every screen frame, so the bar glides
+  const ease = 1 - Math.exp(-Math.min(Date.now() - upAt, 100) / 300); upAt = Date.now();
   const busy = new Map(), running = {};
   (S ? S.tasks : []).forEach(t => { if ((t.files || '').includes('"uploading"')) JSON.parse(t.files).forEach(f => f.uploading && busy.set(f.id, f)); });
   UPS.forEach((u, id) => {
@@ -59,13 +60,13 @@ function tickBars() {
     if (running[u.big]) return; // uploads go one after another, so only the first one moves
     running[u.big] = true; u.at = u.at || Date.now();
     const p = (Date.now() - u.at) / (3000 + u.size / 350); // share of the expected time
-    let to = p < 1 ? 90 * p ** 1.35 : 97 - 7 * Math.exp(1 - p); // slower first, faster later, never 100 before it is done
+    let to = p < 1 ? 90 * (.35 * p + .65 * p * p) : 97 - 7 * Math.exp(1 - p); // slower first, faster later, never 100 before it is done
     if (u.big) { const sent = f.pct || 0; to = Math.max(sent, Math.min(to, sent + BIG / u.size * 95)); }
-    u.pct = Math.max(u.pct, u.pct + (to - u.pct) * .3);
+    u.pct = Math.max(u.pct, u.pct + (to - u.pct) * ease);
     const n = Math.floor(u.pct);
-    document.querySelectorAll(`.ft[data-fid="${CSS.escape(id)}"]`).forEach(el => { el.querySelector('.ty').textContent = `Uploading… ${n}%`; el.querySelector('.pb i').style.width = n + '%'; });
+    document.querySelectorAll(`.ft[data-fid="${CSS.escape(id)}"]`).forEach(el => { el.querySelector('.ty').textContent = `Uploading… ${n}%`; el.querySelector('.pb i').style.transform = `scaleX(${u.pct / 100})`; });
   });
-  if (![...UPS.values()].some(u => !u.done)) { clearInterval(upTimer); upTimer = 0; }
+  upFrame = [...UPS.values()].some(u => !u.done) ? requestAnimationFrame(tickBars) : 0;
 }
 // The server has confirmed the file: fill the bar to 100%, then take it away
 function finishBar(tmp, id) {
@@ -75,7 +76,7 @@ function finishBar(tmp, id) {
 }
 const tile = (f, canRm) => {
   const busy = f.uploading, u = UPS.get(f.id), n = Math.floor(u ? u.pct : 0);
-  const bar = busy ? `<span class="pb"><i style="width:${n}%"></i></span>` : u && u.done ? `<span class="pb done"><i style="--from:${n}%"></i></span>` : '';
+  const bar = busy ? `<span class="pb"><i style="transform:scaleX(${u ? u.pct / 100 : 0})"></i></span>` : u && u.done ? `<span class="pb done"><i style="--from:${u.pct / 100}"></i></span>` : '';
   return `<div class="ft${busy ? ' busy' : ''}" data-fid="${esc(f.id)}" ${busy ? '' : `role="button" tabindex="0" data-view="${esc(f.id)}"`}>
   <span class="th">${isImg(f.name) ? '' : `<span class="ex">${icon(PATH.file)}${esc(ext(f.name))}</span>`}</span>
   <span class="fi"><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span class="ty">${busy ? `Uploading… ${n}%` : esc(ext(f.name)) + ' · ' + (isImg(f.name) ? 'Preview' : 'No preview')}</span></span>
