@@ -195,7 +195,7 @@ function calFromSync(step = 0) {
   if (step) { const m = calAhead(input.value, step); input.value = m < first ? first : m; }
   row.hidden = !old || now === calSum(old.deliverables);
   if (row.hidden) return;
-  row.querySelector('[data-was]').textContent = `${calSum(old.deliverables)} → ${now}`;
+  row.querySelector('[data-was]').textContent = `Monthly target changes from ${calSum(old.deliverables)} to ${now} posts. Earlier months stay the same.`;
   row.querySelector('b').textContent = calName(input.value);
   row.querySelector('[data-cal-from="-1"]').disabled = input.value <= first;
 }
