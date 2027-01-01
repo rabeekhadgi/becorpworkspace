@@ -60,7 +60,7 @@ body[data-view=leave] .top{display:none}
 .lvrules{margin:22px 0 0}
 .lvrules button{display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 13px 0 9px;border-radius:var(--d);color:var(--mute)}
 .lvrules button svg{width:15px;height:15px}
-.lvrules button:hover{color:var(--text);background:var(--tint);border-color:color-mix(in srgb,var(--brand) 70%,var(--line))}
+@media(hover:hover){.lvrules button:hover{color:var(--text);background:var(--tint);border-color:color-mix(in srgb,var(--brand) 70%,var(--line))}}
 
 /* detail view */
 .lvtop{display:flex;gap:12px;align-items:center;margin-bottom:16px}

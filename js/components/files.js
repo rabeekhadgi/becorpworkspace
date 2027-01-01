@@ -104,6 +104,7 @@ async function lbShow(i) {
     + `<div class="lbs">${isImg(f.name) ? '<i class="spin"></i>' : noPreview(f.name)}</div>`
     + (LB.files.length > 1 ? `<button class="lbnav prev" data-prev aria-label="Previous">${icon(PATH.prev)}</button><button class="lbnav next" data-next aria-label="Next">${icon(PATH.next)}</button>` : '');
   if (!$('lb').open) $('lb').showModal();
+  Object.assign($('lb').style, { outline: 'none', boxShadow: 'none' }); $('lb').tabIndex = -1; $('lb').focus(); // open with nothing highlighted
   const box = () => $('lb').querySelector('.lbs');
   try {
     const b = await LB.src(f); if (my !== LB.tick) return;

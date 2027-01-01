@@ -6,7 +6,7 @@
 /* touch: no stuck grey border, no grey tap box, a light press effect instead */
 @media(hover:none){
   .mtile:hover{border-color:var(--line)}
-  .mtile:active{border-color:var(--brand)}
+  .mtile:active{border-color:var(--lift-line)}
 }
 html{-webkit-tap-highlight-color:transparent}
 @media(max-width:760px){
