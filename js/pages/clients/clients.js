@@ -282,7 +282,8 @@ function cdFormHtml(c, isNew) {
     <h3 class="mgrp">Deliverables</h3>
     
     <div id="cd-dels">${c.deliverables.map(cdDelRow).join('')}</div>
-    <button type="button" class="cdadd" data-cd-adddel>${icon(PATH.plus)}Add deliverable</button><div class="fld"><label for="cf-from">Effective from</label><select id="cf-from">${[0, 1, 2, 3].map(n => { const m = calAhead(today().slice(0, 7), n); return `<option value="${m}">${calName(m)}</option>`; }).join('')}</select></div>
+    <button type="button" class="cdadd" data-cd-adddel>${icon(PATH.plus)}Add deliverable</button>
+    <div class="calfrom" id="cf-fromrow" hidden><span>Monthly posts <strong data-was></strong> from</span><span><button type="button" class="icon" data-cal-from="-1" aria-label="Earlier month">${icon(PATH.prev)}</button><b></b><button type="button" class="icon" data-cal-from="1" aria-label="Later month">${icon(PATH.next)}</button></span><input type="hidden" id="cf-from" value="${today().slice(0, 7)}"></div>
 
     <h3 class="mgrp">Notes</h3>
     <div class="edbox"><div id="cf-notes" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes" data-ph="Anything the team should know"></div>

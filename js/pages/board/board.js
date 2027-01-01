@@ -26,11 +26,10 @@ const URGENT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L2 20h
 function card(t) {
   const st = cardStatus(t);
   const n = S.comments.filter(c => c.taskId === t.id && !c.deleted).length, files = fileCount(t);
-  const plain = unmark(t.description).replace(/\s*\n\s*/g, '  ');
   const mine = t.creator === S.me.email;
   return `<button class="card ${esc(t.priority)}" data-id="${esc(t.id)}">
   ${mine ? `<span class="cdel" data-cdel title="Delete task" aria-label="Delete task">${icon(PATH.x)}</span>` : ''}<span class="cpen" data-qa="title" title="Edit title" aria-label="Edit title">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</span><b title="${esc(t.title)}">${esc(t.title)}</b>
-  <span class="cctx">${t.client ? `<span class="cl" title="${esc(t.client)}"${mine ? ' data-qa="client"' : ''}><i></i><span>${esc(t.client)}</span></span>` : ''}${plain ? `<span class="desc">${esc(plain).replace(/([☐☑]) ?/g, (m, b) => `<i${b === '☑' ? ' class="on"' : ''}></i>`)}</span>` : ''}</span>
+  <span class="cctx">${t.client ? `<span class="cl" title="${esc(t.client)}"${mine ? ' data-qa="client"' : ''}><i></i><span>${esc(t.client)}</span></span>` : ''}</span>
   <span class="crow2"><span class="cstat ${st.tone}"${mine && st.due ? ' data-qa="due"' : ''} title="${st.title}">${icon(STAT[st.mark])}<em>${esc(st.text)}</em></span></span>
   <span class="cfoot"><span class="pri ${esc(t.priority)}"${mine ? ' data-qa="priority"' : ''} title="Priority: ${esc(t.priority)}">${t.priority === 'Urgent' ? URGENT : bars(t.priority)}<em>${esc(t.priority)}</em></span>
   ${files ? `<span class="num" title="Attachments">${icon(PATH.file)}${files > 99 ? '99+' : files}</span>` : ''}${n ? `<span class="num" title="Comments">${icon(PATH.cmt)}${n > 99 ? '99+' : n}</span>` : ''}${t.assignee ? avatar(t.assignee, ' data-qa="assignee"') : '<span class="av none" data-qa="assignee" title="No one">?</span>'}</span></button>`;

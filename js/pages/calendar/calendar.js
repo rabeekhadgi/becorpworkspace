@@ -66,7 +66,7 @@ function calProgress(m) {
   if (!rows.length) return '<p class="empty">Nothing planned this month.</p>';
   const all = {}; let total = 0, goal = 0, missing = 0, extra = 0;
   rows.forEach(r => { total += r.total; goal += r.goal; missing += r.missing; extra += r.extra; for (const k in r.v) all[k] = (all[k] || 0) + r.v[k]; });
-  return `<div class="calprog"><section class="calcard calall"><h3>All clients</h3><div class="calsum"><strong>${all.p || 0}</strong><span>of ${goal} posted</span><b>${Math.round((all.p || 0) / (goal || 1) * 100)}%</b></div>${calBar(all, total)}<div class="callegend">${Object.entries(CAL_ST).map(([k, n]) => `<span><i class="${k}"></i>${n} ${all[k] || 0}</span>`).join('')}<span><i></i>Missing ${missing}</span><span><i class="x"></i>Extra ${extra}</span></div></section>`
+  return `<div class="calprog"><section class="calcard calall"><h3>All clients</h3><div class="calsum"><strong>${all.p || 0}</strong><span>of ${goal} posted</span><b>${Math.round((all.p || 0) / (goal || 1) * 100)}%</b></div>${calBar(all, total)}<div class="calstats">${[...Object.entries(CAL_ST).map(([k, n]) => [k, n, all[k] || 0]), ['', 'Missing', missing], ['x', 'Extra', extra]].map(([k, n, v]) => `<span class="${v ? '' : 'zero'}"><b>${v}</b><small><i class="${k}"></i>${n}</small></span>`).join('')}</div></section>`
     + rows.map(r => `<button type="button" class="calcard" data-cal-client="${esc(r.c.displayName)}"><span class="calhead"><b>${esc(r.c.displayName)}</b><span>${r.target ? `${r.v.p || 0} / ${r.target}` : r.v.p || 0} posted</span></span>${calBar(r.v, r.total)}<span class="caltags">${[r.v.l && ['', r.v.l + ' Late'], r.missing && ['miss', r.missing + ' Missing'], r.extra && ['extra', r.extra + ' Extra']].filter(Boolean).map(([c, t]) => `<span class="htag ${c}">${t}</span>`).join('') || `<span class="htag new">${r.target ? 'On track' : r.n + ' planned'}</span>`}</span></button>`).join('') + '</div>';
 }
 function calendarPage() {
@@ -145,7 +145,7 @@ function calHint() {
   const fld = $('description')?.closest('.fld'); if (!fld) return;
   fld.querySelector('.calhint')?.remove();
   const k = calPosting() && calCount($('description').innerText);
-  if (k && k.kind) fld.insertAdjacentHTML('beforeend', `<small class="calhint">Counts as ${k.n} ${k.kind} post${k.n === 1 ? '' : 's'}</small>`);
+  if (k && k.kind) fld.querySelector('.edtools').insertAdjacentHTML('beforeend', `<small class="calhint">Counts as ${k.n} ${k.kind} post${k.n === 1 ? '' : 's'}</small>`);
 }
 const calTyped = () => { // the "/word" just before the cursor
   const s = getSelection(), node = s.anchorNode;
@@ -158,8 +158,13 @@ function calSuggest() {
   calPop()?.remove();
   const at = calPosting() && calTyped(); if (!at) return;
   const list = Object.keys(CAL_TAGS).filter(k => ('/' + k).startsWith(at.text)); if (!list.length) return;
-  $('description').closest('.fld').insertAdjacentHTML('beforeend', `<div class="calpop" role="listbox">${list.map((k, i) => `<button type="button" role="option" data-tag="${k}" class="${i ? '' : 'on'}"><b>/${k}</b><span>${CAL_TAGS[k][1]}</span></button>`).join('')}</div>`);
-  calPop().scrollIntoView({ block: 'nearest' });
+  const fld = $('description').closest('.fld');
+  fld.insertAdjacentHTML('beforeend', `<div class="selpop calpop" role="listbox">${list.map((k, i) => `<div class="opt${i ? '' : ' on'}" role="option" data-tag="${k}"><b>/${k}</b><small>${CAL_TAGS[k][1]}</small></div>`).join('')}</div>`);
+  // beside the cursor; above it when a phone keyboard would cover the list
+  const pop = calPop(), caret = getSelection().getRangeAt(0).getBoundingClientRect(), box = fld.getBoundingClientRect();
+  const seen = window.visualViewport ? visualViewport.offsetTop + visualViewport.height : innerHeight;
+  pop.style.left = Math.max(0, Math.min(caret.left - box.left, box.width - pop.offsetWidth)) + 'px';
+  pop.style.top = (caret.bottom + pop.offsetHeight + 8 > seen ? caret.top - box.top - pop.offsetHeight - 4 : caret.bottom - box.top + 4) + 'px';
 }
 function calPick(tag) {
   const at = calTyped(); if (!at) return;
@@ -182,6 +187,21 @@ addEventListener('keydown', e => {
   else if (e.key === 'Enter' || e.key === 'Tab') calPick(items[i].dataset.tag);
   else items.forEach((b, x) => b.classList.toggle('on', x === (i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length));
 }, true);
+// client form: a changed Monthly total asks which month it starts in
+function calFromSync(step = 0) {
+  const row = $('cf-fromrow'); if (!row) return;
+  const old = cdById(cdlg.dataset.id), input = $('cf-from'), first = today().slice(0, 7);
+  const now = calSum([...cdlg.querySelectorAll('.cddr')].map(r => ({ name: r.querySelector('[data-cdk="name"]').value, freq: r.querySelector('[data-cdk="freq"]').value })));
+  if (step) { const m = calAhead(input.value, step); input.value = m < first ? first : m; }
+  row.hidden = !old || now === calSum(old.deliverables);
+  if (row.hidden) return;
+  row.querySelector('[data-was]').textContent = `${calSum(old.deliverables)} → ${now}`;
+  row.querySelector('b').textContent = calName(input.value);
+  row.querySelector('[data-cal-from="-1"]').disabled = input.value <= first;
+}
+['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, e => {
+  if (e.target.closest?.('#cdlg')) calFromSync(ev === 'click' ? +e.target.closest('[data-cal-from]')?.dataset.calFrom || 0 : 0);
+}));
 $('view').addEventListener('click', e => { if (page === 'calendar') calClick(e); });
 $('view').addEventListener('change', e => { if (e.target.id !== 'cal-client') return; CAL.client = e.target.value; render(); });
 $('view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.calday')) { e.preventDefault(); calDay(e.target.dataset.calDay); } });
