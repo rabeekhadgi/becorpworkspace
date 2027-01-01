@@ -13,7 +13,10 @@ function moreResults() {
   return found ? markHtml(found, words) : `<p class="empty">Nothing in More matches “${esc(MQ)}”.</p>`;
 }
 const moreBody = () => MQ ? moreResults() : moreTiles();
-document.addEventListener('input', e => { if (e.target.id !== 'mq') return; MQ = e.target.value.trim(); if (page === 'more' && $('morebody')) $('morebody').innerHTML = moreBody(); });
+document.addEventListener('input', e => { if (e.target.id !== 'mq') return; e.target.parentElement.classList.toggle('has', !!e.target.value); MQ = e.target.value.trim(); if (page === 'more' && $('morebody')) $('morebody').innerHTML = moreBody(); });
+// Cross button, the same as on the other search bars
+$('mq').insertAdjacentHTML('afterend', `<button type="button" class="gclr" aria-label="Clear search" title="Clear">${$('gclr').innerHTML}</button>`);
+$('mq').nextElementSibling.addEventListener('click', () => { const q = $('mq'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); });
 document.addEventListener('focusin', e => { if (e.target.id === 'mq' && S && !P.list) loadPolicies().then(() => { if (page === 'more' && MQ && $('morebody')) $('morebody').innerHTML = moreBody(); }); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-mr]'); if (!b || !S) return;
