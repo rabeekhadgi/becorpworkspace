@@ -53,12 +53,12 @@ body:not(.out)[data-view=calendar] .rail{display:none}body:not(.out)[data-view=c
 html:has(body[data-view=calendar]){scrollbar-gutter:stable}
 @media(hover:none){.calday:not(.now):focus,.calday:not(.now):focus-visible{outline:0;box-shadow:none}.calday.now:focus,.calday.now:focus-visible{outline:0}}
 :root{--cal-x:#8a63d2}
-.callegend i.x{--c:var(--cal-x)}.caltags .htag.extra{background:color-mix(in srgb,var(--cal-x) 16%,transparent);color:color-mix(in srgb,var(--cal-x) 70%,var(--ink))}
+:is(.calchip,.calpill,.callegend i).x{--c:var(--cal-x)}.caltags .htag.extra{background:color-mix(in srgb,var(--cal-x) 16%,transparent);color:color-mix(in srgb,var(--cal-x) 70%,var(--ink))}
 .calhint{margin-left:auto;padding-right:4px;color:var(--mute);font-size:12px;white-space:nowrap}
 /* looks like the app's other pop-up lists */
 .selpop.calpop{min-width:0;width:230px}.calpop .opt{justify-content:space-between}.calpop small{color:var(--mute)}
-.calstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;width:100%}.calstats>span{display:grid;gap:2px;padding:9px 11px;border:1px solid var(--line);border-radius:10px}
-.calstats b{font:700 19px Sora,sans-serif}.calstats small{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:11.5px;white-space:nowrap}.calstats i{width:8px;height:8px;flex:none;border-radius:3px;background:var(--c,var(--line))}.calstats .zero b{color:var(--mute);opacity:.5}
+.calstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px;width:100%}.calstats>span{display:grid;gap:0;padding:6px 9px;border:1px solid var(--line);border-radius:8px}
+.calstats b{font:700 16px Sora,sans-serif}.calstats small{display:flex;gap:5px;align-items:center;color:var(--mute);font-size:11px;white-space:nowrap}.calstats i{width:8px;height:8px;flex:none;border-radius:3px;background:var(--c,var(--line))}.calstats .zero b{color:var(--mute);opacity:.5}
 .calstats i.p{--c:var(--cal-p)}.calstats i.s{--c:var(--cal-s)}.calstats i.a{--c:var(--cal-a)}.calstats i.w{--c:var(--cal-w)}.calstats i.l{--c:var(--cal-l)}.calstats i.x{--c:var(--cal-x)}
 .calfrom{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--tint)}.calfrom[hidden]{display:none}
 .calfrom>div{flex:1 1 220px;min-width:0}.calfrom h4{display:flex;gap:7px;align-items:center;margin:0;font-size:13.5px}.calfrom h4 svg{width:15px;height:15px;color:var(--brand)}.calfrom p{margin:4px 0 0;color:var(--mute);font-size:12px;line-height:1.45}

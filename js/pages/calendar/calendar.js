@@ -27,12 +27,14 @@ function calCount(text) {
   const kind = hit[1].toLowerCase(), n = hit[2] === undefined ? CAL_TAGS[kind][0] : +hit[2];
   return { kind, n, less: kind === 'extra' ? 0 : Math.max(0, CAL_TAGS[kind][0] - n) };
 }
-const calChip = (t, attrs = '') => `<button type="button" class="calchip ${calState(t)}" data-cal-task="${esc(t.id)}"${attrs} title="${esc([t.client, t.title, CAL_ST[calState(t)]].filter(Boolean).join(' · '))}">${esc(t.title)}</button>`;
+// an /extra post is shown as Extra, as in Monthly progress; a late one stays red
+const calLook = t => calState(t) !== 'l' && calCount(t.description).kind === 'extra' ? 'x' : calState(t);
+const calChip = (t, attrs = '') => `<button type="button" class="calchip ${calLook(t)}" data-cal-task="${esc(t.id)}"${attrs} title="${esc([t.client, t.title, CAL_ST[calState(t)], calCount(t.description).kind === 'extra' && 'Extra'].filter(Boolean).join(' · '))}">${esc(t.title)}</button>`;
 const calDrag = t => t.creator === S.me.email && t.status !== 'Done' ? ' draggable="true"' : '';
 const calOpts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(label(v))}</option>`).join('');
 
 const calPill = t => `<em class="calpill ${calState(t)}">${CAL_ST[calState(t)]}</em>`;
-const calRow = t => `<button type="button" class="calrow" data-cal-task="${esc(t.id)}"><span><b>${esc(t.title)}</b><small>${esc(t.client || 'No client')}</small>${calPill(t)}</span>${icon(PATH.next)}</button>`;
+const calRow = t => `<button type="button" class="calrow" data-cal-task="${esc(t.id)}"><span><b>${esc(t.title)}</b><small>${esc(t.client || 'No client')}</small>${calPill(t)}${calCount(t.description).kind === 'extra' ? '<em class="calpill x">Extra</em>' : ''}</span>${icon(PATH.next)}</button>`;
 const calWait = t => `<button type="button" class="calwait" data-cal-task="${esc(t.id)}"${calDrag(t)}><i></i><span><b>${esc(t.title)}</b><small>${esc(t.client || 'No client')} · Approved</small></span>${icon(PATH.cal)}</button>`;
 function calGrid(m) {
   const posts = calPosts(), first = m + '-01', start = addDays(first, -new Date(first + 'T00:00Z').getUTCDay());
@@ -43,11 +45,11 @@ function calGrid(m) {
     if (d.slice(0, 7) !== m) { cells += `<div class="calday out" aria-hidden="true"><b>${+d.slice(8)}</b></div>`; continue; }
     const list = posts.filter(t => t.postOn === d);
     cells += `<div class="calday${d === today() ? ' now' : ''}"${list.length ? ` data-cal-day="${d}" tabindex="0" role="button"` : ''} aria-label="${day(d)}, ${list.length} posts"><b>${+d.slice(8)}</b>`
-      + (!list.length ? '' : `<div class="calchips">${list.slice(0, list.length > 3 ? 2 : 3).map(t => calChip(t, calDrag(t))).join('')}${list.length > 3 ? `<small>+${list.length - 2} more</small>` : ''}<span class="calchip calcount ${['l', 'w', 'a', 's', 'p'].find(k => list.some(t => calState(t) === k))}">${list.length} post${list.length > 1 ? 's' : ''}</span></div>`) + '</div>';
+      + (!list.length ? '' : `<div class="calchips">${list.slice(0, list.length > 3 ? 2 : 3).map(t => calChip(t, calDrag(t))).join('')}${list.length > 3 ? `<small>+${list.length - 2} more</small>` : ''}<span class="calchip calcount ${['l', 'w', 'a', 's', 'p', 'x'].find(k => list.some(t => calLook(t) === k))}">${list.length} post${list.length > 1 ? 's' : ''}</span></div>`) + '</div>';
   }
   const tray = posts.filter(t => !t.postOn && t.status === 'Approved');
   return `<div class="calwrap"><div class="calgrid">${cells}</div>${S.tasks.some(t => isPost(t) && !t.postOn && t.status === 'Approved') ? `<aside class="caltray"><h3>Needs a date<span>${tray.length}</span></h3>${tray.map(calWait).join('')}</aside>` : ''}</div>`
-    + `<div class="callegend">${Object.entries(CAL_ST).map(([k, v]) => `<span><i class="${k}"></i>${v}</span>`).join('')}</div>`;
+    + `<div class="callegend">${[...Object.entries(CAL_ST), ['x', 'Extra']].map(([k, v]) => `<span><i class="${k}"></i>${v}</span>`).join('')}</div>`;
 }
 // one bar split by status; whatever is left of it is the missing posts
 const calBar = (v, total) => `<span class="calbar2${CAL.spin ? ' calintro' : ''}">${['p', 's', 'a', 'w', 'l', 'x'].filter(k => v[k]).map(k => `<i style="width:${v[k] / (total || 1) * 100}%;background:var(--cal-${k})"></i>`).join('')}</span>`;

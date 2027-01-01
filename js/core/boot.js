@@ -9,6 +9,6 @@
   setTimeout(show, 1500);
   var page = new Promise(function (done) { document.addEventListener('DOMContentLoaded', done); });
   var fonts = Promise.all(['600 1em Sora', '700 1em Sora', '400 1em Figtree', '500 1em Figtree', '600 1em Figtree', '700 1em Figtree'].map(function (f) { return document.fonts.load(f); }));
-  var logo = new Image(); logo.src = 'https://files.catbox.moe/pbs18a.png';
+  var logo = new Image(); logo.src = 'images/logo.png';
   Promise.all([page, fonts.catch(function () {}), logo.decode().catch(function () {})]).then(show);
 })();
