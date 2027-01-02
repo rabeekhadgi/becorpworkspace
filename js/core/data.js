@@ -6,15 +6,40 @@ async function api(action, data) {
 }
 const keep = () => { try { localStorage.setItem('bw:data', JSON.stringify(S)); } catch (e) {} };
 
+// What the server sent last time, so it only has to send what changed. Kept in memory: opening the app loads everything
+const SEEN = { hashes: {}, parts: {}, edits: -1, quiet: 0 };
+function unpack(got) {
+  const parts = {}, data = { tasks: [], comments: [] };
+  for (const p of got.sync) {
+    const text = p in got.changed ? JSON.stringify(got.changed[p]) : SEEN.parts[p];
+    if (text === undefined) return null;
+    parts[p] = text;
+    const name = p.split(':')[0], value = JSON.parse(text); // always a fresh copy
+    if (name === 'tasks' || name === 'comments') data[name].push(...value); else data[name] = value;
+  }
+  return { data, parts };
+}
+
 async function load() {
   const before = edits;
   if (jobs.length) return;
   try {
-    const data = await api('list');
+    // everything again after your own changes, and about every 5 minutes, as a safety net
+    const full = !S || edits !== SEEN.edits || SEEN.quiet >= 9;
+    const got = await api('list', { have: full ? {} : SEEN.hashes });
     if (before !== edits || !token || document.querySelector('.tedit')) return; // you changed something meanwhile
+    let data = got, seen = null, same = false;
+    if (got.sync) {
+      seen = unpack(got);
+      if (!seen) { SEEN.edits = -1; return; } // something is missing: the next round loads everything
+      data = seen.data;
+      same = !full && !Object.keys(got.changed).length && got.sync.length === Object.keys(SEEN.parts).length;
+    }
     if (owner && owner !== data.me.email) jobs = [];
     if (!data.comments || !data.clients) throw new Error('The backend is out of date. Deploy the new Code.gs as a new version.');
-    S = data; keepBig(); owner = S.me.email; keep(); render(); $('msg').textContent = '';
+    if (seen) Object.assign(SEEN, { hashes: got.hashes, parts: seen.parts, edits: before, quiet: full ? 0 : SEEN.quiet + 1 });
+    if (!same) { S = data; keepBig(); owner = S.me.email; keep(); render(); } // nothing new: the screen is left alone
+    $('msg').textContent = '';
   } catch (e) {
     if (e.message === 'SIGN_IN') signIn();
     else if (!S && /not a member/.test(e.message)) noAccess(token);
