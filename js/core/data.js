@@ -4,10 +4,19 @@ async function api(action, data) {
   if (out.ok) return out.data;
   throw new Error(out.error);
 }
-const keep = () => { try { localStorage.setItem('bw:data', JSON.stringify(S)); } catch (e) {} };
+// if the quick copy no longer fits, it is removed so an old one is never shown as current
+const keep = () => { try { localStorage.setItem('bw:data', JSON.stringify(S)); } catch (e) { try { localStorage.removeItem('bw:data'); } catch (x) {} } };
 
-// What the server sent last time, so it only has to send what changed. Kept in memory: opening the app loads everything
-const SEEN = { hashes: {}, parts: {}, edits: -1, quiet: 0 };
+// What the server sent last time, so it only has to send what changed. Also stored on the device (IndexedDB holds
+// far more than localStorage), so old work is downloaded once and not again each time the app is opened
+const SEEN = { hashes: {}, parts: {}, edits: -1, quiet: 0, restored: false };
+async function disk(mode, run) {
+  try {
+    const db = await new Promise((res, rej) => { const q = indexedDB.open('bw-sync', 1); q.onupgradeneeded = () => q.result.createObjectStore('seen'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    return await new Promise(res => { const tx = db.transaction('seen', mode), r = run(tx.objectStore('seen')); tx.oncomplete = () => { db.close(); res(r.result); }; tx.onerror = tx.onabort = () => { db.close(); res(); }; });
+  } catch (e) {} // storage blocked: the app still works, it just downloads everything again
+}
+function forget() { Object.assign(SEEN, { hashes: {}, parts: {}, edits: -1, quiet: 0 }); disk('readwrite', s => s.clear()); }
 function unpack(got) {
   const parts = {}, data = { tasks: [], comments: [] };
   for (const p of got.sync) {
@@ -24,20 +33,27 @@ async function load() {
   const before = edits;
   if (jobs.length) return;
   try {
-    // everything again after your own changes, and about every 5 minutes, as a safety net
-    const full = !S || edits !== SEEN.edits || SEEN.quiet >= 9;
-    const got = await api('list', { have: full ? {} : SEEN.hashes });
+    if (!SEEN.restored) {
+      const kept = await disk('readonly', s => s.get('last'));
+      if (kept) Object.assign(SEEN, { hashes: kept.hashes, parts: kept.parts });
+      SEEN.restored = true;
+    }
+    // redraw from the server's data after opening, after your own changes, and about every 5 minutes as a safety net
+    const redraw = !S || edits !== SEEN.edits || SEEN.quiet >= 9;
+    const got = await api('list', { have: SEEN.hashes });
     if (before !== edits || !token || document.querySelector('.tedit')) return; // you changed something meanwhile
     let data = got, seen = null, same = false;
     if (got.sync) {
       seen = unpack(got);
       if (!seen) { SEEN.edits = -1; return; } // something is missing: the next round loads everything
       data = seen.data;
-      same = !full && !Object.keys(got.changed).length && got.sync.length === Object.keys(SEEN.parts).length;
+      const stored = Object.keys(got.changed).length || got.sync.length !== Object.keys(SEEN.parts).length;
+      same = !redraw && !stored;
+      if (stored) disk('readwrite', s => s.put({ hashes: got.hashes, parts: seen.parts }, 'last'));
     }
     if (owner && owner !== data.me.email) jobs = [];
     if (!data.comments || !data.clients) throw new Error('The backend is out of date. Deploy the new Code.gs as a new version.');
-    if (seen) Object.assign(SEEN, { hashes: got.hashes, parts: seen.parts, edits: before, quiet: full ? 0 : SEEN.quiet + 1 });
+    if (seen) Object.assign(SEEN, { hashes: got.hashes, parts: seen.parts, edits: before, quiet: redraw ? 0 : SEEN.quiet + 1 });
     if (!same) { S = data; keepBig(); owner = S.me.email; keep(); render(); } // nothing new: the screen is left alone
     $('msg').textContent = '';
   } catch (e) {

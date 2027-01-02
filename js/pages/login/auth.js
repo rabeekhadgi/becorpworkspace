@@ -49,7 +49,7 @@ function start() {
 function noAccess(jwt) {
   let email = '';
   try { email = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || ''; } catch (e) {}
-  S = null; jobs = []; localStorage.removeItem('bw:data');
+  S = null; jobs = []; localStorage.removeItem('bw:data'); forget();
   document.documentElement.classList.remove('boot');
   history.replaceState(null, '', BASE + location.search);
   signIn(); // puts the sign-in page and a fresh Google button behind the popup
