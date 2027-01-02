@@ -63,6 +63,33 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('focusin', e => { if (e.target.tagName === 'INPUT' && e.target.closest(FORM_BOXES)) e.target.enterKeyHint = 'next'; }); // phone keyboards show "Next"
 addEventListener('beforeunload', e => { if (jobs.length || BIGS.size) e.preventDefault(); });
-const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !(page === 'help' && (HD.text || HD.files.length)) && !document.querySelector('.dragging, .selpop:not([hidden]), .datepop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
-setInterval(sync, 30000);
-document.addEventListener('visibilitychange', sync);
+// The doorbell: Firebase holds only the time of the last change. When it moves, the app asks Apps Script what changed
+const BELL = 'https://becorp-workspace-rabi-default-rtdb.asia-southeast1.firebasedatabase.app/v.json';
+let bell = null, rung, syncDue = false, syncing = false, askedAt = Date.now();
+const canSync = () => token && S && !document.hidden && !$('dlg').open && !$('lb').open && !(page === 'help' && (HD.text || HD.files.length)) && !document.querySelector('.dragging, .selpop:not([hidden]), .datepop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName);
+async function sync() {
+  if (syncing || !canSync()) return; // a waiting change is picked up a few seconds later
+  syncing = true; askedAt = Date.now();
+  const wasDue = syncDue; syncDue = false;
+  let ok = false;
+  try { ok = await load(); } finally { syncing = false; if (!ok && wasDue) syncDue = true; }
+  if (ok && syncDue) setTimeout(sync, 1000); // it rang again while loading
+}
+// listens only while the app is on screen
+function listen() {
+  if (document.hidden || !token) { if (bell) bell.close(); bell = null; return; }
+  if (bell && bell.readyState !== 2) return;
+  bell = new EventSource(BELL);
+  bell.addEventListener('put', ev => {
+    const v = JSON.parse(ev.data).data;
+    if (rung !== undefined && v !== rung) { syncDue = true; sync(); }
+    rung = v;
+  });
+}
+// without the doorbell it checks every 30 seconds as before; with it, only every 5 minutes as a backup
+setInterval(() => {
+  listen();
+  const age = Date.now() - askedAt;
+  if ((syncDue && age >= 5000) || age >= (bell && bell.readyState === 1 ? 300000 : 30000)) sync();
+}, 3000);
+document.addEventListener('visibilitychange', () => { listen(); sync(); });

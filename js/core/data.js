@@ -56,6 +56,7 @@ async function load() {
     if (seen) Object.assign(SEEN, { hashes: got.hashes, parts: seen.parts, edits: before, quiet: redraw ? 0 : SEEN.quiet + 1 });
     if (!same) { S = data; keepBig(); owner = S.me.email; keep(); render(); } // nothing new: the screen is left alone
     $('msg').textContent = '';
+    return true;
   } catch (e) {
     if (e.message === 'SIGN_IN') signIn();
     else if (!S && /not a member/.test(e.message)) noAccess(token);
