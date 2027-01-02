@@ -1,23 +1,24 @@
+/* laid out like the other sub pages: no top search bar, no bottom bar */
+body[data-view=guide] .top{display:none}
+body:not(.out)[data-view=guide] .rail{display:none}
+body:not(.out)[data-view=guide] main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .gdlead{color:var(--mute);margin:0 0 4px}
 .gdlist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.gdlesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;border:1px solid var(--line);border-radius:var(--bend);background:var(--card);text-align:left;font-size:14px}
-.gdlesson span{font-size:12px;color:var(--text)}.gdlesson.gdsoon{opacity:.55}.gdlesson.gdsoon span{color:var(--mute)}
-@media(hover:hover){button.gdlesson:hover{border-color:var(--lift-line);transform:translateY(-1px);box-shadow:var(--lift-shadow)}}
-.gd{max-width:480px;margin:0 auto;display:grid;gap:12px}.gdall{justify-self:start}
-.gdstage{position:relative;height:350px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--bg);font-size:12.5px;user-select:none}
-.gdtabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line)}.gdtabs span{padding:3px 10px;border-radius:99px;color:var(--mute)}.gdtabs .on{background:var(--tint);color:var(--text)}
-.gdboard{padding:12px;display:grid;gap:10px}.gdbar{display:flex;justify-content:space-between;align-items:center;font-size:15px}
-.gdnew,.gdsave{background:var(--fold);color:#fff;border-radius:var(--d);padding:5px 12px}
-.gdcard{display:none;padding:10px 12px;border:1px solid var(--line);border-radius:var(--bend);background:var(--card)}.gdcard small{display:block;color:var(--mute)}.done .gdcard{display:block}
-.gdform{position:absolute;inset:44px 0 0;display:grid;align-content:start;gap:7px;padding:12px 14px;background:var(--card);transform:translateY(105%);transition:transform .35s var(--ease)}.form .gdform{transform:none}
-.gdf small{display:block;color:var(--mute);font-size:11px}.gdf span{display:block;height:28px;padding:4px 9px;border:1px solid var(--line);border-radius:8px}
-.gdsave{justify-self:start}
-.gdstage .hot:not(span){border-color:var(--brand)}.gdstage .gdf.hot span{border-color:var(--brand);box-shadow:0 0 0 3px var(--tint)}.gdstage span.hot{box-shadow:0 0 0 3px var(--tint),0 0 0 4px var(--brand)}
-.gddot{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#b8250766;border:2px solid #fff;box-shadow:0 2px 8px #0006;transition:transform .6s var(--ease);pointer-events:none}
-.gddot.tap::after{content:"";position:absolute;inset:-2px;border:2px solid var(--brand);border-radius:50%;opacity:0;animation:gdtap .6s .6s 2}
-@keyframes gdtap{from{opacity:1}to{transform:scale(2.4);opacity:0}}
-.gdsay{display:flex;gap:10px;align-items:center;min-height:48px;margin:0;font-size:16px}.gdsay>span{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--text);font-size:13px}
-.gdctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.gdctl button{height:38px}.gdctl button:disabled{opacity:.4}
-.gddots{display:flex;justify-content:center;gap:6px}.gddots button{width:9px;height:9px;padding:0;border:0;border-radius:99px;background:var(--line)}.gddots .on{width:22px;background:var(--brand)}
-.gdtips{border-top:1px solid var(--line);padding-top:12px}.gdtips h3{font-size:15px}.gdtips p{margin:8px 0 0}
-@media(prefers-reduced-motion:reduce){.gddot,.gdform{transition:none}.gddot.tap::after{animation:none}}
+.gdlesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border:1px solid var(--line);border-radius:var(--bend);background:var(--card);text-align:left;font-size:14px}
+.gdlesson small{color:var(--mute);white-space:nowrap}
+@media(hover:hover){.gdlesson:hover{border-color:var(--lift-line);transform:translateY(-1px);box-shadow:var(--lift-shadow)}}
+.gd{display:grid;gap:10px;justify-items:center}
+.gdsay{display:flex;gap:10px;align-items:center;min-height:48px;margin:0;font-size:16px;width:100%;max-width:390px}.gdsay span{padding:2px 9px;border-radius:99px;background:var(--tint);color:var(--text);font-size:12px}
+.gdphone{overflow:hidden;border-radius:22px;box-shadow:0 0 0 1px var(--line),var(--lift-shadow)}
+.gdphone iframe{width:390px;height:700px;border:0;transform-origin:0 0;pointer-events:none;background:var(--bg)}
+.gdbar,.gdctl{width:100%;max-width:390px}.gdbar{height:4px;border-radius:9px;background:var(--line)}.gdbar i{display:block;height:100%;border-radius:9px;background:var(--brand);transition:width .5s}
+.gdctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.gdctl button{height:38px;justify-content:center}
+/* used inside the lesson's own screen */
+#gform dialog[open]{position:fixed;inset:30px 0 0;display:flex;flex-direction:column;width:100%;max-width:none;height:auto;max-height:none;margin:0;z-index:40;box-shadow:0 0 0 100vmax #0007;animation:gup .4s var(--ease)}
+#gform .db{flex:1;overflow:auto}#gform dialog:not(.post) .gpost{display:none}
+@keyframes gup{from{transform:translateY(60%);opacity:0}}
+#gdot{position:fixed;left:-13px;top:-13px;z-index:60;width:26px;height:26px;border-radius:50%;background:#b8250759;border:2px solid #fff;box-shadow:0 2px 10px #0008;transform:translate(195px,600px);transition:transform .7s cubic-bezier(.4,0,.2,1),scale .2s}
+#gdot.down{scale:.65}
+.ghot{outline:2px solid var(--brand)!important;outline-offset:2px;box-shadow:0 0 0 6px var(--tint)!important}
+.gpop{position:fixed;z-index:50;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:var(--lift-shadow);animation:gup .2s}.gpop div{padding:7px 10px;border-radius:7px}.gpop .sel{background:var(--tint);color:var(--text)}
+#gform dialog[open]{background:var(--card);color:var(--ink)}#gform select,#gform input{width:100%}#gform .db{background:var(--card)}
