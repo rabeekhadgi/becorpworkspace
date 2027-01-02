@@ -88,7 +88,7 @@ function uploaded(taskId, tmp, f, r) {
   const t = S && S.tasks.find(x => x.id === taskId); if (!t) return;
   const still = JSON.parse(t.files || '[]').filter(x => x.uploading && x.id !== tmp);
   t.files = JSON.stringify(JSON.parse(r.files).concat(still)); keep();
-  const last = JSON.parse(r.files).pop();
+  const last = JSON.parse(r.files).find(x => x.id === r.id); // uploads can finish in any order
   if (last) { blobs.set(last.id, Promise.resolve({ url: f.url, type: f.type })); if (f.blob.size <= BIG) idbSet(last.id, f.blob); }
   if (last) finishBar(tmp, last.id);
   if ($('dlg').open && $('dlg').dataset.id === taskId && live.files) live.files();

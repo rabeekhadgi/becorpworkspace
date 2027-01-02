@@ -125,15 +125,13 @@ function openTask(t) {
   async function addFiles(list) {
     for (const f of list) {
       const p = await prep(f);
-      const big = p.blob.size > BIG;
       const id = crypto.randomUUID(), item = { id, name: p.name, type: p.type, data: p.data, size: p.blob.size, blob: p.blob, url: URL.createObjectURL(p.blob) };
       if (isNew) pending.files.push(item);
       else {
         const c = cur(); locals['tmp-' + id] = { url: item.url, type: p.type };
         c.files = JSON.stringify(JSON.parse(c.files || '[]').concat({ id: 'tmp-' + id, name: p.name, uploading: true })); keep();
         track('tmp-' + id, p.blob.size);
-        if (big) queueBig(c.id, 'tmp-' + id, item);
-        else queue('upload', { taskId: c.id, name: p.name, type: p.type, data: p.data }, r => uploaded(c.id, 'tmp-' + id, item, r));
+        queueBig(c.id, 'tmp-' + id, item);
       }
       paintFiles();
       const row = $('files'); if (row) row.scrollLeft = row.scrollWidth; // bring the new file into view
@@ -200,7 +198,7 @@ function openTask(t) {
     change('save', { ...data, id: c.id, isNew, was: isNew ? undefined : was });
     if (isNew) { // comments and files follow the save, in order
       pending.comments.forEach(x => queue('comment', { id: x.id, taskId: t.id, text: x.text }));
-      pending.files.forEach(f => f.size > BIG ? queueBig(t.id, 'tmp-' + f.id, f) : queue('upload', { taskId: t.id, name: f.name, type: f.type, data: f.data }, r => uploaded(t.id, 'tmp-' + f.id, f, r)));
+      pending.files.forEach(f => queueBig(t.id, 'tmp-' + f.id, f));
     }
   };
   if ($('del')) $('del').onclick = () => { $('confirm').hidden = false; $('del').hidden = true; $('confirm').scrollIntoView({ block: 'nearest' }); };

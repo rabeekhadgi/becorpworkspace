@@ -1,6 +1,5 @@
-// Attachments over 5 MB travel in 5 MB pieces (server side: apps-script/BigFiles.gs)
+// Uploads go straight from this device to Google Drive. Downloads over 5 MB travel in 5 MB pieces (server side: BigFiles.gs)
 const BIG = 5 * 1024 * 1024, BIGS = new Map();
-let bigChain = Promise.resolve();
 async function retry(action, data) {
   for (let n = 1; ; n++) {
     try { return await api(action, data); }
@@ -18,17 +17,55 @@ function keepBig() {
   });
 }
 const queueBig = (taskId, tmp, item) => { BIGS.set(tmp, { taskId, name: item.name, pct: 0 }); queue('big', { taskId, tmp, item }); };
-// one upload at a time, outside the save queue, so other changes are not held up
+const pause = ms => new Promise(r => setTimeout(r, ms));
+function put(url, body, range, progress) {
+  return new Promise(res => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', url);
+    if (range) x.setRequestHeader('Content-Range', range);
+    if (progress) x.upload.onprogress = e => progress(e.loaded);
+    x.onloadend = () => res(x);
+    x.send(body);
+  });
+}
+// sends the whole file in one go; after a dropped connection it carries on from what Drive already has
+async function toDrive(url, blob, progress) {
+  const size = blob.size, done = x => x.status === 200 || x.status === 201;
+  for (let n = 0; n < 6; n++) {
+    let at = 0;
+    if (n) {
+      await pause(3000 * n);
+      const s = await put(url, null, `bytes */${size}`);
+      if (done(s)) return JSON.parse(s.responseText).id;
+      if (s.status === 308) at = Number((/-(\d+)$/.exec(s.getResponseHeader('Range') || '') || [0, -1])[1]) + 1;
+      else if (s.status >= 400 && s.status < 500) break;
+    }
+    const x = await put(url, at ? blob.slice(at) : blob, n ? `bytes ${at}-${size - 1}/${size}` : '', sent => progress(at + sent));
+    if (done(x)) return JSON.parse(x.responseText).id;
+  }
+  throw new Error('Drive did not accept the file.');
+}
+// the file is already in Drive here, so keep trying to record it
+async function record(data) {
+  for (let n = 1; ; n++) {
+    try { return await api('uploadDone', data); }
+    catch (e) { if (n > 4 || e.message === 'SIGN_IN') throw e; await pause(3000 * n); }
+  }
+}
+// up to three uploads at a time, outside the save queue, so other changes are not held up
+const lanes = [Promise.resolve(), Promise.resolve(), Promise.resolve()];
+let lane = 0;
 function sendBig({ taskId, tmp, item }) {
-  bigChain = bigChain.then(async () => {
+  const i = lane++ % lanes.length;
+  lanes[i] = lanes[i].then(async () => {
     try {
-      const { uid } = await retry('uploadStart', { taskId, name: item.name, type: item.type, size: item.size });
-      let r;
-      for (let at = 0; at < item.size; at += BIG) {
-        const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(',')[1]); fr.onerror = rej; fr.readAsDataURL(item.blob.slice(at, at + BIG)); });
-        r = await retry('uploadChunk', { uid, start: at, data });
-        BIGS.get(tmp).pct = Math.min(99, Math.round((at + BIG) / item.size * 100)); keepBig();
-      }
+      const { uid, url } = await retry('uploadStart', { taskId, name: item.name, type: item.type, size: item.size });
+      if (!url) throw new Error('Update the Apps Script deployment.');
+      const fileId = await toDrive(url, item.blob, sent => {
+        const u = BIGS.get(tmp), pct = Math.min(99, Math.round(sent / item.size * 100));
+        if (u && pct !== u.pct) { u.pct = pct; keepBig(); }
+      });
+      const r = await record({ uid, fileId });
       BIGS.delete(tmp); uploaded(taskId, tmp, item, r);
     } catch (e) {
       BIGS.delete(tmp); toast(`${item.name} could not be uploaded.`); console.warn(e.message);
