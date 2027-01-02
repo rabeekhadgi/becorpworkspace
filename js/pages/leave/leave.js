@@ -88,12 +88,17 @@ const lvApproverNames = () => ((lvD() || {}).approvers || []).map(a => a.name).j
 const lvNewId = () => (crypto.randomUUID ? crypto.randomUUID() : 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
 
 // ---------- the page ----------
+// days already approved this fiscal year, whatever the person's employment was then
+const lvTaken = b => `${plural(b.Casual.used, 'casual day')} and ${plural(b.Sick.used, 'sick day')} taken this year`;
+const lvMonthLeft = email => Math.max(0, 1 - lvMonthDays(email, today().slice(0, 7)));
+function lvProbCard(email, b) {
+  const used = 1 - lvMonthLeft(email), unpaid = b.Casual.unpaid + b.Sick.unpaid;
+  return `<div class="lvc"><small>Probation leave <em class="lvprob">Probation</em></small><b class="lvbig">${1 - used}<span> left this month</span></b><div class="track"><i style="width:${used * 100}%"></i></div>`
+    + `<small>${used} of 1 used or waiting this month</small><small>${lvTaken(b)}${unpaid ? ` · <em>${unpaid} unpaid</em>` : ''}</small></div>`;
+}
 function lvBalances(b) {
   const me = S.me.email;
-  if (!lvProb(me)) return lvBalanceCard('Casual', b) + lvBalanceCard('Sick', b);
-  const used = lvMonthDays(me, today().slice(0, 7)), unpaid = b.Casual.unpaid + b.Sick.unpaid;
-  return `<div class="lvc"><small>Probation leave <em class="lvprob">Probation</em></small><b class="lvbig">${Math.max(0, 1 - used)}<span> left this month</span></b><div class="track"><i style="width:${Math.min(1, used) * 100}%"></i></div>`
-    + `<small>${Math.min(1, used)} of 1 used · Casual or Sick${unpaid ? ` · <em>${unpaid} unpaid</em>` : ''}</small></div>`;
+  return lvProb(me) ? lvProbCard(me, b) : lvBalanceCard('Casual', b) + lvBalanceCard('Sick', b);
 }
 function lvBalanceCard(t, b) {
   const lim = b[t].limit, u = b[t].used, p = b[t].pending, left = lvLeft(b, t), pct = Math.min(100, Math.round((u + p) / (lim || 1) * 100));
@@ -114,7 +119,7 @@ function lvRow(r) {
 function lvTeamHtml(fy) {
   const rows = S.members.map(m => {
     const b = lvBal(m.email, fy.label), un = Object.keys(LVT).reduce((s, t) => s + b[t].unpaid, 0);
-    return `<div class="lvtr">${avatar(m.email)}<b>${esc(m.name)}${lvProb(m.email) ? ' <em class="lvprob">Probation</em>' : ''}</b><span>${lvLeft(b, 'Casual')}<small>Casual left</small></span><span>${lvLeft(b, 'Sick')}<small>Sick left</small></span><span class="${un ? 'lvbad' : ''}">${un}<small>Unpaid</small></span></div>`;
+    return `<div class="lvtr">${avatar(m.email)}<b>${esc(m.name)}${lvProb(m.email) ? ' <em class="lvprob">Probation</em>' : ''}</b>${lvProb(m.email) ? `<span>${lvMonthLeft(m.email)}<small>Left this month</small></span><span>${b.Casual.used + b.Sick.used}<small>Taken this year</small></span>` : `<span>${lvLeft(b, 'Casual')}<small>Casual left</small></span><span>${lvLeft(b, 'Sick')}<small>Sick left</small></span>`}<span class="${un ? 'lvbad' : ''}">${un}<small>Unpaid</small></span></div>`;
   }).join('');
   return `<h3 class="mgrp">Team balances</h3><div class="lvteam">${rows}</div>`;
 }
@@ -168,6 +173,7 @@ function lvDetailHtml(r) {
       <div class="lvdsum"><span>Days of leave</span><b>${r.days}</b></div>
       ${r.unpaid ? `<div class="lvdsum lvbad"><span>Unpaid, deducted from salary</span><b>${r.unpaid}</b></div>` : ''}</div>
     ${r.reason ? sec('Reason', `<p class="lvdtext">${esc(r.reason)}</p>`) : ''}
+    ${decide && b && (LVT[r.type] || {}).limit && lvProb(r.requester) ? sec('Leave balance', lvProbCard(r.requester, b)) : ''}
     ${decide && b && lim ? sec(esc(r.type) + ' leave balance', `<div class="lvdtext"><b>${lvLeft(b, r.type)}</b> left of ${lim} this year<div class="track"><i style="width:${Math.min(100, b[r.type].used / lim * 100)}%"></i></div></div>`) : ''}
     ${also.length ? sec('Also off at the same time', `<div class="lvteam">${also.map(x => `<div class="lvtr">${avatar(x.requester)}<b>${esc(name(x.requester))}</b><small>${esc(lvSpan(x))}</small></div>`).join('')}</div>`) : ''}
     ${!pending ? sec(esc(r.status) + ' by', `<div class="lvteam"><div class="lvtr">${avatar(r.decidedBy)}<b>${esc(name(r.decidedBy))}</b><small>${r.decidedAt ? esc(fmtAt(r.decidedAt)) : ''}</small></div></div>`) : ''}

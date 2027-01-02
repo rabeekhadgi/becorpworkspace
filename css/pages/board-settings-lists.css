@@ -32,17 +32,15 @@
 .card .cdel svg{width:12px;height:12px}
 @media(hover:hover){@media(hover:hover){.card .cdel:hover{color:var(--text);background:var(--tint);border-color:color-mix(in srgb,var(--brand) 70%,var(--line))}}@media(hover:hover){.card .cpen:hover{color:var(--text);background:var(--tint);border-color:color-mix(in srgb,var(--brand) 70%,var(--line))}}}
 
-/* Team: one calm row per member; the opened row holds every setting */
-.clist:has(.mv2){max-height:none}
+/* Team: one row per member; the opened row holds every setting. Buttons keep the app's usual sizes */
+.clist:has(.mv2){max-height:calc(5 * 61px)}.clist:has(.tedit){max-height:none}
 .clist .mrow.mv2{height:auto;min-height:60px;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .mwho{min-width:0;display:grid}.mrow.mv2>span.mwho{flex:1 1 0}.mwho>span{display:flex;gap:8px;align-items:center;min-width:0}.mwho b,.mwho small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mrow.mv2 .icon{margin:0;width:40px;height:40px}.mrow.mv2>span.mgap{flex:none;width:40px}
+.mrow.mv2 .icon{margin:0;flex:none}.mrow.mv2 .mgap{visibility:hidden}
 .myou,.lvprob{font-style:normal;font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;white-space:nowrap}.myou{background:var(--tint);color:var(--text)}.lvprob{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
 .clist .mrow.mv2.tedit{display:grid;gap:14px;padding:14px;margin:8px 0;border:1px solid var(--line);border-radius:var(--bend)}
-.mhead{display:flex;gap:12px;align-items:center}
-.mgrid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.mfld{display:grid;gap:5px;font-size:12px;color:var(--mute);justify-items:start}.mfld input{width:100%;height:40px}
-.mfoot{display:flex;flex-wrap:wrap;gap:8px}.mfoot>span{flex:1}.mfoot button{height:40px;padding:0 16px}.mfoot .mdanger{color:var(--text)}
-@media(max-width:760px){.mfoot{display:grid;grid-template-columns:1fr 1fr}.mfoot>span{display:none}.mfoot>:first-child:nth-last-child(4){grid-column:1/-1}}
-.mfoot button.main{background:var(--fold);color:#fff;border-color:transparent;justify-content:center}
-@media(max-width:760px){.bar.inv{display:grid;grid-template-columns:1fr;gap:8px}.bar.inv>*,.bar.inv input{width:100%;min-width:0;height:44px}.bar.inv>button{justify-content:center}}
+.mhead{display:flex;gap:12px;align-items:center}.mhead b{flex:1}
+.mgrid4{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:10px;align-items:end}
+.mfld{display:grid;gap:5px;font-size:12px;color:var(--mute);justify-items:start}.mfld input{width:100%}
+.mfoot{display:flex;justify-content:flex-end;gap:8px}.mfoot .mdanger{margin-right:auto}
+@media(max-width:900px){.mgrid4{grid-template-columns:1fr}}

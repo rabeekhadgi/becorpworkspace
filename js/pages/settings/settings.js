@@ -9,7 +9,7 @@ const isAdmin = m => m.role === 'Admin' || m.role === 'Super Admin';
 function memberRow(m) {
   const me = m.email === S.me.email, can = !me && (S.me.role === 'Super Admin' || m.role === 'Member');
   return `<div class="bar mrow mv2">${avatar(m.email)}<span class="mwho"><span><b>${esc(m.name)}</b>${me ? '<em class="myou">You</em>' : ''}${m.employment === 'Probation' ? '<em class="lvprob">Probation</em>' : ''}</span><small class="un">${esc(m.role)} · ${esc(m.email)}</small></span>`
-    + (can ? `<button type="button" class="icon" data-medit="${esc(m.email)}" title="Edit" aria-label="Edit ${esc(m.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button>` : '<span class="mgap"></span>') + '</div>';
+    + (can ? `<button type="button" class="icon" data-medit="${esc(m.email)}" title="Edit" aria-label="Edit ${esc(m.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button>` : `<button type="button" class="icon mgap" disabled aria-hidden="true">${icon('')}</button>`) + '</div>';
 }
 function settings() {
   const admin = isAdmin(S.me);

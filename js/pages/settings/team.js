@@ -9,11 +9,13 @@ function editMember(b) {
   row.dataset.was = row.innerHTML; row.dataset.email = m.email; row.classList.add('tedit');
   const field = (key, label) => `<label class="mfld">${label}<input data-mf="${key}" value="${esc(m[key])}" autocomplete="off"></label>`;
   const type = m.employment === 'Probation' ? 'Probation' : 'Regular';
-  row.innerHTML = `<div class="mhead">${avatar(m.email)}<b>${esc(m.name)}</b></div>`
-    + `<div class="mgrid3">${field('name', 'Name')}${field('username', 'Username')}${field('email', 'Google email')}</div>`
-    + `<div class="mfld">Employment<div class="seg">${['Regular', 'Probation'].map(v => `<button type="button" data-memp="${v}" class="${v === type ? 'on' : ''}" aria-pressed="${v === type}">${v}</button>`).join('')}</div><input type="hidden" data-mf="employment" value="${type}"></div>`
-    + `<div class="mfoot">${S.me.role === 'Super Admin' && m.role !== 'Super Admin' ? `<button type="button" data-role="${esc(m.email)}">${m.role === 'Admin' ? 'Make member' : 'Make admin'}</button>` : ''}<button type="button" class="mdanger" data-drop="${esc(m.email)}">Remove</button>`
-    + `<span></span><button type="button" data-mcancel>Cancel</button><button type="button" class="main" data-msave>Save</button></div>`;
+  const kinds = { Regular: 'M12 11a4 4 0 100-8 4 4 0 000 8zM5 21c0-4 3-6 7-6s7 2 7 6', Probation: 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z' };
+  row.innerHTML = `<div class="mhead">${avatar(m.email)}<b>${esc(m.name)}</b><button type="button" class="icon" data-mcancel title="Close" aria-label="Close">${icon(PATH.x)}</button></div>`
+    + `<div class="mgrid4">${field('name', 'Name')}${field('username', 'Username')}${field('email', 'Google email')}`
+    + `<div class="mfld">Employment<div class="seg">${Object.entries(kinds).map(([v, path]) => `<button type="button" data-memp="${v}" class="${v === type ? 'on' : ''}" aria-pressed="${v === type}">${icon(path)}${v}</button>`).join('')}</div><input type="hidden" data-mf="employment" value="${type}"></div></div>`
+    // the same order as the task panel: delete on the left, the main button last on the right
+    + `<div class="mfoot"><button type="button" class="mdanger" data-drop="${esc(m.email)}">Remove</button>`
+    + `${S.me.role === 'Super Admin' && m.role !== 'Super Admin' ? `<button type="button" data-role="${esc(m.email)}">${m.role === 'Admin' ? 'Make member' : 'Make admin'}</button>` : ''}<button type="button" class="main" data-msave>Save</button></div>`;
   row.querySelector('input').focus();
 }
 document.addEventListener('click', e => {
