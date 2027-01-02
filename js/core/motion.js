@@ -13,7 +13,7 @@ function slide(paint, from) {
   paint();
   view.classList.remove('enter');
   document.documentElement.classList.add('sliding');
-  const list = [...pages(), 'settings', 'shortcuts', 'holidays', 'policies', 'clients', 'leave', 'help', 'calendar', 'guide'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
+  const list = [...pages(), 'settings', 'shortcuts', 'holidays', 'policies', 'clients', 'leave', 'help', 'calendar'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
   const how = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' };
   view.getAnimations().forEach(a => a.cancel());
   view.animate([{ transform: `translateX(${w}px)` }, { transform: 'none' }], how);
