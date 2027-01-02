@@ -1,24 +1,13 @@
-/* laid out like the other sub pages: no top search bar, no bottom bar */
+/* laid out like the other sub pages: no top search bar; the bottom bar goes on phones only, the side menu stays on PC */
 body[data-view=guide] .top{display:none}
-body:not(.out)[data-view=guide] .rail{display:none}
-body:not(.out)[data-view=guide] main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-.gdlead{color:var(--mute);margin:0 0 4px}
-.gdlist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.gdlesson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border:1px solid var(--line);border-radius:var(--bend);background:var(--card);text-align:left;font-size:14px}
-.gdlesson small{color:var(--mute);white-space:nowrap}
-@media(hover:hover){.gdlesson:hover{border-color:var(--lift-line);transform:translateY(-1px);box-shadow:var(--lift-shadow)}}
-.gd{display:grid;gap:10px;justify-items:center}
-.gdsay{display:flex;gap:10px;align-items:center;min-height:48px;margin:0;font-size:16px;width:100%;max-width:390px}.gdsay span{padding:2px 9px;border-radius:99px;background:var(--tint);color:var(--text);font-size:12px}
-.gdphone{overflow:hidden;border-radius:22px;box-shadow:0 0 0 1px var(--line),var(--lift-shadow)}
-.gdphone iframe{width:390px;height:700px;border:0;transform-origin:0 0;pointer-events:none;background:var(--bg)}
-.gdbar,.gdctl{width:100%;max-width:390px}.gdbar{height:4px;border-radius:9px;background:var(--line)}.gdbar i{display:block;height:100%;border-radius:9px;background:var(--brand);transition:width .5s}
-.gdctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.gdctl button{height:38px;justify-content:center}
-/* used inside the lesson's own screen */
-#gform dialog[open]{position:fixed;inset:30px 0 0;display:flex;flex-direction:column;width:100%;max-width:none;height:auto;max-height:none;margin:0;z-index:40;box-shadow:0 0 0 100vmax #0007;animation:gup .4s var(--ease)}
-#gform .db{flex:1;overflow:auto}#gform dialog:not(.post) .gpost{display:none}
-@keyframes gup{from{transform:translateY(60%);opacity:0}}
-#gdot{position:fixed;left:-13px;top:-13px;z-index:60;width:26px;height:26px;border-radius:50%;background:#b8250759;border:2px solid #fff;box-shadow:0 2px 10px #0008;transform:translate(195px,600px);transition:transform .7s cubic-bezier(.4,0,.2,1),scale .2s}
-#gdot.down{scale:.65}
-.ghot{outline:2px solid var(--brand)!important;outline-offset:2px;box-shadow:0 0 0 6px var(--tint)!important}
-.gpop{position:fixed;z-index:50;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:var(--lift-shadow);animation:gup .2s}.gpop div{padding:7px 10px;border-radius:7px}.gpop .sel{background:var(--tint);color:var(--text)}
-#gform dialog[open]{background:var(--card);color:var(--ink)}#gform select,#gform input{width:100%}#gform .db{background:var(--card)}
+@media(max-width:760px){body:not(.out)[data-view=guide] .rail{display:none}body:not(.out)[data-view=guide] main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
+.mtile:disabled{opacity:.5;pointer-events:none}
+.gd{display:grid;gap:12px;justify-items:center}
+.gdsay{display:flex;gap:10px;align-items:center;min-height:52px;margin:0;font-size:16px;width:100%}.gdsay span{padding:2px 9px;border-radius:99px;background:var(--tint);color:var(--text);font-size:12px}
+.gdwin{position:relative;overflow:hidden;border-radius:14px;background:var(--bg);box-shadow:0 0 0 1px var(--line),var(--lift-shadow)}
+.gdwin iframe{border:0;transform-origin:0 0;pointer-events:none;display:block}
+.gdwait{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:var(--card);color:var(--mute)}
+.gddot{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:#b8250759;border:2px solid #fff;box-shadow:0 2px 10px #0008;transform:translate(60px,60px);transition:transform .85s cubic-bezier(.45,0,.2,1),scale .18s;will-change:transform}
+.gddot.down{scale:.6}
+.gdbar{width:100%;height:4px;border-radius:9px;background:var(--line)}.gdbar i{display:block;height:100%;border-radius:9px;background:var(--brand);transition:width .6s}
+.gdctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;max-width:420px}.gdctl button{height:38px;justify-content:center}

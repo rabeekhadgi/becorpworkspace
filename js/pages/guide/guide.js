@@ -1,131 +1,119 @@
-// ---------- App Guide: lessons played on the app's real screens, filled with sample data ----------
-// A step is [words, ...actions]. Actions: go screen, tap, type, pick, point, task/leave (open a form), shut.
-const gdATap = s => ['tap', s], gdAType = (s, v) => ['type', s, v], gdAPick = (s, ...v) => ['pick', s, ...v], gdAAt = s => ['point', s], gdAGo = s => ['go', s];
-const GD_LESSONS = [
-  ['Tasks', 'Create a task', [['This is <b>My Tasks</b>: your work.', gdAGo('mine')], ['Tap <b>New Task</b>.', gdATap('[data-new]'), ['task']], ['Write a short <b>title</b>.', gdAType('#g-title', 'Make a quotation')], ['Pick the <b>client</b>, if it is for one.', gdAPick('#g-client', 'Acme', 'No client')], ['Choose <b>who</b> will do it. This is needed.', gdAPick('#g-who', 'Sita', 'You', 'Ram')], ['Explain the work in <b>Description</b>.', gdAType('#g-desc', 'Send the price list too.')], ['Set how <b>urgent</b> it is.', gdAPick('#g-pri', 'High', 'Low', 'Medium', 'Urgent')], ['Set the <b>Deadline</b>: the last day to finish.', gdAType('#g-due', '8 Jan')], ['Tap <b>Save</b>. Done!', gdATap('#g-save'), ['shut'], gdAGo('team'), gdAAt('.card')]]],
-  ['Tasks', 'Do and finish a task', [['Open <b>My Tasks</b> and find your task.', gdAGo('mine'), gdAAt('.card[data-id="d1"]')], ['Tap the card to open it.', gdATap('.card[data-id="d1"]'), ['task', 'Call the printer']], ['Starting? Set status to <b>In Progress</b>.', gdAPick('#g-status', 'In Progress', 'To Do', 'In Review'), gdATap('#g-save')], ['Finished? Set it to <b>In Review</b>.', gdAPick('#g-status', 'In Review', 'To Do', 'Done'), gdATap('#g-save')], ['Only the <b>reviewer</b> can mark it <b>Done</b>.', gdAAt('#g-rev')], ['Tap <b>Save</b>. Now wait for the review.', gdATap('#g-save'), ['shut']]]],
-  ['Tasks', 'Review a task', [['You are the reviewer of a task <b>In Review</b>.', gdAGo('team'), gdATap('.card[data-id="d2"]'), ['task', 'Design the banner', 'In Review']], ['Check the work, files and comments.', gdAAt('#g-files')], ['Good work? Choose <b>Done</b>.', gdAPick('#g-status', 'Done', 'In Progress')], ['Needs changes? Choose <b>In Progress</b> instead.', gdAPick('#g-status', 'In Progress', 'Done')], ['Say what to fix in a <b>comment</b>.', gdAType('#g-cmt', '@sita please make the logo bigger'), gdATap('#g-post')], ['Tap <b>Save</b>.', gdATap('#g-save'), ['shut']]]],
-  ['Tasks', 'Files and comments', [['Open any task.', gdAGo('mine'), gdATap('.card'), ['task', 'Call the printer']], ['Tap <b>Add file</b> to attach a photo or document.', gdATap('#g-add'), gdAType('#g-files', 'quotation.pdf')], ['Write a comment below.', gdAType('#g-cmt', 'Draft is attached.')], ['Type <b>@</b> and a name to tell that person.', gdAType('#g-cmt', '@ram please check')], ['Send the comment.', gdATap('#g-post')]]],
-  ['Posts and calendar', 'Make a post', [['A social media post is also a task.', gdAGo('mine'), gdATap('[data-new]'), ['task']], ['Choose <b>Posting</b>.', gdATap('#g-posting')], ['Add title, client and who will make it.', gdAType('#g-title', 'New Year post'), gdAPick('#g-client', 'Acme'), gdAPick('#g-who', 'Sita')], ['<b>Post date</b> is needed. It cannot be before the deadline.', gdAType('#g-on', '10 Jan')], ['The <b>reviewer</b> checks it. The <b>publisher</b> posts it.', gdAAt('#g-rev'), gdAAt('#g-pub')], ['After review, the reviewer chooses <b>Approved</b>.', gdAPick('#g-status', 'Approved', 'In Review')], ['Set it to go out later? Choose <b>Scheduled</b>.', gdATap('#g-sched')], ['Once it is live, the publisher marks it <b>Done</b>.', gdAPick('#g-status', 'Done', 'Approved'), gdATap('#g-save'), ['shut']]]],
-  ['Posts and calendar', 'Calendar and tags', [['The <b>Content Calendar</b> shows posts by date.', gdAGo('calendar'), gdAAt('.calday:has(.calchip)')], ['The colours show how far each post is.', gdAAt('.callegend')], ['Tap a day to see its posts.', gdATap('.calday:has(.calchip)')], ['See the month’s totals in <b>Monthly progress</b>.', gdAAt('[data-cal-tab=prog]')], ['Type <b>/extra</b> in a description for extra work. It shows purple.', ['task', 'Festival post', 'To Do', 1], gdAType('#g-desc', '/extra')], ['Use <b>/daily</b> or <b>/weekly</b> to tag those posts the same way.', gdAType('#g-desc', '/weekly'), ['shut']]]],
-  ['Clients', 'Find client details', [['Open <b>More</b>.', gdAGo('more'), gdATap('[data-go=clients]')], ['Here is every client.', gdAGo('clients'), gdAAt('.cdc')], ['Tap a client to see contacts, links and brand details.', gdATap('.cdc')]]],
-  ['Leave and holidays', 'Ask for leave', [['Open <b>More</b>, then <b>Leave</b>.', gdAGo('more'), gdATap('[data-go=leave]'), gdAGo('leave')], ['Tap the button to request leave.', gdATap('[data-lv-new]'), ['leave']], ['Choose the <b>type of leave</b>.', gdAPick('#g-type', 'Casual', 'Sick')], ['Pick the <b>dates</b>.', gdAType('#g-from', '12 Jan'), gdAType('#g-to', '13 Jan')], ['Write the <b>reason</b>.', gdAType('#g-reason', 'Family function')], ['Tap <b>Send request</b>.', gdATap('#g-save'), ['shut']], ['Check here if it is pending, approved or rejected.', gdAAt('.lvrow')]]],
-  ['Leave and holidays', 'See holidays', [['Open <b>More</b>, then <b>Holidays</b>.', gdAGo('more'), gdATap('[data-go=holidays]')], ['All holidays are listed with their dates.', gdAGo('holidays'), gdAAt('.hrow')]]],
-  ['Staying updated', 'Notifications and search', [['Open <b>Notifications</b> to see what needs you.', gdAGo('mine'), gdAAt('[data-page=notes]')], ['Looking for something? Use the <b>search bar</b>.', gdAAt('#gq'), gdAType('#gq', 'quotation')], ['On <b>More</b>, search finds pages too.', gdAGo('more'), gdAAt('#mq, .mtile')]]],
-  ['Help and rules', 'Policies and Feedback Hub', [['Company rules are in <b>Policies</b>.', gdAGo('more'), gdAAt('[data-go=policies]')], ['Found a problem or have an idea? Open <b>Feedback Hub</b>.', gdATap('[data-go=help]'), gdAGo('help')], ['Write it there and send it.', gdAAt('textarea')]]]
+// ---------- App Guide: lessons that drive the real app, opened in a practice frame with sample data ----------
+// A step is [words, ...actions]: ['tap', what], ['type', what, text], ['pick', dropdown, choice], ['point', what]
+const gdT = s => ['tap', s], gdW = (s, v) => ['type', s, v], gdP = (s, v) => ['pick', s, v], gdA = s => ['point', s];
+const gdOpen = id => gdT(`.card[data-id="${id}"]`), gdSave = gdT('#save'), gdPage = p => gdT(`[data-page="${p}"]`), gdFill = [gdW('#title', 'Make a quotation'), gdP('#assignee', 'Sita')];
+const GD_TASKS = [
+  ['Start here', [
+    ['Find your tasks', 'Where your work lives', [['<b>My Tasks</b> shows the work that is yours.', gdPage('mine')], ['Each card is one task. It shows title, client and deadline.', gdA('.card[data-id="t1"]')], ['A <b>red</b> date means it is late.', gdA('.card[data-id="t3"] .cstat')], ['<b>Team Board</b> shows everyone’s tasks.', gdPage('team')], ['Columns show how far each task is: To Do to Done.', gdA('.board')]]],
+    ['Find one task fast', 'Filters and search', [['Open <b>Team Board</b>.', gdPage('team')], ['Use the <b>filters</b> to see one person, priority or client.', gdA('.frow')], ['Or type in the <b>search bar</b>.', gdW('#gq', 'banner')]]]]],
+  ['Create', [
+    ['Create a task', 'Every field explained', [['Tap <b>New Task</b>.', gdT('[data-new]')], ['Write a short <b>title</b>.', gdW('#title', 'Make a quotation')], ['Pick a <b>client</b> if it is for one.', gdP('#client', 'Acme')], ['Choose <b>who</b> will do it.', gdP('#assignee', 'Sita')], ['Explain the work here.', gdW('#description', 'Send the price list too.')], ['Set how <b>urgent</b> it is.', gdP('#priority', 'High')], ['<b>Deadline</b> is the last day to finish.', gdA('#due')], ['<b>Reviewer</b> is who checks the work.', gdA('#reviewer')], ['Add photos or documents here.', gdA('.addf')], ['Tap <b>Save</b>. The task is created.', gdSave]]],
+    ['Repeating task', 'Weekly or monthly work', [['Start a new task.', gdT('[data-new]'), ...gdFill], ['In <b>Repeat</b>, choose Weekly or Monthly.', gdP('#repeat', 'Weekly')], ['Tap <b>Save</b>.', gdSave]]],
+    ['If Save does not work', 'Missing details', [['Tap <b>New Task</b>, then Save with nothing filled.', gdT('[data-new]'), gdSave], ['The app asks for a <b>title</b>. Write one.', gdW('#title', 'Make a quotation'), gdSave], ['Now it asks <b>who</b> will do it.', gdP('#assignee', 'Sita')], ['Save again. It works.', gdSave]]]]],
+  ['Do your work', [
+    ['Start and finish', 'To Do to In Review', [['Open your task.', gdPage('mine'), gdOpen('t1')], ['When you start, set <b>In Progress</b>.', gdP('#status', 'In Progress')], ['Save.', gdSave], ['Finished? Open it again.', gdOpen('t1')], ['Set <b>In Review</b> so the reviewer can check.', gdP('#status', 'In Review'), gdSave]]],
+    ['Task from someone else', 'What you can change', [['This task was made by Ram for you.', gdOpen('t3')], ['Greyed fields can only be changed by the creator.', gdA('#priority')], ['You cannot mark it Done yourself. Try it.', gdP('#status', 'Done'), gdSave], ['Choose <b>In Review</b> instead, then save.', gdP('#status', 'In Review'), gdSave]]],
+    ['Comments and mentions', 'Talk inside the task', [['Open a task.', gdOpen('t1')], ['Write your update at the bottom.', gdW('#text', 'Draft is ready.')], ['Send it.', gdT('#post')], ['Type <b>@</b> and a name to tell that person.', gdW('#text', '@ram please check')], ['Send. Ram gets a notification.', gdT('#post')]]]]],
+  ['Review', [
+    ['Approve work', 'When it is good', [['Open a task that is <b>In Review</b>.', gdPage('team'), gdOpen('t2')], ['Check the description, files and comments.', gdA('.addf')], ['All good? Set <b>Done</b>.', gdP('#status', 'Done')], ['Save. The task is finished.', gdSave]]],
+    ['Send work back', 'When it needs changes', [['Open the task in review.', gdPage('team'), gdOpen('t2')], ['Say clearly what to fix.', gdW('#text', '@sita please make the logo bigger'), gdT('#post')], ['Set it back to <b>In Progress</b>.', gdP('#status', 'In Progress')], ['Save. Sita fixes it and sends it again.', gdSave]]]]],
+  ['Change and tidy up', [
+    ['Edit a task', 'Update any detail', [['Tap the card to open it.', gdOpen('t1')], ['Change what you need.', gdW('#title', 'Call the new printer'), gdP('#priority', 'High')], ['Save.', gdSave]]],
+    ['Delete a task', 'Only your own', [['Open a task you created.', gdOpen('t1')], ['Tap <b>Delete task</b>.', gdT('#del')], ['It cannot be undone. Confirm with <b>Delete</b>.', gdT('#erase')]]],
+    ['Close without saving', 'Nothing gets lost by mistake', [['Open a task and change something.', gdOpen('t1'), gdW('#title', 'New title')], ['Tap close.', gdT('#close')], ['The app asks first, so you can keep your changes.', gdA('#ask')]]],
+    ['Old tasks and alerts', 'Archive and notifications', [['Older finished tasks move to <b>Archive</b>.', gdPage('archive')], ['<b>Notifications</b> shows what happened and what needs you.', gdPage('notes')]]]]]
 ];
+const GD_LIST = GD_TASKS.flatMap(g => g[1]);
+const GD_SOON = [['Posts and calendar', 'Posting and dates'], ['Clients', 'Client Directory'], ['Leave and holidays', 'Requests and days off'], ['Policies and Feedback', 'Rules and ideas']];
+const GD_ICON = 'M8 5v14l11-7z';
 
-// Sample data stands in only while a screen is being drawn, so nothing real is read or saved
-function gdData() {
-  const d = n => addDays(today(), n), who = (e, name) => ({ email: e, name, username: name.toLowerCase(), role: 'Member', avatar: '' });
-  const task = (id, title, assignee, status, x = {}) => ({ id, title, assignee, status, creator: 'you@x', createdAt: d(-2) + ' 10:00', due: d(3), priority: 'Medium', client: 'Acme', type: '', description: '', files: '', completedAt: '', postOn: '', sort: '', ...x });
-  return { me: who('you@x', 'You'), members: [who('you@x', 'You'), who('sita@x', 'Sita'), who('ram@x', 'Ram')], former: [], week: d(-6), statuses: S.statuses, priorities: S.priorities, clients: ['Acme'], comments: [], reads: null, help: [],
-    tasks: [task('d1', 'Call the printer', 'you@x', 'To Do'), task('d2', 'Design the banner', 'sita@x', 'In Review'), task('d3', 'Festival post', 'sita@x', 'In Progress', { type: 'Posting', postOn: d(2), due: d(1) })],
-    holidays: [{ id: 'h', bs_year: '2083', bs_month: 'Magh', bs_date: '1', ad_date: d(13), day: 'Friday', name: 'Maghe Sankranti', group: '', applies_to: 'Everyone' }],
-    clientDir: [{ id: 'c', legalName: 'Acme Pvt Ltd', displayName: 'Acme', type: 'Retainer', status: 'Active', contacts: [], links: [], deliverables: [], notes: '', brand: { colors: [], files: [] }, logo: null, targets: {} }],
-    leave: { ...(S.leave || {}), approver: false, approvers: [], requests: [{ id: 'l', requester: 'you@x', type: 'Casual', from: d(10), to: d(11), days: 2, unpaid: 0, reason: 'Family function', status: 'Pending', requestedAt: d(0) + ' 10:00', decidedBy: '', decidedAt: '', note: '', fy: S.leave?.fy?.label, updatedAt: d(0) + ' 10:00' }] } };
-}
-function gdScreen(name) {
-  const real = S, cal = { ...CAL }, pg = page, f = F;
-  try {
-    S = gdData(); page = name; F = { who: '', priority: '', client: '', late: false };
-    if (name === 'mine' || name === 'team') return heading(name === 'mine' ? 'My Tasks' : 'Team Board') + board(S.tasks.filter(t => name === 'team' || t.assignee === S.me.email));
-    if (name === 'calendar') { Object.assign(CAL, { tab: 'cal', m: '', client: '' }); return calendarPage(); }
-    return ({ more: () => heading('More', false) + moreTiles(), clients: clientsPage, leave: leavePage, holidays: holidaysPage, help: helpPage })[name]();
-  } catch (e) { console.warn('SCREEN ' + name + ' ' + e.stack.slice(0, 300)); return heading(name, false); }
-  finally { S = real; page = pg; F = f; Object.assign(CAL, cal); }
-}
-function gdForm(kind, title = '', status = 'To Do', post) {
-  const f = (label, id, v = '') => `<div class="fld"><label>${label}</label><input id="${id}" value="${v}" readonly></div>`, two = (a, b) => `<div class="two">${a}${b}</div>`;
-  const s = (label, id, v) => `<div class="fld"><label>${label}</label><select id="${id}"><option>${v}</option></select></div>`;
-  const seg = (a, b, ida, idb) => `<div class="seg"><button class="on" id="${ida}">${a}</button><button id="${idb}">${b}</button></div>`;
-  const body = kind === 'leave' ? s('Type of leave', 'g-type', 'Choose') + two(f('From', 'g-from'), f('To', 'g-to')) + f('Reason', 'g-reason')
-    : f('Title', 'g-title', title) + `<div class="fld"><label>Type</label>${seg('General', 'Posting', 'g-general', 'g-posting')}</div>` + two(s('Client', 'g-client', title ? 'Acme' : 'No client'), s('Assigned to', 'g-who', title ? 'Sita' : 'No one')) + f('Description', 'g-desc')
-    + two(s('Status', 'g-status', status), s('Priority', 'g-pri', 'Medium')) + f('Deadline', 'g-due') + two(s('Reviewer', 'g-rev', 'You'), `<div class="gpost">${s('Publisher', 'g-pub', 'You')}</div>`)
-    + `<div class="two gpost">${f('Post date', 'g-on')}<div class="fld"><label>Posting</label>${seg('To post', 'Scheduled', 'g-topost', 'g-sched')}</div></div><div class="sech"><h3>Attachments</h3><label class="addf" id="g-add">${icon(PATH.plus)}Add file</label></div>${f('', 'g-files')}<div class="sech"><h3>Comments</h3></div>${two(f('', 'g-cmt'), '<button id="g-post">Post</button>')}`;
-  return `<dialog id="dlg" open class="${post ? 'post' : ''}"><div class="dh"><h2>${kind === 'leave' ? 'Request leave' : title ? 'Task details' : 'New task'}</h2><button class="icon">${icon(PATH.x)}</button></div><div class="db">${body}</div><div class="df"><button class="main" id="g-save">${kind === 'leave' ? 'Send request' : 'Save'}</button></div></dialog>`;
-}
-
-// ---------- The player ----------
-const GD = { n: 0, step: 0, run: 0, paused: false };
+const GD = { n: 0, step: 0, run: 0, paused: false, done: false };
+const gdTile = (name, sub, attr) => `<button type="button" class="mtile" ${attr}><span class="mti">${icon(GD_ICON)}</span><span class="mtx"><b>${name}</b><small>${sub}</small></span></button>`;
 function guidePage() {
   GD.run++;
   const n = history.state?.gd;
-  if (!n) { GD.n = 0; return heading('App Guide', false) + '<p class="gdlead">Short lessons on your own screens, with sample data.</p>' + [...new Set(GD_LESSONS.map(l => l[0]))].map(g => `<h3 class="mgrp">${g}</h3><div class="gdlist">${GD_LESSONS.map((l, i) => l[0] === g ? `<button type="button" class="gdlesson" data-gd="${i + 1}"><b>${l[1]}</b><small>${l[2].length} steps</small></button>` : '').join('')}</div>`).join(''); }
+  if (!n) {
+    GD.n = 0;
+    return heading('App Guide', false) + GD_TASKS.map(([g, list]) => `<h3 class="mgrp">Tasks: ${g}</h3><div class="mgrid">${list.map(l => gdTile(l[0], l[1], `data-gd="${GD_LIST.indexOf(l) + 1}"`)).join('')}</div>`).join('')
+      + `<h3 class="mgrp">Coming soon</h3><div class="mgrid">${GD_SOON.map(([a, b]) => gdTile(a, b, 'disabled')).join('')}</div>`;
+  }
   if (n !== GD.n) Object.assign(GD, { n, step: 0, paused: false });
   setTimeout(gdStart);
-  return heading(GD_LESSONS[n - 1][1], false) + `<div class="gd"><p class="gdsay" aria-live="polite"></p><div class="gdphone" aria-hidden="true"><iframe tabindex="-1" title="Lesson"></iframe></div><div class="gdbar"><i></i></div>
+  return heading(GD_LIST[n - 1][0], false) + `<div class="gd"><p class="gdsay" aria-live="polite"></p><div class="gdwin" aria-hidden="true"><div class="gdwait">Loading…</div><i class="gddot"></i></div><div class="gdbar"><i></i></div>
   <div class="gdctl"><button type="button" data-gdc="prev">Back a step</button><button type="button" class="main" data-gdc="play">Pause</button><button type="button" data-gdc="next">Next step</button></div></div>`;
 }
+const gdLabel = () => { const b = $('view').querySelector('[data-gdc=play]'); if (b) b.textContent = GD.done ? 'Watch again' : GD.paused ? 'Play' : 'Pause'; };
+
 async function gdStart() {
-  const host = $('view').querySelector('.gdphone'); if (!host) return;
-  const run = ++GD.run, steps = GD_LESSONS[GD.n - 1][2], frame = host.firstElementChild;
-  const scale = Math.min(1, host.parentNode.clientWidth / 390, Math.max(420, innerHeight - 250) / 700);
-  host.style.cssText = `width:${390 * scale}px;height:${700 * scale}px`; frame.style.transform = `scale(${scale})`;
-  const doc = frame.contentDocument, css = [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.outerHTML).join('');
-  doc.open(); doc.write(`<!doctype html><html data-theme="${document.documentElement.dataset.theme || ''}"><head>${css}</head><body data-view="mine">${$('nav').outerHTML}<main>${$('top').outerHTML}<div id="view"></div></main><div id="gform"></div><i id="gdot"></i></body></html>`); doc.close();
-  if (!doc.documentElement.dataset.theme) delete doc.documentElement.dataset.theme;
-  doc.getElementById('nav').hidden = false;
-  await Promise.all([...doc.querySelectorAll('link')].map(l => l.sheet || new Promise(r => { l.onload = l.onerror = r; })));
-  const q = s => doc.querySelector(s), dot = q('#gdot'), live = () => run === GD.run && frame.isConnected;
-  let quick = true;
-  const wait = async ms => { if (quick) return; for (let t = 0; live() && (t < ms || GD.paused); t += 50) await new Promise(r => setTimeout(r, 50)); };
-  const go = name => {
-    q('#view').innerHTML = gdScreen(name); doc.body.dataset.view = name;
-    doc.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === name));
-    if (!quick) q('#view').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], 350);
-  };
-  const move = async s => {
-    const el = q(s); if (!el || !live()) return null;
-    el.scrollIntoView({ block: 'center', behavior: quick ? 'instant' : 'smooth' }); await wait(450);
+  const win = $('view').querySelector('.gdwin'); if (!win) return;
+  const run = ++GD.run, steps = GD_LIST[GD.n - 1][2];
+  const [w, h] = innerWidth > 760 ? [1200, 750] : [390, 700], box = win.parentNode.clientWidth;
+  const scale = Math.min(1, box / w, Math.max(380, innerHeight - (w > 760 ? 300 : 250)) / h);
+  win.style.cssText = `width:${w * scale}px;height:${h * scale}px`;
+  win.querySelector('iframe')?.remove();
+  const frame = document.createElement('iframe');
+  Object.assign(frame, { tabIndex: -1, title: 'Lesson', src: BASE + 'my-tasks' });
+  frame.setAttribute('data-guide', ''); frame.style.cssText = `width:${w}px;height:${h}px;transform:scale(${scale})`;
+  const cover = win.querySelector('.gdwait'), dot = win.querySelector('.gddot'); cover.hidden = false; GD.done = false; gdLabel();
+  const live = () => run === GD.run && frame.isConnected, sleep = ms => new Promise(r => setTimeout(r, ms));
+  win.prepend(frame);
+  let doc, tries = 0;
+  do { await sleep(100); doc = frame.contentDocument; } while (live() && ++tries < 150 && !(doc?.readyState === 'complete' && doc.querySelector('.card')));
+  await sleep(500); // lets the app finish its first drawing
+  if (!live()) return;
+  if (!doc?.querySelector('.card')) { cover.textContent = 'Could not load the lesson. Check your connection and try again.'; return; }
+  let quick = GD.step > 0;
+  const wait = async ms => { if (quick) return sleep(30); for (let t = 0; live() && (t < ms || GD.paused); t += 50) await sleep(50); };
+  const seen = el => el && el.getClientRects().length;
+  const find = async sel => { for (let i = 0; i < 20 && live(); i++) { const el = [...doc.querySelectorAll(sel)].find(seen); if (el) return el; await sleep(100); } if (live()) console.warn("GD miss " + sel); return null; };
+  const move = async el => {
+    const before = el.getBoundingClientRect();
+    if (before.top < 60 || before.bottom > h - 80 || before.left < 0 || before.right > w) { el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: quick ? 'instant' : 'smooth' });
+      for (let y = NaN, i = 0; i < 30 && live() && y !== el.getBoundingClientRect().top; i++) { y = el.getBoundingClientRect().top; await sleep(quick ? 20 : 100); } // until scrolling has stopped
+    }
     const r = el.getBoundingClientRect();
-    dot.style.transform = `translate(${r.left + r.width * .6}px, ${r.top + r.height * .6}px)`; await wait(750);
-    return el;
+    dot.style.transform = `translate(${(r.left + Math.min(r.width * .6, r.width - 8)) * scale}px, ${(r.top + r.height * .6) * scale}px)`; await wait(900);
   };
-  const ring = el => { doc.querySelectorAll('.ghot').forEach(x => x.classList.remove('ghot')); el?.classList.add('ghot'); };
-  const press = async el => { if (!el || quick) return; ring(el); dot.classList.add('down'); await wait(220); dot.classList.remove('down'); await wait(200); };
+  const press = async el => { await move(el); if (!quick) { dot.classList.add('down'); await wait(180); dot.classList.remove('down'); await wait(120); } };
+  // a dropdown is drawn as a button beside its hidden <select>
+  const control = async sel => { for (let i = 0; i < 20 && live() && !doc.querySelector(sel); i++) await sleep(100); const el = [...doc.querySelectorAll(sel)].find(seen) || doc.querySelector(sel); if (!el) { if (live()) console.warn('GD miss ' + sel); return null; } return seen(el) && !el.matches('select') ? el : el.parentNode.querySelector('.selbtn, .datebtn, button') || el; };
   const acts = {
-    go,
-    point: async s => { ring(await move(s)); await wait(900); },
-    tap: async s => {
-      const el = await move(s); await press(el); if (!el) return;
-      if (el.parentNode.matches('.seg')) [...el.parentNode.children].forEach(b => b.classList.toggle('on', b === el));
-      if (el.id === 'g-posting') q('#dlg').classList.add('post');
+    point: async sel => { const el = await control(sel); if (!el) return; await move(el); el.classList.add('ghot'); await wait(1400); el.classList.remove('ghot'); },
+    tap: async sel => { const el = await find(sel); if (!el) return; await press(el); if (!live()) return; el.click(); await wait(600); },
+    type: async (sel, text) => {
+      const el = await find(sel); if (!el) return; await press(el); if (!live()) return;
+      const rich = el.isContentEditable;
+      for (let i = quick ? text.length : 1; i <= text.length && live(); i++) { if (rich) el.textContent = text.slice(0, i); else el.value = text.slice(0, i); el.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true })); await wait(55); }
     },
-    type: async (s, text) => { const el = await move(s); await press(el); if (!el) return; for (let i = quick ? text.length : 1; i <= text.length && live(); i++) { el.value = text.slice(0, i); await wait(60); } },
-    pick: async (s, value, ...others) => {
-      const el = await move(s); await press(el); if (!el) return;
-      if (!quick) {
-        const pop = doc.createElement('div'), r = el.getBoundingClientRect(); pop.className = 'gpop';
-        pop.innerHTML = [...others, value].map(v => `<div>${v}</div>`).join('');
-        doc.body.append(pop); pop.style.cssText = `left:${r.left}px;width:${r.width}px;top:${Math.min(r.bottom + 4, 690 - pop.offsetHeight)}px`;
-        await wait(400); const opt = pop.lastChild, o = opt.getBoundingClientRect();
-        dot.style.transform = `translate(${o.left + 40}px, ${o.top + 18}px)`; await wait(700); opt.className = 'sel'; await wait(350); pop.remove();
-      }
-      el.options[0].text = value;
-    },
-    task: (...a) => { q('#gform').innerHTML = gdForm('task', ...a); }, leave: () => { q('#gform').innerHTML = gdForm('leave'); },
-    shut: () => { q('#gform').innerHTML = ''; }
+    pick: async (sel, value) => {
+      const btn = await control(sel); if (!btn) return; await press(btn); btn.click(); await wait(500);
+      const opt = [...doc.querySelectorAll('.selpop:not([hidden]) .opt')].find(o => o.textContent.trim() === value);
+      if (!live()) return;
+      if (opt) { await press(opt); opt.click(); }
+      else { const s = doc.querySelector(sel); s.value = value; s.dispatchEvent(new frame.contentWindow.Event('change', { bubbles: true })); }
+      await wait(400);
+    }
   };
+  doc.head.insertAdjacentHTML('beforeend', '<style>.ghot{outline:3px solid var(--brand)!important;outline-offset:3px}</style>');
   const say = $('view').querySelector('.gdsay'), bar = $('view').querySelector('.gdbar i');
+  const show = i => { say.innerHTML = `<span>${i + 1}/${steps.length}</span><div>${steps[i][0]}</div>`; bar.style.width = 100 * (i + 1) / steps.length + '%'; };
+  const from = GD.step;
   for (let i = 0; i < steps.length && live(); i++) {
-    const [words, ...list] = steps[i];
-    quick = i < GD.step; // steps already seen are rebuilt at once
-    if (!quick) { GD.step = i; say.innerHTML = `<span>${i + 1}/${steps.length}</span><div>${words}</div>`; bar.style.width = 100 * (i + 1) / steps.length + '%'; ring(); }
-    for (const [name, ...args] of list) { if (!live()) return; await acts[name](...args); await wait(250); }
-    await wait(1800);
+    quick = i < from;
+    if (!quick) { GD.step = i; cover.hidden = true; show(i); await wait(700); }
+    for (const [name, ...args] of steps[i].slice(1)) { if (!live()) return; await acts[name](...args); }
+    await wait(1600);
   }
-  if (live()) { GD.paused = true; gdLabel(true); }
+  if (live()) { GD.done = true; gdLabel(); }
 }
-const gdLabel = done => { const b = $('view').querySelector('[data-gdc=play]'); if (b) b.textContent = done ? 'Watch again' : GD.paused ? 'Play' : 'Pause'; };
 $('view').addEventListener('click', e => {
   if (page !== 'guide') return;
   const card = e.target.closest('[data-gd]');
   if (card) { history.pushState({ app: 1, gd: +card.dataset.gd }, '', location.href); GD.n = 0; render(); return scrollTo(0, 0); }
   const b = e.target.closest('[data-gdc]'); if (!b) return;
-  const last = GD_LESSONS[GD.n - 1][2].length - 1, act = b.dataset.gdc;
-  if (act === 'play' && b.textContent !== 'Watch again') { GD.paused = !GD.paused; return gdLabel(); }
+  const last = GD_LIST[GD.n - 1][2].length - 1, act = b.dataset.gdc;
+  if (act === 'play' && !GD.done) { GD.paused = !GD.paused; return gdLabel(); }
   GD.step = act === 'next' ? Math.min(last, GD.step + 1) : act === 'prev' ? Math.max(0, GD.step - 1) : 0;
-  GD.paused = false; gdLabel(); gdStart();
+  GD.paused = false; gdStart();
 });
 if (S && page === 'guide') render();
