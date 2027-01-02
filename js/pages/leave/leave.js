@@ -63,29 +63,21 @@ function lvCount(from, to) {
   return out;
 }
 // Used, pending and unpaid days for one person in one fiscal year
-// Probation: 1 paid day of Casual or Sick per month; afterwards a share for the months left in that year
-const lvProb = email => ((lvD() || {}).probation || {})[email];
-const lvOn = (p, d) => !!(p && d >= p.from && d <= p.until);
-const lvMonth = (start, d) => (Number(d.slice(0, 4)) - Number(start.slice(0, 4))) * 12 + Number(d.slice(5, 7)) - Number(start.slice(5, 7)) - (d.slice(8) < start.slice(8) ? 1 : 0);
-function lvMonthDays(email, month) { // days of that probation month already used or waiting
-  const p = lvProb(email), hol = lvHolSet(); let n = 0;
+// Probation: 1 paid day of Casual or Sick in each calendar month
+const lvProb = email => !!((lvD() || {}).probation || {})[email];
+function lvMonthDays(email, month) { // days of that month ('yyyy-mm') already used or waiting
+  const hol = lvHolSet(); let n = 0;
   lvReqs().forEach(r => {
-    if (r.requester !== email || !(LVT[r.type] || {}).limit || !lvOn(p, r.from) || (r.status !== 'Approved' && r.status !== 'Pending')) return;
-    for (let d = r.from; d <= r.to; d = addDays(d, 1)) if (!lvOffWhy(d, hol) && lvMonth(p.from, d) === month) n++;
+    if (r.requester !== email || !(LVT[r.type] || {}).limit || (r.status !== 'Approved' && r.status !== 'Pending')) return;
+    for (let d = r.from; d <= r.to; d = addDays(d, 1)) if (d.slice(0, 7) === month && !lvOffWhy(d, hol)) n++;
   });
   return n;
 }
-function lvQuota(email, t, label) {
-  const p = lvProb(email), fy = ((lvD() || {}).fys || []).find(f => f.label === label);
-  if (p && fy && p.until >= fy.start && p.until < fy.end) return Math.min(LVT[t].limit, Math.round((new Date(fy.end) - new Date(p.until)) / 86400000 / 30.44));
-  return LVT[t].limit;
-}
 function lvBal(email, label) {
-  const o = {}; Object.keys(LVT).forEach(t => { o[t] = { used: 0, pending: 0, unpaid: 0, limit: LVT[t].limit ? lvQuota(email, t, label) : 0 }; });
+  const o = {}; Object.keys(LVT).forEach(t => { o[t] = { used: 0, pending: 0, unpaid: 0, limit: LVT[t].limit || 0 }; });
   lvReqs().forEach(r => {
     if (r.requester !== email || r.fy !== label || !o[r.type]) return;
-    const probation = LVT[r.type].limit && lvOn(lvProb(email), r.from); // does not use up the yearly balance
-    if (r.status === 'Approved') { o[r.type].unpaid += r.unpaid; if (!probation) o[r.type].used += r.days; } else if (r.status === 'Pending' && !probation) o[r.type].pending += r.days;
+    if (r.status === 'Approved') { o[r.type].used += r.days; o[r.type].unpaid += r.unpaid; } else if (r.status === 'Pending') o[r.type].pending += r.days;
   });
   return o;
 }
@@ -97,11 +89,11 @@ const lvNewId = () => (crypto.randomUUID ? crypto.randomUUID() : 'l' + Date.now(
 
 // ---------- the page ----------
 function lvBalances(b) {
-  const me = S.me.email, p = lvProb(me), day = today();
-  if (!lvOn(p, day)) return lvBalanceCard('Casual', b) + lvBalanceCard('Sick', b);
-  const used = lvMonthDays(me, lvMonth(p.from, day)), unpaid = b.Casual.unpaid + b.Sick.unpaid;
+  const me = S.me.email;
+  if (!lvProb(me)) return lvBalanceCard('Casual', b) + lvBalanceCard('Sick', b);
+  const used = lvMonthDays(me, today().slice(0, 7)), unpaid = b.Casual.unpaid + b.Sick.unpaid;
   return `<div class="lvc"><small>Probation leave <em class="lvprob">Probation</em></small><b class="lvbig">${Math.max(0, 1 - used)}<span> left this month</span></b><div class="track"><i style="width:${Math.min(1, used) * 100}%"></i></div>`
-    + `<small>${Math.min(1, used)} of 1 used · Casual or Sick · Probation ends ${lvShortDay(p.until)} ${p.until.slice(0, 4)}${unpaid ? ` · <em>${unpaid} unpaid</em>` : ''}</small></div>`;
+    + `<small>${Math.min(1, used)} of 1 used · Casual or Sick${unpaid ? ` · <em>${unpaid} unpaid</em>` : ''}</small></div>`;
 }
 function lvBalanceCard(t, b) {
   const lim = b[t].limit, u = b[t].used, p = b[t].pending, left = lvLeft(b, t), pct = Math.min(100, Math.round((u + p) / (lim || 1) * 100));
@@ -116,13 +108,13 @@ function lvRow(r) {
   const x = LVT[r.type] || { d: PATH.cal };
   return `<article class="hrow lvrow" data-lv-open="${esc(r.id)}" role="button" tabindex="0" aria-label="Open leave request">`
     + `<span class="lvti">${icon(x.d)}</span><div class="lvrb"><div class="hline"><b>${esc(lvSpan(r))}</b></div>`
-    + `<small>${lvOn(lvProb(r.requester), r.from) && r.requester !== S.me.email ? '<em class="lvprob">Probation</em> ' : ''}${esc(lvLabel(r.type))} · ${plural(r.days, 'day')}${r.unpaid ? ` · <em>${r.unpaid} unpaid</em>` : ''}</small>`
+    + `<small>${lvProb(r.requester) && r.requester !== S.me.email ? '<em class="lvprob">Probation</em> ' : ''}${esc(lvLabel(r.type))} · ${plural(r.days, 'day')}${r.unpaid ? ` · <em>${r.unpaid} unpaid</em>` : ''}</small>`
     + `</div><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span></article>`;
 }
 function lvTeamHtml(fy) {
   const rows = S.members.map(m => {
     const b = lvBal(m.email, fy.label), un = Object.keys(LVT).reduce((s, t) => s + b[t].unpaid, 0);
-    return `<div class="lvtr">${avatar(m.email)}<b>${esc(m.name)}${lvOn(lvProb(m.email), today()) ? ' <em class="lvprob">Probation</em>' : ''}</b><span>${lvLeft(b, 'Casual')}<small>Casual left</small></span><span>${lvLeft(b, 'Sick')}<small>Sick left</small></span><span class="${un ? 'lvbad' : ''}">${un}<small>Unpaid</small></span></div>`;
+    return `<div class="lvtr">${avatar(m.email)}<b>${esc(m.name)}${lvProb(m.email) ? ' <em class="lvprob">Probation</em>' : ''}</b><span>${lvLeft(b, 'Casual')}<small>Casual left</small></span><span>${lvLeft(b, 'Sick')}<small>Sick left</small></span><span class="${un ? 'lvbad' : ''}">${un}<small>Unpaid</small></span></div>`;
   }).join('');
   return `<h3 class="mgrp">Team balances</h3><div class="lvteam">${rows}</div>`;
 }
@@ -164,7 +156,7 @@ const lvX = `<button class="icon" type="button" data-lv-x aria-label="Close" tit
 
 function lvDetailHtml(r) {
   const me = S.me.email, mine = r.requester === me, pending = r.status === 'Pending', decide = pending && lvIsApprover() && !mine;
-  const also = lvAlso(r), b = decide ? lvBal(r.requester, r.fy) : null, lim = (LVT[r.type] || {}).limit && b && !lvOn(lvProb(r.requester), r.from) ? b[r.type].limit : 0;
+  const also = lvAlso(r), b = decide ? lvBal(r.requester, r.fy) : null, lim = (LVT[r.type] || {}).limit && b && !lvProb(r.requester) ? b[r.type].limit : 0;
   const part = (d, o) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', o);
   const day = (label, d) => `<div class="lvdd"><small>${label}</small><b>${part(d, { day: 'numeric' })}</b><span>${part(d, { month: 'short', year: 'numeric' })}</span><small>${part(d, { weekday: 'long' })}</small></div>`;
   const dates = r.from === r.to ? day('On', r.from) : day('From', r.from) + '<i aria-hidden="true">→</i>' + day('To', r.to);
@@ -222,7 +214,7 @@ function lvTypeHint() {
   const el = lvdlg.querySelector('#lv-thint'); if (!el) return;
   const t = LF.type, fy = lvD() && lvD().fy;
   if (!t) { el.textContent = ''; return; }
-  if (LVT[t].limit && fy) { const b = lvBal(S.me.email, fy.label); el.textContent = lvOn(lvProb(S.me.email), today()) ? 'On probation: 1 paid day a month, Casual and Sick together.' : `${b[t].limit} days this fiscal year. You have ${lvLeft(b, t)} left.`; } else el.textContent = '';
+  if (LVT[t].limit && fy) { const b = lvBal(S.me.email, fy.label); el.textContent = lvProb(S.me.email) ? 'On probation: 1 paid day a month, Casual and Sick together.' : `${b[t].limit} days this fiscal year. You have ${lvLeft(b, t)} left.`; } else el.textContent = '';
 }
 function lvPaintDates() {
   const sp = lvdlg.querySelector('#lv-dbtn span'); if (!sp) return;
@@ -243,14 +235,12 @@ function lvCalc() {
   const clash = lvReqs().find(r => r.requester === S.me.email && (r.status === 'Pending' || r.status === 'Approved') && r.from <= LF.to && r.to >= LF.from);
   if (clash) { out.error = 'You already have leave on ' + lvSpan(clash) + '.'; return out; }
   if (LVT[t].cap && c.days > LVT[t].cap) { out.error = `${t} leave is up to ${LVT[t].cap} days.`; return out; }
-  const prob = lvProb(S.me.email);
-  if (LVT[t].limit && prob && lvOn(prob, LF.from) !== lvOn(prob, LF.to)) { out.error = 'Your probation starts or ends inside these dates. Send one request for each part.'; return out; }
-  const quota = LVT[t].limit ? lvQuota(S.me.email, t, fy.label) : LVT[t].paid;
-  if (LVT[t].limit && lvOn(prob, LF.from)) {
+  const quota = LVT[t].limit || LVT[t].paid;
+  if (LVT[t].limit && lvProb(S.me.email)) {
     const hol = lvHolSet(), mine = {};
-    for (let d = LF.from; d <= LF.to; d = addDays(d, 1)) if (!lvOffWhy(d, hol)) { const k = lvMonth(prob.from, d); mine[k] = (mine[k] || 0) + 1; }
-    out.unpaid = Object.keys(mine).reduce((s, k) => { const u = lvMonthDays(S.me.email, Number(k)); return s + Math.max(0, u + mine[k] - 1) - Math.max(0, u - 1); }, 0);
-    const k = lvMonth(prob.from, LF.from); out.after = Math.max(0, 1 - lvMonthDays(S.me.email, k) - mine[k]);
+    for (let d = LF.from; d <= LF.to; d = addDays(d, 1)) if (!lvOffWhy(d, hol)) mine[d.slice(0, 7)] = (mine[d.slice(0, 7)] || 0) + 1;
+    out.unpaid = Object.keys(mine).reduce((sum, k) => { const u = lvMonthDays(S.me.email, k); return sum + Math.max(0, u + mine[k] - 1) - Math.max(0, u - 1); }, 0);
+    const k = LF.from.slice(0, 7); out.after = Math.max(0, 1 - lvMonthDays(S.me.email, k) - mine[k]);
   } else if (LVT[t].limit || LVT[t].paid) {
     const b = lvBal(S.me.email, fy.label), left = Math.max(0, quota - b[t].used - b[t].pending);
     out.unpaid = Math.max(0, c.days - left); out.after = Math.max(0, left - c.days);

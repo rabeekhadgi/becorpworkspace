@@ -5,11 +5,11 @@ function setTheme(k) {
   k === 'system' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.dataset.theme = k;
 }
 const isAdmin = m => m.role === 'Admin' || m.role === 'Super Admin';
-// one row per member: fixed places for the buttons, so every name and email is cut off at the same point
+// one row per member with one button; everything else is inside the opened row
 function memberRow(m) {
-  const me = m.email === S.me.email, probation = m.probUntil && today() >= m.probFrom && today() <= m.probUntil;
-  return `<div class="bar mrow mv2">${avatar(m.email)}<span class="mwho"><span><b>${esc(m.name)}</b>${me ? '<em class="myou">You</em>' : ''}${probation ? '<em class="lvprob">Probation</em>' : ''}</span><small class="un">@${esc(m.username)} · ${esc(m.email)} · ${esc(m.role)}</small></span>`
-    + (me ? '<span class="mact"></span>' : `<span class="mact"><span class="mrole">${S.me.role === 'Super Admin' && m.email !== S.me.email && m.role !== 'Super Admin' ? `<button type="button" data-role="${esc(m.email)}">${m.role === 'Admin' ? 'Make member' : 'Make admin'}</button>` : ''}</span>${m.email !== S.me.email && (S.me.role === 'Super Admin' || m.role === 'Member') ? `<button type="button" class="icon" data-medit="${esc(m.email)}" title="Edit" aria-label="Edit ${esc(m.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button class="icon" data-drop="${esc(m.email)}" title="Remove" aria-label="Remove ${esc(m.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : ''}</span>`) + '</div>';
+  const me = m.email === S.me.email, can = !me && (S.me.role === 'Super Admin' || m.role === 'Member');
+  return `<div class="bar mrow mv2">${avatar(m.email)}<span class="mwho"><span><b>${esc(m.name)}</b>${me ? '<em class="myou">You</em>' : ''}${m.employment === 'Probation' ? '<em class="lvprob">Probation</em>' : ''}</span><small class="un">${esc(m.role)} · ${esc(m.email)}</small></span>`
+    + (can ? `<button type="button" class="icon" data-medit="${esc(m.email)}" title="Edit" aria-label="Edit ${esc(m.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button>` : '<span class="mgap"></span>') + '</div>';
 }
 function settings() {
   const admin = isAdmin(S.me);

@@ -7,21 +7,19 @@ function editMember(b) {
   const m = S.members.find(x => x.email === b.dataset.medit), row = b.closest('.mrow'); if (!m) return;
   closeMemberEdit();
   row.dataset.was = row.innerHTML; row.dataset.email = m.email; row.classList.add('tedit');
-  const field = (key, label, basis) => `<input data-mf="${key}" value="${esc(m[key])}" aria-label="${label}" autocomplete="off" style="flex:1 1 ${basis}px;width:0;min-width:0;padding:0 10px 1px">`;
-  row.style.cssText = 'height:auto;flex-wrap:wrap;padding-block:6px'; // room for the email box on small screens
-  row.innerHTML = avatar(m.email) + field('name', 'Name', 100) + field('username', 'Username', 100) + field('email', 'Google email', 180)
-    + employmentFields(m)
-    + `<div class="mbtns"><button type="button" class="icon" data-msave title="Save" aria-label="Save">${icon('M5 12l4 4 10-10')}</button><button type="button" class="icon" data-mcancel title="Cancel" aria-label="Cancel">${icon(PATH.x)}</button></div>`;
-  if (typeof enhance === 'function') enhance(row); // the app's own dropdown and date picker
+  const field = (key, label) => `<label class="mfld">${label}<input data-mf="${key}" value="${esc(m[key])}" autocomplete="off"></label>`;
+  const type = m.employment === 'Probation' ? 'Probation' : 'Regular';
+  row.innerHTML = `<div class="mhead">${avatar(m.email)}<b>${esc(m.name)}</b></div>`
+    + `<div class="mgrid3">${field('name', 'Name')}${field('username', 'Username')}${field('email', 'Google email')}</div>`
+    + `<div class="mfld">Employment<div class="seg">${['Regular', 'Probation'].map(v => `<button type="button" data-memp="${v}" class="${v === type ? 'on' : ''}" aria-pressed="${v === type}">${v}</button>`).join('')}</div><input type="hidden" data-mf="employment" value="${type}"></div>`
+    + `<div class="mfoot">${S.me.role === 'Super Admin' && m.role !== 'Super Admin' ? `<button type="button" data-role="${esc(m.email)}">${m.role === 'Admin' ? 'Make member' : 'Make admin'}</button>` : ''}<button type="button" class="mdanger" data-drop="${esc(m.email)}">Remove</button>`
+    + `<span></span><button type="button" data-mcancel>Cancel</button><button type="button" class="main" data-msave>Save</button></div>`;
   row.querySelector('input').focus();
 }
-function employmentFields(m) {
-  const on = !!m.probUntil && m.probUntil >= today();
-  const date = (key, label) => `<label class="memp-d"${on ? '' : ' hidden'}>${label}<input type="date" data-mf="${key}" value="${esc(m[key] || '')}"></label>`;
-  return `<div class="memp"><label>Employment<select data-mf="employment"><option${on ? '' : ' selected'}>Regular</option><option${on ? ' selected' : ''}>Probation</option></select></label>${date('probFrom', 'Probation from')}${date('probUntil', 'Probation until')}</div>`;
-}
-document.addEventListener('change', e => {
-  if (e.target.matches && e.target.matches('[data-mf="employment"]')) e.target.closest('.memp').querySelectorAll('.memp-d').forEach(x => { x.hidden = e.target.value !== 'Probation'; });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-memp]'); if (!b) return;
+  [...b.parentNode.children].forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  b.parentNode.nextElementSibling.value = b.dataset.memp;
 });
 function saveMemberEdit() {
   const row = document.querySelector('.mrow.tedit'); if (!row) return;
@@ -31,8 +29,7 @@ function saveMemberEdit() {
   if (!name || !username) return toast('Name and username are required.');
   if (!/^\S+@\S+\.\S+$/.test(email)) return toast('That email address is not valid.');
   if (email !== was && S.members.some(m => m.email === email)) return toast('This email is already a member.');
-  const job = { employment: val('employment'), probFrom: val('probFrom'), probUntil: val('probUntil') };
-  if (job.employment === 'Probation' && (!job.probFrom || !job.probUntil || job.probUntil < job.probFrom)) return toast('Choose both probation dates, the end after the start.');
+  const job = { employment: val('employment') };
   if (email === was) return saveMember({ email, name, username, ...job });
   ask('Change this email?', `${name} will sign in with ${email} instead of ${was}.`, 'Change email').then(ok => { if (ok) saveMember({ email, name, username, oldEmail: was, ...job }); });
 }
@@ -63,8 +60,7 @@ function saveMember(m) {
   else if (found) { found.name = m.name; if (m.role) found.role = m.role; if (m.username) found.username = m.username; if (m.avatar !== undefined) found.avatar = m.avatar; }
   else S.members.push({ ...m, role: 'Member', username: m.username || m.email.split('@')[0] });
   if (m.email === S.me.email) { S.me.name = m.name; if (m.username) S.me.username = m.username; }
-  if (found && m.employment === 'Probation') Object.assign(found, { probFrom: m.probFrom, probUntil: m.probUntil });
-  else if (found && m.employment && found.probUntil >= today()) found.probUntil = addDays(today(), -1);
+  if (found && m.employment) found.employment = m.employment === 'Probation' ? 'Probation' : '';
   change('member', m);
 }
 
