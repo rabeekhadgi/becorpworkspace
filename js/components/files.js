@@ -52,16 +52,12 @@ let upFrame = 0, upAt = 0;
 function track(id, size) { UPS.set(id, { size, big: size > BIG, at: 0, pct: 0 }); upFrame = upFrame || requestAnimationFrame(tickBars); }
 function tickBars() { // runs on every screen frame, so the bar glides
   const ease = 1 - Math.exp(-Math.min(Date.now() - upAt, 100) / 300); upAt = Date.now();
-  const busy = new Map(), running = {};
+  const busy = new Map();
   (S ? S.tasks : []).forEach(t => { if ((t.files || '').includes('"uploading"')) JSON.parse(t.files).forEach(f => f.uploading && busy.set(f.id, f)); });
   UPS.forEach((u, id) => {
     if (u.done) return;
     const f = busy.get(id); if (!f) return UPS.delete(id); // removed or failed
-    if (running[u.big]) return; // uploads go one after another, so only the first one moves
-    running[u.big] = true; u.at = u.at || Date.now();
-    const p = (Date.now() - u.at) / (3000 + u.size / 350); // share of the expected time
-    let to = p < 1 ? 90 * (.35 * p + .65 * p * p) : 97 - 7 * Math.exp(1 - p); // slower first, faster later, never 100 before it is done
-    if (u.big) { const sent = f.pct || 0; to = Math.max(sent, Math.min(to, sent + BIG / u.size * 95)); }
+    const to = f.pct || 0; // what has really been sent, for every file at once
     u.pct = Math.max(u.pct, u.pct + (to - u.pct) * ease);
     const n = Math.floor(u.pct);
     document.querySelectorAll(`.ft[data-fid="${CSS.escape(id)}"]`).forEach(el => { el.querySelector('.ty').textContent = `Uploading… ${n}%`; el.querySelector('.pb i').style.transform = `scaleX(${u.pct / 100})`; });

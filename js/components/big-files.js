@@ -53,26 +53,27 @@ async function record(data) {
   }
 }
 // up to three uploads at a time, outside the save queue, so other changes are not held up
-const lanes = [Promise.resolve(), Promise.resolve(), Promise.resolve()];
-let lane = 0;
-function sendBig({ taskId, tmp, item }) {
-  const i = lane++ % lanes.length;
-  lanes[i] = lanes[i].then(async () => {
-    try {
-      const { uid, url } = await retry('uploadStart', { taskId, name: item.name, type: item.type, size: item.size });
-      if (!url) throw new Error('Update the Apps Script deployment.');
-      const fileId = await toDrive(url, item.blob, sent => {
-        const u = BIGS.get(tmp), pct = Math.min(99, Math.round(sent / item.size * 100));
-        if (u && pct !== u.pct) { u.pct = pct; keepBig(); }
-      });
-      const r = await record({ uid, fileId });
-      BIGS.delete(tmp); uploaded(taskId, tmp, item, r);
-    } catch (e) {
-      BIGS.delete(tmp); toast(`${item.name} could not be uploaded.`); console.warn(e.message);
-      const t = S && S.tasks.find(x => x.id === taskId);
-      if (t) { t.files = JSON.stringify(JSON.parse(t.files || '[]').filter(f => f.id !== tmp)); keep(); if (live.files) live.files(); }
-    }
-  });
+const upQueue = [];
+let upActive = 0;
+function sendBig(job) { upQueue.push(job); nextUpload(); }
+function nextUpload() {
+  while (upActive < 3 && upQueue.length) { upActive++; uploadOne(upQueue.shift()).finally(() => { upActive--; nextUpload(); }); }
+}
+async function uploadOne({ taskId, tmp, item }) {
+  try {
+    const { uid, url } = await retry('uploadStart', { taskId, name: item.name, type: item.type, size: item.size });
+    if (!url) throw new Error('Update the Apps Script deployment.');
+    const fileId = await toDrive(url, item.blob, sent => {
+      const u = BIGS.get(tmp), pct = Math.min(99, Math.round(sent / item.size * 100));
+      if (u && pct !== u.pct) { u.pct = pct; keepBig(); }
+    });
+    const r = await record({ uid, fileId });
+    BIGS.delete(tmp); uploaded(taskId, tmp, item, r);
+  } catch (e) {
+    BIGS.delete(tmp); toast(`${item.name} could not be uploaded.`); console.warn(e.message);
+    const t = S && S.tasks.find(x => x.id === taskId);
+    if (t) { t.files = JSON.stringify(JSON.parse(t.files || '[]').filter(f => f.id !== tmp)); keep(); if (live.files) live.files(); }
+  }
 }
 async function getBig(taskId, fileId) {
   const parts = []; let at = 0, size = 1, type = '';
